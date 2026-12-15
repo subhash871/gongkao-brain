@@ -21,6 +21,7 @@ public/exam-assets/
 # Native mobile generated projects (generated via Capacitor 7)
 android/
 ios/
+.mobile-*-stash/
 
 # Environment & secrets
 .env

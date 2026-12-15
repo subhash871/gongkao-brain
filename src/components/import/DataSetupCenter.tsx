@@ -46,6 +46,7 @@ interface DataSyncTaskSnapshot {
 }
 
 interface DataHubStatus {
+  isStandaloneMobile?: boolean;
   counts: {
     xingceQuestions: number;
     completePapers: number;
@@ -333,6 +334,29 @@ export function DataSetupCenter({ onDataChanged }: { onDataChanged?: () => void 
     } finally {
       setDbBusy(false);
       if (dbFileInputRef.current) dbFileInputRef.current.value = "";
+    }
+  };
+
+  const handleDownloadBackup = async () => {
+    if (!status?.isStandaloneMobile) {
+      window.location.href = "/api/data-sync/backup";
+      return;
+    }
+    try {
+      const res = await fetch("/api/data-sync/backup");
+      if (!res.ok) throw new Error("导出失败");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = `gongkao-mobile-backup-${new Date().toISOString().slice(0, 10).replace(/-/g, "")}.json`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+      setDbMsg({ type: "ok", text: "已导出手机端完整离线备份（.json）" });
+    } catch (err) {
+      setDbMsg({ type: "err", text: err instanceof Error ? err.message : "导出备份失败" });
     }
   };
 
@@ -787,16 +811,15 @@ export function DataSetupCenter({ onDataChanged }: { onDataChanged?: () => void 
                   包含你本机已同步的全部行测真题、完整原卷、申论库、岗位库与个人错题档案（当前大小{" "}
                   {status?.dbSizeMb ?? 0} MB）。
                 </p>
-                <a
-                  href="/api/data-sync/backup"
-                  download
-                  className="ui-button inline-flex items-center gap-1.5"
-                  data-variant="secondary"
-                  data-size="sm"
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => void handleDownloadBackup()}
                 >
                   <Download className="size-3.5" />
-                  下载本地 .db 完整备份
-                </a>
+                  {status?.isStandaloneMobile ? "导出手机离线备份 (.json)" : "下载本地 .db 完整备份"}
+                </Button>
               </div>
 
               <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-3.5">
@@ -830,7 +853,7 @@ export function DataSetupCenter({ onDataChanged }: { onDataChanged?: () => void 
                 <input
                   ref={dbFileInputRef}
                   type="file"
-                  accept=".db,.sqlite"
+                  accept={status?.isStandaloneMobile ? ".json" : ".db,.sqlite"}
                   className="hidden"
                   onChange={(e) => {
                     const f = e.target.files?.[0] ?? null;
@@ -846,7 +869,7 @@ export function DataSetupCenter({ onDataChanged }: { onDataChanged?: () => void 
                     onClick={() => dbFileInputRef.current?.click()}
                   >
                     <Upload className="size-3.5" />
-                    选择 .db 数据包一键导入
+                    {status?.isStandaloneMobile ? "选择 .json 备份包一键导入" : "选择 .db 数据包一键导入"}
                   </Button>
                 </div>
               </div>

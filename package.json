@@ -6,6 +6,7 @@
     "dev": "next dev --port 3000",
     "build": "next build",
     "build:standalone": "node -e \"process.env.NEXT_BUILD_STANDALONE='1'; require('child_process').execSync('npx next build', { stdio: 'inherit' })\"",
+    "build:mobile": "node scripts/build-mobile-export.mjs",
     "start": "next start --port 3000",
     "typecheck": "tsc --noEmit",
     "db:clean": "node -e \"const fs=require('fs'); for (const f of ['data/gongkao-brain.db','data/gongkao-brain.db-wal','data/gongkao-brain.db-shm']) { if (fs.existsSync(f)) { fs.rmSync(f,{force:true}); console.log('[db:clean] removed', f); } }\"",

@@ -1,12 +1,10 @@
 /**
- * Capacitor 7 原生移动端配置文件（Android / iOS）
+ * Capacitor 7 原生独立移动端配置文件（Android APK / iOS IPA）
  *
- * 使用说明：
- * - 默认打包内置轻量连接壳 `mobile/shell`（首次打开引导配置局域网或云端考公智脑服务地址，随后自动毫秒直连）
- * - 如需将固定自部署/局域网地址编译进原生壳，可在执行 `npx cap sync` 前设置环境变量：
- *     CAPACITOR_SERVER_URL=https://your-gongkao-server.example.com
- *   或局域网调试：
- *     CAPACITOR_SERVER_URL=http://192.168.1.100:3000
+ * 默认模式（100% 独立离线手机 App）：
+ * - 直接打包 `npm run build:mobile` 生成的完整静态应用与内置真题/申论/岗位离线包（webDir: "out"）
+ * - 零电脑、零服务器，飞行模式也能完整刷题、3D星河、FSRS、申论四维批改与智能选岗
+ * - 启用 CapacitorHttp 原生网络通道，在手机内一键联网同步 15 万+ 全国岗位库或调用 BYOK 大模型零跨域障碍
  */
 
 interface CapacitorConfig {
@@ -35,6 +33,9 @@ interface CapacitorConfig {
     limitsNavigationsToAppBoundDomains?: boolean;
   };
   plugins?: {
+    CapacitorHttp?: {
+      enabled?: boolean;
+    };
     StatusBar?: {
       overlaysWebView?: boolean;
       style?: "DARK" | "LIGHT" | "DEFAULT";
@@ -57,12 +58,11 @@ const serverUrl = process.env.CAPACITOR_SERVER_URL?.trim();
 const config: CapacitorConfig = {
   appId: "com.gongkaobrain.app",
   appName: "考公智脑",
-  webDir: "mobile/shell",
+  webDir: "out",
   backgroundColor: "#F7F5F0",
   server: {
-    // 允许连接家庭/宿舍局域网 HTTP 服务端（如 http://192.168.x.x:3000）
     cleartext: true,
-    androidScheme: "http",
+    androidScheme: "https",
     allowNavigation: ["*"],
     ...(serverUrl ? { url: serverUrl } : {}),
   },
@@ -80,13 +80,16 @@ const config: CapacitorConfig = {
     limitsNavigationsToAppBoundDomains: false,
   },
   plugins: {
+    CapacitorHttp: {
+      enabled: true,
+    },
     StatusBar: {
       overlaysWebView: false,
       style: "DARK",
       backgroundColor: "#1B3B6F",
     },
     SplashScreen: {
-      launchShowDuration: 1000,
+      launchShowDuration: 800,
       launchAutoHide: true,
       backgroundColor: "#1B3B6F",
       androidScaleType: "CENTER_CROP",

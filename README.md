@@ -54,9 +54,9 @@ chmod +x 启动考公智脑_macOS.command
 直接双击 **`启动考公智脑_macOS.command`**，脚本将自动检测 Node.js ≥ 22、首次运行时自动 `npm install && npm run build`、启动服务并在默认浏览器打开 `http://localhost:3000`，同时输出本机局域网 IP 方便手机直连。  
 也可直接安装 GitHub Releases 中的 macOS Universal（Apple Silicon `arm64` + Intel `x64`）`.dmg` 桌面客户端。
 
-### 3. Android & iOS 移动端使用
-- **最快方式（免编译 PWA，30 秒完成）**：电脑端启动服务后，手机与电脑连同一 Wi-Fi，浏览器打开 `http://<电脑局域网IP>:3000` → iOS Safari 点击「分享 → 添加到主屏幕」 / Android Chrome 点击「安装应用」，即享独立全屏 App 体验与 4 项桌面快捷入口。
-- **原生 App（Capacitor 7）**：支持打包 Android `.apk` 与 iOS `.ipa` / TestFlight，首次打开自动引导配置局域网或云端 HTTPS 地址，二次打开毫秒直连。详见完整移动端文档：**[`mobile/README_MOBILE.md`](./mobile/README_MOBILE.md)**。
+### 3. Android & iOS 独立运行手机 App（零电脑、零服务器）
+- **Android 独立 APK**：从 GitHub Releases 下载 **`GongKaoBrain-android-standalone.apk`** 直接安装，完全脱离电脑独立离线运行（内置 1,728 道行测真题 + 263 篇全材料申论 + 469 真实岗位 + 3D 知识星河 + FSRS，且支持在手机内一键联网同步 15 万+ 岗位库或导入官方 Excel 职位表）。
+- **iOS 独立 IPA**：从 GitHub Releases 下载 **`GongKaoBrain-ios-standalone-unsigned.ipa`**（支持 Sideloadly / AltStore / TrollStore 自签安装，无需 Mac），或下载 **`GongKaoBrain-ios-xcode-project.zip`** 用 Mac + Xcode 免费 Apple ID 真机直装。详见 **[`mobile/README_MOBILE.md`](./mobile/README_MOBILE.md)**。
 
 ---
 

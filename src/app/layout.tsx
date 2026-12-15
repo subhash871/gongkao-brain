@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { AppShell } from "@/components/layout/AppShell";
+import { StandaloneMobileBoot } from "@/components/layout/StandaloneMobileBoot";
 import "./globals.css";
 
 export const viewport: Viewport = {
@@ -17,8 +18,9 @@ export const metadata: Metadata = {
 };
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const isMobileStandalone = process.env.NEXT_PUBLIC_STANDALONE_MOBILE === "1";
   return <html lang="zh-CN" data-theme="paper" suppressHydrationWarning>
-    <head><script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('gongkao-theme');if(t==='dark'||t==='paper')document.documentElement.dataset.theme=t}catch(e){};try{var ua=navigator.userAgent;var root=document.documentElement;if(/Mac/i.test(navigator.platform))root.classList.add('is-mac');if(/Electron/i.test(ua))root.classList.add('is-electron');if('serviceWorker' in navigator&&(${process.env.NODE_ENV === 'production'}||!['localhost','127.0.0.1','[::1]'].includes(location.hostname))){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}` }} /></head>
-    <body><AppShell>{children}</AppShell></body>
+    <head><script dangerouslySetInnerHTML={{ __html: `try{var t=localStorage.getItem('gongkao-theme');if(t==='dark'||t==='paper')document.documentElement.dataset.theme=t}catch(e){};try{var ua=navigator.userAgent;var root=document.documentElement;if(/Mac/i.test(navigator.platform))root.classList.add('is-mac');if(/Electron/i.test(ua))root.classList.add('is-electron');if(!${isMobileStandalone}&&'serviceWorker' in navigator&&(${process.env.NODE_ENV === 'production'}||!['localhost','127.0.0.1','[::1]'].includes(location.hostname))){window.addEventListener('load',function(){navigator.serviceWorker.register('/sw.js').catch(function(){})})}}catch(e){}` }} /></head>
+    <body><StandaloneMobileBoot><AppShell>{children}</AppShell></StandaloneMobileBoot></body>
   </html>;
 }

@@ -1,10 +1,26 @@
-# 考公智脑 · Android & iOS 移动端使用与构建指南
+# 考公智脑 · Android & iOS 独立运行手机 App 指南
 
-考公智脑采用 **「服务端 SQLite 题库 + 移动端自适应界面」** 架构（3.7 万行测真题、236 套完整原卷、260 篇申论与 15.2 万招考岗位均存放于本地/自部署服务端），移动端支持三种零门槛到全原生的接入方式：
+考公智脑手机原生 App 采用 **「100% 独立离线单机架构」**（Next.js 静态打包 + 内置 IndexedDB 本地引擎 + 随包真题/申论/岗位数据包），**不需要电脑开机、不需要连局域网、不需要服务器，装到手机上飞行模式也能独立完整使用**：
 
-1. **免编译 PWA「添加到主屏幕」**（推荐个人最快上手，iOS / Android 通用，30 秒完成）
-2. **Android 原生 `.apk` 安装包**（Capacitor 7 + Gradle，支持本地编译或 GitHub Actions 自动产出）
-3. **iOS 原生 `.ipa` / Xcode 工程**（Capacitor 7 + Xcode，支持个人 Apple ID 真机签名或 TestFlight 分发）
+- **开箱即用**：内置 1,728 道国考/省考行测真题、精选真题模考卷、263 篇全材料申论真题（含四维批改与规范词升格）、469 个真实岗位、133 星 3D 知识星河与 FSRS v5 错题消灭。
+- **手机内一键扩展 15 万+ 岗位库**：打开 App 内「题库与岗位配置」，点一下即可直接通过国内镜像在手机本机同步全国 31 省 15 万+ 岗位与进面线，并支持直接导入手机里的官方 `.xlsx/.csv` 职位表。
+
+### 直接安装（推荐）
+- **Android 手机**：从 GitHub Releases 下载 **`GongKaoBrain-android-standalone.apk`**，传到手机点击安装即可独立运行。
+- **iPhone (无 Mac)**：从 GitHub Releases 下载 **`GongKaoBrain-ios-standalone-unsigned.ipa`**，使用 **Sideloadly / AltStore / TrollStore（巨魔）/ 爱思助手** 自签安装即可独立运行。
+- **iPhone (有 Mac + Xcode)**：下载 **`GongKaoBrain-ios-xcode-project.zip`** 解压并用 Xcode 打开，选择免费 Apple ID 点 `▶ Run` 真机安装。
+
+### 本地自行构建独立手机包
+```bash
+# 1. 构建完整静态应用 + 内置离线真题/申论/岗位数据包 (输出至 out/)
+npm run build:mobile
+
+# 2. 安装 Capacitor 7 并同步到 Android / iOS 工程
+npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7 @capacitor/ios@^7
+npx cap add android && npx cap sync android
+# 或 iOS (需 macOS + Xcode):
+npx cap add ios && npx cap sync ios
+```
 
 ---
 
