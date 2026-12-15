@@ -1099,6 +1099,23 @@ export function SettingsView() {
               直接复制备份 <code className="font-mono">data/gongkao-brain.db</code>{" "}
               即可完整迁移你的全周期备考数据，无需绑定任何第三方账号。
             </p>
+
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <Link href="/import" className="ui-button" data-variant="primary" data-size="sm">
+                <Database className="size-3.5" />
+                一键配置满血题库与岗位库
+              </Link>
+              <a
+                href="/api/data-sync/backup"
+                download
+                className="ui-button"
+                data-variant="secondary"
+                data-size="sm"
+              >
+                <HardDrive className="size-3.5" />
+                导出 .db 离线备份包
+              </a>
+            </div>
           </div>
 
           {/* Danger Zone: Two-step Reset */}

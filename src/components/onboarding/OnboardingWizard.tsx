@@ -128,7 +128,7 @@ export function OnboardingWizard({ profile, onComplete }: { profile: UserProfile
               {selected && <p className="onboarding-selected"><Check size={16} />已选：{selected.department} · {selected.positionName} · 目标 {score} 分</p>}
               <div aria-live="polite">{searching ? "正在查找最新考季岗位…" : searchError ? <p role="alert">{searchError} <button type="button" onClick={() => setRetry(retry + 1)}>重新加载</button></p> : posts.length === 0 ? "暂无匹配岗位，试试其他关键词，或稍后再选。" : null}</div>
               <div className="onboarding-posts">{posts.map(post => { const recorded = recordedScore(post); return <button type="button" key={post.id} className="onboarding-option exam-option" aria-pressed={selected?.id === post.id} onClick={() => { setSelected(post); if (recorded) setScore(Math.min(200, Math.max(40, Math.round((recorded.score + 5) * 2) / 2))); }}><small>{post.department}</small><strong><Target size={15} />{post.positionName}</strong><small>{post.city} · 招录 {post.quota} 人 · {recorded ? `${recorded.year} 实录进面 ${recorded.score} 分` : "暂无岗位实录进面分"}</small></button>; })}</div>
-              <p className="onboarding-note">有实录时按进面分 +5 回填目标，历史分数仅供参考，请在上一步按考试计分口径调整。</p>
+              <p className="onboarding-note">有实录时按进面分 +5 回填目标，历史分数仅供参考。若当前为刚安装的基础体验库，进入后点击左侧「题库与岗位配置」即可 1 键拉取全国 15 万+ 最新职位或拖入官方 Excel 职位表。</p>
             </section>}
           </div>}
           {error && <p role="alert" className="text-[var(--danger)]">{error}</p>}

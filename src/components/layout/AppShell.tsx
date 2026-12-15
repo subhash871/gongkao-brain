@@ -21,7 +21,7 @@ const navigation = [
   { href: "/pacing", label: "配速仿真沙盘", icon: Timer },
   { href: "/posts", label: "智能选岗罗盘", icon: Target },
   { href: "/search", label: "全网联网搜题岗", icon: Globe },
-  { href: "/import", label: "题库导入引擎", icon: Inbox },
+  { href: "/import", label: "题库与岗位配置", icon: Inbox },
   { href: "/settings", label: "作战与AI设置", icon: Settings2 },
 ];
 

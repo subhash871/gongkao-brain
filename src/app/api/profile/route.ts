@@ -8,6 +8,7 @@ import {
   resetAllLearningData,
   saveUserProfile,
 } from "@/lib/db";
+import { ensureStarterBankBootstrapped } from "@/lib/data-sync/sync-engine";
 import { isCardDue } from "@/lib/fsrs";
 import { getTotalQuestionCount } from "@/lib/question-bank";
 import {
@@ -42,6 +43,7 @@ function maskApiKey(key?: string): string {
 }
 
 function buildProfilePayload() {
+  ensureStarterBankBootstrapped();
   const profile = getUserProfile();
   const attempts = listAllAttempts();
   const fsrsCards = listFsrsCards();

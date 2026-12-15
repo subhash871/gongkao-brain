@@ -19,6 +19,22 @@ const DB_PATH = process.env.GONGKAO_DB_PATH?.trim()
   : path.join(DEFAULT_DATA_DIR, "gongkao-brain.db");
 const DATA_DIR = path.dirname(DB_PATH);
 
+export function getDbPath(): string {
+  return DB_PATH;
+}
+
+export function resetDbConnection(): void {
+  const existing = globalForDb.__gongkaoBrainDb;
+  if (existing) {
+    try {
+      existing.close();
+    } catch {
+      // ignore close errors
+    }
+    globalForDb.__gongkaoBrainDb = undefined;
+  }
+}
+
 const globalForDb = globalThis as unknown as { __gongkaoBrainDb?: DatabaseSync };
 
 export const DEFAULT_PROFILE: UserProfile = {
@@ -714,6 +730,31 @@ export function countCustomPosts(): number {
   const db = getDb();
   const row = db.prepare("SELECT COUNT(*) as c FROM custom_posts").get() as { c: number } | undefined;
   return Number(row?.c ?? 0);
+}
+
+export function getDataHubCounts(): {
+  customQuestions: number;
+  completePapers: number;
+  fullCompletePapers: number;
+  customShenlunCases: number;
+  customPosts: number;
+  attempts: number;
+} {
+  const db = getDb();
+  const q = Number((db.prepare("SELECT COUNT(*) as c FROM custom_questions").get() as { c: number } | undefined)?.c ?? 0);
+  const cp = Number((db.prepare("SELECT COUNT(*) as c FROM complete_papers").get() as { c: number } | undefined)?.c ?? 0);
+  const fcp = Number((db.prepare("SELECT COUNT(*) as c FROM complete_papers WHERE is_complete = 1").get() as { c: number } | undefined)?.c ?? 0);
+  const sl = Number((db.prepare("SELECT COUNT(*) as c FROM custom_shenlun_cases").get() as { c: number } | undefined)?.c ?? 0);
+  const po = Number((db.prepare("SELECT COUNT(*) as c FROM custom_posts").get() as { c: number } | undefined)?.c ?? 0);
+  const at = Number((db.prepare("SELECT COUNT(*) as c FROM attempts").get() as { c: number } | undefined)?.c ?? 0);
+  return {
+    customQuestions: q,
+    completePapers: cp,
+    fullCompletePapers: fcp,
+    customShenlunCases: sl,
+    customPosts: po,
+    attempts: at,
+  };
 }
 
 export function listCustomPosts(limit?: number): PostItem[] {

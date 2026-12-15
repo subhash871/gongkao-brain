@@ -19,20 +19,27 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
+import { ensureRepoReady } from "./_repo-fetch.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "..");
 const DATA_DIR = path.join(ROOT_DIR, "data");
-const OPEN_BANK_DIR = path.join(DATA_DIR, "open-bank");
-const DB_PATH = path.join(DATA_DIR, "gongkao-brain.db");
-const MANIFEST_PATH = path.join(OPEN_BANK_DIR, "mega-bank-manifest.json");
+const OPEN_BANK_DIR = process.env.GONGKAO_OPEN_BANK_DIR?.trim()
+  ? path.resolve(process.env.GONGKAO_OPEN_BANK_DIR.trim())
+  : path.join(DATA_DIR, "open-bank");
+const DB_PATH = process.env.GONGKAO_DB_PATH?.trim()
+  ? path.resolve(process.env.GONGKAO_DB_PATH.trim())
+  : path.join(DATA_DIR, "gongkao-brain.db");
+const TMP_BASE_DIR = process.env.GONGKAO_TMP_DIR?.trim()
+  ? path.resolve(process.env.GONGKAO_TMP_DIR.trim())
+  : OPEN_BANK_DIR;
+const MANIFEST_PATH = path.join(path.dirname(DB_PATH), "mega-bank-manifest.json");
 
-const TMP_NAOKU_DIR = path.join(OPEN_BANK_DIR, "_tmp_naoku");
-const TMP_PZ_DIR = path.join(OPEN_BANK_DIR, "_tmp_pz");
+const TMP_NAOKU_DIR = path.join(TMP_BASE_DIR, "_tmp_naoku");
+const TMP_PZ_DIR = path.join(TMP_BASE_DIR, "_tmp_pz");
 
 const OPTION_KEYS = ["A", "B", "C", "D"];
 const VALID_MODULES = ["zhengzhi", "changshi", "yanyu", "shuliang", "panduan", "ziliao"];
@@ -660,18 +667,8 @@ function cleanFastSolve(explanation) {
 
 // ==================== 克隆与分片合并工具 ====================
 
-function ensureCloned(repoUrl, targetDir) {
-  if (fs.existsSync(targetDir) && fs.readdirSync(targetDir).length > 3) {
-    console.log(`  · 复用已有临时目录: ${targetDir}`);
-    return;
-  }
-  if (fs.existsSync(targetDir)) {
-    fs.rmSync(targetDir, { recursive: true, force: true });
-  }
-  console.log(`  · 正在浅克隆 ${repoUrl} -> ${targetDir} ...`);
-  execFileSync("git", ["clone", "--depth", "1", repoUrl, targetDir], {
-    stdio: "inherit",
-  });
+async function ensureCloned(repoUrl, targetDir) {
+  await ensureRepoReady(repoUrl, targetDir);
 }
 
 function assembleNaokuDb(naokuDir) {
@@ -1437,15 +1434,14 @@ function importToSqlite(questions) {
 
 // ==================== 主流程 ====================
 
-function main() {
+async function main() {
   const startTime = performance.now();
   const keepTmp = process.argv.includes("--keep-tmp");
   const minYearIdx = process.argv.indexOf("--min-year");
   const minYear = minYearIdx >= 0 ? Number(process.argv[minYearIdx + 1]) || 2008 : 2008;
 
-  if (!fs.existsSync(OPEN_BANK_DIR)) {
-    fs.mkdirSync(OPEN_BANK_DIR, { recursive: true });
-  }
+  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+  fs.mkdirSync(TMP_BASE_DIR, { recursive: true });
 
   console.log("=================================================================");
   console.log(`考公智脑 · 超巨量历年国考+全国各省省考行测真题入库 (minYear=${minYear})`);
@@ -1453,8 +1449,8 @@ function main() {
 
   // Step 1: 准备仓库
   console.log("\n[1/5] 准备开源真题仓库...");
-  ensureCloned("https://github.com/jangviktor-web/GongkaoNaoku.git", TMP_NAOKU_DIR);
-  ensureCloned("https://github.com/ProfessorZhi/gwy-zhenti.git", TMP_PZ_DIR);
+  await ensureCloned("https://github.com/jangviktor-web/GongkaoNaoku.git", TMP_NAOKU_DIR);
+  await ensureCloned("https://github.com/ProfessorZhi/gwy-zhenti.git", TMP_PZ_DIR);
 
   // Step 2: 解析 Source 1 (GongkaoNaoku)
   console.log("\n[2/5] 合并分片 SQLite 并清洗 jangviktor-web/GongkaoNaoku (Apache-2.0)...");
@@ -1595,4 +1591,7 @@ function main() {
   console.log("======================================================");
 }
 
-main();
+main().catch((err) => {
+  console.error("[import-mega-bank] 同步失败:", err instanceof Error ? err.message : String(err));
+  process.exit(1);
+});

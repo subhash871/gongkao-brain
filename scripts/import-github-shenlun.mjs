@@ -28,11 +28,15 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "..");
 const DATA_DIR = path.join(ROOT_DIR, "data");
-const OPEN_BANK_DIR = path.join(DATA_DIR, "open-bank");
+const OPEN_BANK_DIR = process.env.GONGKAO_OPEN_BANK_DIR?.trim()
+  ? path.resolve(process.env.GONGKAO_OPEN_BANK_DIR.trim())
+  : path.join(DATA_DIR, "open-bank");
 const DEFAULT_LOCAL_REPO = path.join(OPEN_BANK_DIR, "_tmp_gwy_shenlun");
 const CASES_JSON_PATH = path.join(OPEN_BANK_DIR, "github-shenlun-cases.json");
 const SOURCES_JSON_PATH = path.join(OPEN_BANK_DIR, "shenlun-sources.json");
-const DB_PATH = path.join(DATA_DIR, "gongkao-brain.db");
+const DB_PATH = process.env.GONGKAO_DB_PATH?.trim()
+  ? path.resolve(process.env.GONGKAO_DB_PATH.trim())
+  : path.join(DATA_DIR, "gongkao-brain.db");
 
 const REPO = "ProfessorZhi/gwy-zhenti";
 const BRANCH = "main";

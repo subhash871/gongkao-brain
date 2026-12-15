@@ -67,7 +67,21 @@ npx cap open android
 
 ---
 
-## 方式三：构建 iOS 原生 `.ipa` / TestFlight（Capacitor 7）
+## 方式三：安装或构建 iOS 原生 `.ipa`（无需 Mac / Mac Xcode 双方案）
+
+> **为什么 GitHub Releases 提供的是 `GongKaoBrain-ios-unsigned.ipa`（未签名包）？**  
+> 苹果 iOS 强制要求所有真机安装的 `.ipa` 必须经过 Apple 开发者证书签名；公开开源仓库的云端 CI 不能内嵌个人付费 $99/年苹果证书，因此 CI 自动编译 ARM64 真机版 `GongKaoBrain-ios-unsigned.ipa` 供你零成本自签安装。
+
+### 方案 A：Windows / macOS 零 Xcode 直接自签安装（推荐没有 Mac 的用户）
+1. 从 GitHub Releases 下载 **`GongKaoBrain-ios-unsigned.ipa`**。
+2. 任选以下常见工具签入你的 iPhone：
+   - **Sideloadly**（Windows / macOS 免费，只需普通免费 Apple ID，USB 连上手机拖入 `.ipa` 点 Start 即可）
+   - **AltStore / SideStore**（免费 Apple ID，支持局域网自动续签）
+   - **TrollStore（巨魔商店）**（支持的系统版本可直接永久免签安装）
+3. 安装完成后，首次在 iPhone「设置 → 通用 → VPN 与设备管理」中信任自己的开发者证书，并允许「本地网络」权限以连接电脑局域网地址。
+
+### 方案 B：使用 Mac + Xcode 真机直装或分发 TestFlight
+也可直接下载 Releases 中的 **`GongKaoBrain-ios-xcode-project.zip`** 解压打开，或本地执行：
 
 ### 环境要求
 - **macOS** + **Xcode 15 / 16+**

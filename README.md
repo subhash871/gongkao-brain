@@ -60,7 +60,22 @@ chmod +x 启动考公智脑_macOS.command
 
 ---
 
-## 数据初始化与全量题库重建
+## 傻瓜式一键配置满血题库与岗位库（零命令行）
+
+打开考公智脑（无论是 Windows `.exe`、macOS `.dmg` 还是 Web 版）后，无需敲任何命令行、无需安装 Git 或 Python：
+
+1. **开箱即用**：首次启动会自动离线加载随包附带的精选基础库（**1,704 道行测真题 + 260 篇完整申论真题 + 445 个真实岗位**），断网也能秒刷。
+2. **一键满血同步**：点击左侧导航 **「题库与岗位配置」**（或首页顶部一键引导条），选择网络线路（默认推荐 **国内加速镜像 `gh-proxy` + 阿里云 `npmmirror`**），点击 **「一键满血配置」**，即可实时进度条自动装齐：
+   - **37,500+ 道** 国考及全国 31 省历年行测真题
+   - **236 套** 2020–2026 完整原卷（含 **4,154 张** 本地高清图推/图表）
+   - **263 篇** 零截断全材料申论真题
+   - **150,000+ 个** 全国国考与 31 省真实招考岗位及 2024–2026 进面分
+3. **官方 Excel / CSV 职位表拖拽导入**：国考/省考刚发新职位表？直接把 `.xlsx` 或 `.csv` 拖进「题库与岗位配置」，自动识别中文列名（部门、职位、专业、学历、人数、进面分），预览无误后一键入库选岗罗盘。
+4. **`.db` 离线数据包一键导入/导出**：支持一键导出 `gongkao-brain-backup.db` 分享给研友或换机迁移；拖入已有 `.db` 可选择「仅合并题库与岗位库（完好保留我的昵称、目标与刷题记录）」。
+
+---
+
+## 数据初始化（命令行高级方式，可选）
 
 ```bash
 # 1. 清空现有本地 SQLite 数据库（可选，用于全新初始化）
@@ -123,10 +138,10 @@ git push origin v1.0.0
 | Job | 运行环境 | 校验 / 产出物 |
 | :--- | :--- | :--- |
 | `web-verify` | `ubuntu-latest` (Node 22) | `tsc --noEmit` 零报错校验 + Next.js standalone 生产构建 |
-| `desktop-macos` | `macos-14` (Apple Silicon) | macOS Universal `.dmg` 与 `.zip` 安装包 |
+| `desktop-macos` | `macos-15` (Apple Silicon) | macOS Universal `.dmg` 与 `.zip` 安装包 |
 | `desktop-windows` | `windows-latest` | Windows NSIS 安装包 + Portable 绿色版 `.exe` |
-| `mobile-android` | `ubuntu-latest` (JDK 21 + Android SDK) | Capacitor 7 自动同步并 Gradle 编译 `GongKaoBrain-android-debug.apk` |
-| `mobile-ios-project` | `macos-14` (Xcode) | Capacitor 7 iOS 同步、`xcodebuild` 模拟器免签名编译校验并打包可签名 `GongKaoBrain-ios-xcode-project.zip` |
+| `mobile-android` | `ubuntu-latest` (JDK 21 + 预装 Android SDK) | Capacitor 7 自动同步并编译 `GongKaoBrain-android-debug.apk`（传至安卓手机可直接安装） |
+| `mobile-ios-project` | `macos-15` (Xcode 16.4) | 编译真机未签名 `GongKaoBrain-ios-unsigned.ipa`（支持 Sideloadly / AltStore / TrollStore 自签安装）+ 可用 Xcode 签名的 `GongKaoBrain-ios-xcode-project.zip` |
 
 ---
 

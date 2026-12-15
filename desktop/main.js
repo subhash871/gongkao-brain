@@ -1,10 +1,11 @@
 "use strict";
 
-const { app, BrowserWindow, Menu, dialog, shell } = require("electron");
+const { app, BrowserWindow, Menu, clipboard, dialog, shell } = require("electron");
 const { spawn, execFileSync } = require("node:child_process");
 const fs = require("node:fs");
 const http = require("node:http");
 const net = require("node:net");
+const os = require("node:os");
 const path = require("node:path");
 
 const isMac = process.platform === "darwin";
@@ -14,6 +15,7 @@ const isDevFlag = process.argv.includes("--dev") || Boolean(process.env.ELECTRON
 let mainWindow = null;
 let serverProcess = null;
 let serverBaseUrl = null;
+let serverPort = 3000;
 let isQuitting = false;
 
 /**
@@ -34,22 +36,41 @@ app.on("second-instance", () => {
 });
 
 /**
- * 在本地回环地址 127.0.0.1 分配一个可用空闲端口
+ * 优先占用 3000 端口方便手机局域网连接；若被占用则自动回退到任意空闲端口
  */
-function findFreePort() {
+function findPreferredPort(preferred = 3000) {
   return new Promise((resolve, reject) => {
-    const srv = net.createServer();
-    srv.unref();
-    srv.on("error", reject);
-    srv.listen(0, "127.0.0.1", () => {
-      const addr = srv.address();
-      const port = typeof addr === "object" && addr ? addr.port : 3000;
-      srv.close((err) => {
-        if (err) reject(err);
-        else resolve(port);
+    const tryListen = (port) => {
+      const srv = net.createServer();
+      srv.unref();
+      srv.once("error", () => {
+        if (port !== 0) tryListen(0);
+        else reject(new Error("无法分配可用本地端口"));
       });
-    });
+      srv.listen(port, "0.0.0.0", () => {
+        const addr = srv.address();
+        const actualPort = typeof addr === "object" && addr ? addr.port : preferred;
+        srv.close((err) => {
+          if (err) reject(err);
+          else resolve(actualPort);
+        });
+      });
+    };
+    tryListen(preferred);
   });
+}
+
+function getLanIpv4Addresses() {
+  const nets = os.networkInterfaces();
+  const out = [];
+  for (const list of Object.values(nets)) {
+    for (const item of list || []) {
+      if (item.family === "IPv4" && !item.internal) {
+        out.push(item.address);
+      }
+    }
+  }
+  return out;
 }
 
 /**
@@ -177,17 +198,36 @@ async function startNextServer() {
     );
   }
 
-  const port = await findFreePort();
+  const port = await findPreferredPort(3000);
+  serverPort = port;
   const userDbPath = prepareWritableDatabasePath();
+  const userAssetsDir = path.join(app.getPath("userData"), "exam-assets");
+  fs.mkdirSync(userAssetsDir, { recursive: true });
+
+  const openBankCandidates = [
+    path.join(process.resourcesPath, "data", "open-bank"),
+    path.join(__dirname, "..", "data", "open-bank"),
+  ];
+  const openBankDir = openBankCandidates.find((p) => fs.existsSync(p));
+
+  const scriptsCandidates = [
+    path.join(process.resourcesPath, "scripts"),
+    path.join(__dirname, "..", "scripts"),
+  ];
+  const scriptsDir = scriptsCandidates.find((p) => fs.existsSync(p));
+
   const baseUrl = `http://127.0.0.1:${port}`;
 
   const childEnv = {
     ...process.env,
     ELECTRON_RUN_AS_NODE: "1",
     NODE_ENV: "production",
-    HOSTNAME: "127.0.0.1",
+    HOSTNAME: "0.0.0.0",
     PORT: String(port),
     GONGKAO_DB_PATH: userDbPath,
+    GONGKAO_ASSETS_DIR: userAssetsDir,
+    ...(openBankDir ? { GONGKAO_OPEN_BANK_DIR: openBankDir } : {}),
+    ...(scriptsDir ? { GONGKAO_SCRIPTS_DIR: scriptsDir } : {}),
     NEXT_TELEMETRY_DISABLED: "1",
   };
 
@@ -322,6 +362,27 @@ function buildAppMenu() {
         { label: "全真模考", accelerator: "CmdOrCtrl+4", click: () => navigateTo("/mock") },
         { label: "申论解剖台", accelerator: "CmdOrCtrl+5", click: () => navigateTo("/shenlun") },
         { label: "选岗罗盘", accelerator: "CmdOrCtrl+6", click: () => navigateTo("/posts") },
+        { label: "一键配置题库与岗位库", accelerator: "CmdOrCtrl+7", click: () => navigateTo("/import") },
+        { type: "separator" },
+        {
+          label: "手机局域网联机地址…",
+          click: () => {
+            const ips = getLanIpv4Addresses();
+            const urls = ips.length
+              ? ips.map((ip) => `http://${ip}:${serverPort}`)
+              : [`http://127.0.0.1:${serverPort}`];
+            const primary = urls[0];
+            const res = dialog.showMessageBoxSync(mainWindow, {
+              type: "info",
+              title: "手机端局域网联机地址",
+              message: "让手机与电脑连在同一个 Wi-Fi，即可通过 Android APK / iOS App / 浏览器访问：",
+              detail: `${urls.join("\n")}\n\n提示：首次联机如提示超时，请在系统防火墙放行 TCP ${serverPort} 端口。`,
+              buttons: ["复制首选地址", "关闭"],
+              defaultId: 0,
+            });
+            if (res === 0) clipboard.writeText(primary);
+          },
+        },
       ],
     },
     {

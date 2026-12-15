@@ -23,21 +23,30 @@
 import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
-import { execFileSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
+import { ensureRepoReady } from "./_repo-fetch.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = path.resolve(__dirname, "..");
 const DATA_DIR = path.join(ROOT_DIR, "data");
-const OPEN_BANK_DIR = path.join(DATA_DIR, "open-bank");
+const OPEN_BANK_DIR = process.env.GONGKAO_OPEN_BANK_DIR?.trim()
+  ? path.resolve(process.env.GONGKAO_OPEN_BANK_DIR.trim())
+  : path.join(DATA_DIR, "open-bank");
 const PUBLIC_DIR = path.join(ROOT_DIR, "public");
-const EXAM_ASSETS_DIR = path.join(PUBLIC_DIR, "exam-assets");
-const DB_PATH = path.join(DATA_DIR, "gongkao-brain.db");
-const MANIFEST_PATH = path.join(OPEN_BANK_DIR, "complete-papers-manifest.json");
+const EXAM_ASSETS_DIR = process.env.GONGKAO_ASSETS_DIR?.trim()
+  ? path.resolve(process.env.GONGKAO_ASSETS_DIR.trim())
+  : path.join(PUBLIC_DIR, "exam-assets");
+const DB_PATH = process.env.GONGKAO_DB_PATH?.trim()
+  ? path.resolve(process.env.GONGKAO_DB_PATH.trim())
+  : path.join(DATA_DIR, "gongkao-brain.db");
+const TMP_BASE_DIR = process.env.GONGKAO_TMP_DIR?.trim()
+  ? path.resolve(process.env.GONGKAO_TMP_DIR.trim())
+  : OPEN_BANK_DIR;
+const MANIFEST_PATH = path.join(path.dirname(DB_PATH), "complete-papers-manifest.json");
 
-const TMP_ROOT_DIR = path.join(OPEN_BANK_DIR, "_tmp_complete_papers");
+const TMP_ROOT_DIR = path.join(TMP_BASE_DIR, "_tmp_complete_papers");
 const TMP_PZ_DIR = path.join(TMP_ROOT_DIR, "gwy-zhenti");
 
 const OPTION_KEYS = ["A", "B", "C", "D"];
@@ -158,19 +167,8 @@ function runTxWithRetry(db, fn, maxRetries = 10) {
   }
 }
 
-function ensureCloned(repoUrl, targetDir) {
-  if (fs.existsSync(targetDir) && fs.existsSync(path.join(targetDir, "国考"))) {
-    console.log(`  · 复用已有临时仓库: ${targetDir}`);
-    return;
-  }
-  fs.mkdirSync(path.dirname(targetDir), { recursive: true });
-  if (fs.existsSync(targetDir)) {
-    fs.rmSync(targetDir, { recursive: true, force: true });
-  }
-  console.log(`  · 正在浅克隆 ${repoUrl} -> ${targetDir} ...`);
-  execFileSync("git", ["clone", "--depth", "1", "--single-branch", repoUrl, targetDir], {
-    stdio: "inherit",
-  });
+async function ensureCloned(repoUrl, targetDir) {
+  await ensureRepoReady(repoUrl, targetDir, { checkPath: "国考" });
 }
 
 function walkXingceMdFiles(dir, out = []) {
@@ -1948,13 +1946,14 @@ function runHardVerificationAudit(db) {
 
 // ==================== 主流程 ====================
 
-function main() {
+async function main() {
   const startTime = performance.now();
   const keepTmp = process.argv.includes("--keep-tmp");
   const minYearIdx = process.argv.indexOf("--min-year");
   const minYear = minYearIdx >= 0 ? Number(process.argv[minYearIdx + 1]) || 2020 : 2020;
 
-  fs.mkdirSync(OPEN_BANK_DIR, { recursive: true });
+  fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+  fs.mkdirSync(TMP_BASE_DIR, { recursive: true });
   fs.mkdirSync(EXAM_ASSETS_DIR, { recursive: true });
 
   console.log("=======================================================================");
@@ -1963,7 +1962,7 @@ function main() {
 
   // Step 1: 准备仓库
   console.log("\n[1/6] 准备 ProfessorZhi/gwy-zhenti 完整原卷与高清图片库...");
-  ensureCloned("https://github.com/ProfessorZhi/gwy-zhenti.git", TMP_PZ_DIR);
+  await ensureCloned("https://github.com/ProfessorZhi/gwy-zhenti.git", TMP_PZ_DIR);
 
   // Step 2: 扫描并解析所有 2020–2026 完整原卷（独立保留每套卷 1..N 全部真题，绝不跨卷去重！）
   console.log("\n[2/6] 扫描并全量解析 2020–2026 国考 & 各省省考完整原卷 + 本地化图片...");
@@ -2159,4 +2158,7 @@ function main() {
   }
 }
 
-main();
+main().catch((err) => {
+  console.error("[build-complete-papers] 构建失败:", err instanceof Error ? err.message : String(err));
+  process.exit(1);
+});

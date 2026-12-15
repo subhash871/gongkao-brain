@@ -28,6 +28,13 @@ extraResources:
     filter:
       - "gongkao-brain.db"
       - "open-bank/*.json"
+  - from: ../scripts
+    to: scripts
+    filter:
+      - "_repo-fetch.mjs"
+      - "import-mega-bank.mjs"
+      - "build-complete-papers.mjs"
+      - "import-github-shenlun.mjs"
 
 mac:
   category: public.app-category.education

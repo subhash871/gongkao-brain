@@ -712,6 +712,25 @@ export function CommandCockpit() {
       <p>你的备考记录从这里开始。不必一次走完所有路，今天，先迈出第一步。</p>
       <div className="first-session-plan"><span>{profile.targetExamName}</span><span>每天 {profile.dailyHours} 小时</span><Link href="/posts">{profile.targetPostName || "未定岗位 · 点击选岗"}<ArrowUpRight size={14} /></Link></div>
     </section>
+    {(totalQuestions < 5000 || (postsCount !== null && postsCount < 5000)) && (
+      <Card className="border-[var(--accent-primary)]/40 bg-[var(--accent-soft)]/35 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+              <Database className="size-4 text-[var(--accent-primary)]" />
+              当前为基础体验库（行测 {totalQuestions.toLocaleString()} 题 · 岗位 {postsCount !== null ? postsCount.toLocaleString() : "—"} 岗）
+            </div>
+            <p className="m-0 text-xs text-[var(--text-secondary)]">
+              无需敲命令，点击右侧按钮即可 1 键傻瓜式同步 3.7 万+ 历年真题、236 套完整原卷与 15 万+ 全国岗位库，或直接拖入官方 Excel 职位表。
+            </p>
+          </div>
+          <Link href="/import" className="ui-button shrink-0" data-variant="primary" data-size="sm">
+            一键配置满血题库与岗位库
+            <ArrowRight className="size-4" />
+          </Link>
+        </div>
+      </Card>
+    )}
     <div className="first-session-actions">
       {[{ href: "/xingce", icon: Zap, title: "开始第一道行测题", note: "从一道真题出发，认识自己的优势。", number: "01" }, { href: "/galaxy", icon: Sparkles, title: "探索 3D 知识星河", note: "看见知识之间的联系，找到学习方向。", number: "02" }, { href: "/mock", icon: FileCheck2, title: "挑战 2026 国考完整原卷", note: "进入全真套卷中心，选择原卷开始挑战。", number: "03" }].map(({ href, icon: Icon, title, note, number }) => <Link className="first-session-action" key={href} href={href}><span className="first-session-number">{number}</span><Icon size={28} /><h2>{title}</h2><p>{note}</p><span className="inline-flex items-center gap-2">即刻出发 <ArrowRight size={16} /></span></Link>)}
     </div>
@@ -720,6 +739,25 @@ export function CommandCockpit() {
 
   return (
     <div className="space-y-6">
+      {(totalQuestions < 5000 || (postsCount !== null && postsCount < 5000)) && (
+        <Card className="border-[var(--accent-primary)]/40 bg-[var(--accent-soft)]/35 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="space-y-1">
+              <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
+                <Database className="size-4 text-[var(--accent-primary)]" />
+                检测到当前为基础体验库（行测 {totalQuestions.toLocaleString()} 题 · 岗位 {postsCount !== null ? postsCount.toLocaleString() : "—"} 岗）
+              </div>
+              <p className="m-0 text-xs text-[var(--text-secondary)]">
+                前往「题库与岗位配置」点一下即可自动武装 3.7 万+ 历年真题、236 套完整原卷与 15 万+ 全国岗位，零命令行、内置国内镜像。
+              </p>
+            </div>
+            <Link href="/import" className="ui-button shrink-0" data-variant="primary" data-size="sm">
+              前往一键满血配置
+              <ArrowRight className="size-4" />
+            </Link>
+          </div>
+        </Card>
+      )}
       {/* HERO TACTICAL OVERVIEW */}
       <section className="ui-card relative overflow-hidden p-0">
         <div

@@ -37,6 +37,7 @@ import {
   type XingceModule,
   type XingceQuestion,
 } from "@/types/domain";
+import { DataSetupCenter } from "@/components/import/DataSetupCenter";
 
 type ImporterTab = "json" | "text" | "export";
 
@@ -351,9 +352,9 @@ export function PaperImporter() {
     <div className="space-y-6">
       {/* Header */}
       <SectionTitle
-        eyebrow="BYO-PAPER OPEN ENGINE · 自备真题开放导入引擎"
-        title="题库导入与开放题包引擎"
-        description="合法破局内容壁垒：把你手里的粉笔/华图真题文本、个人错题笔记或标准开放题包导入考公智脑，数据 100% 存入本地私有 SQLite，自动接管三层起手式解析与 FSRS 遗忘曲线复盘。"
+        eyebrow="ONE-CLICK ARSENAL · 傻瓜式题库与岗位库一键配置中心"
+        title="题库与岗位配置中心"
+        description="零命令行一键装配 3.7 万+ 行测真题、236 套完整高清原卷、260 篇申论与 15 万+ 真实岗位；也支持直接拖拽官方 Excel/CSV 职位表、.db 离线包或自备真题文本导入。"
         action={
           <Link href="/xingce" className="ui-button" data-variant="secondary">
             前往行测思维链刷题
@@ -361,6 +362,9 @@ export function PaperImporter() {
           </Link>
         }
       />
+
+      {/* Foolproof 1-Click Data Setup, Official Excel/CSV Post Importer & .db Backup/Restore */}
+      <DataSetupCenter onDataChanged={() => void fetchBankStats()} />
 
       {/* Bank Summary KPIs */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">

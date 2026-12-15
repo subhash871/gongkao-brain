@@ -25,10 +25,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: npm
@@ -44,13 +44,13 @@ jobs:
 
   desktop-macos:
     name: Desktop macOS (Universal DMG + ZIP)
-    runs-on: macos-14
+    runs-on: macos-15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: npm
@@ -71,7 +71,7 @@ jobs:
         run: npx electron-builder --mac --config electron-builder.yml --publish never
 
       - name: Upload macOS desktop artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: gongkao-desktop-macos
           path: |
@@ -84,10 +84,10 @@ jobs:
     runs-on: windows-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: npm
@@ -108,7 +108,7 @@ jobs:
         run: npx electron-builder --win --config electron-builder.yml --publish never
 
       - name: Upload Windows desktop artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: gongkao-desktop-windows
           path: |
@@ -120,27 +120,50 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: npm
 
       - name: Setup JDK 21
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "21"
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Verify pre-installed Android SDK & accept licenses
+        run: |
+          echo "ANDROID_HOME=${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          SDK_DIR="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          if [ ! -d "$SDK_DIR" ]; then
+            echo "Android SDK directory not found at $SDK_DIR" >&2
+            exit 1
+          fi
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          SDKMANAGER=""
+          for candidate in \
+            "$SDK_DIR/cmdline-tools/latest/bin/sdkmanager" \
+            "$SDK_DIR/cmdline-tools/12.0/bin/sdkmanager" \
+            "$SDK_DIR/tools/bin/sdkmanager"; do
+            if [ -x "$candidate" ]; then
+              SDKMANAGER="$candidate"
+              break
+            fi
+          done
+          if [ -n "$SDKMANAGER" ]; then
+            yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
+          fi
 
-      - name: Install Capacitor 7 Android toolchain
-        run: npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
+      - name: Install dependencies & Capacitor 7 Android toolchain
+        run: |
+          npm ci
+          npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7
 
-      - name: Initialize and sync Android project
+      - name: Initialize, brand icon, and sync Android project
         env:
           CAPACITOR_SERVER_URL: ${{ inputs.capacitor_server_url }}
         run: |
@@ -148,11 +171,29 @@ jobs:
           npx cap sync android
           python3 - <<'PY'
           from pathlib import Path
+          import shutil
+
           manifest = Path("android/app/src/main/AndroidManifest.xml")
           txt = manifest.read_text(encoding="utf-8")
-          if 'android:usesCleartextTraffic' not in txt:
+          if "android:usesCleartextTraffic" not in txt:
               txt = txt.replace("<application", '<application android:usesCleartextTraffic="true"', 1)
               manifest.write_text(txt, encoding="utf-8")
+
+          icon_src = Path("public/icons/icon-512.png")
+          res_dir = Path("android/app/src/main/res")
+          if icon_src.exists() and res_dir.exists():
+              for target in res_dir.glob("mipmap-*/ic_launcher*.png"):
+                  shutil.copy2(icon_src, target)
+              # Replace default adaptive icon background color with GongKao Brain navy
+              bg_xml = res_dir / "values" / "ic_launcher_background.xml"
+              if bg_xml.exists():
+                  bg_xml.write_text(
+                      '<?xml version="1.0" encoding="utf-8"?>\n'
+                      '<resources>\n'
+                      '    <color name="ic_launcher_background">#1B3B6F</color>\n'
+                      '</resources>\n',
+                      encoding="utf-8",
+                  )
           PY
 
       - name: Build Android APK via Gradle
@@ -165,31 +206,34 @@ jobs:
         run: |
           mkdir -p dist-mobile
           cp android/app/build/outputs/apk/debug/app-debug.apk dist-mobile/GongKaoBrain-android-debug.apk
+          ls -lh dist-mobile/GongKaoBrain-android-debug.apk
 
       - name: Upload Android APK artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: gongkao-mobile-android
           path: dist-mobile/GongKaoBrain-android-debug.apk
           if-no-files-found: error
 
   mobile-ios-project:
-    name: Mobile iOS (Capacitor 7 Xcode Project & Simulator Verify)
-    runs-on: macos-14
+    name: Mobile iOS (Capacitor 7 Unsigned IPA + Xcode Project)
+    runs-on: macos-15
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
 
       - name: Setup Node.js 22
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v6
         with:
           node-version: "22"
           cache: npm
 
-      - name: Install Capacitor 7 iOS toolchain
-        run: npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/ios@^7
+      - name: Install dependencies & Capacitor 7 iOS toolchain
+        run: |
+          npm ci
+          npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/ios@^7
 
-      - name: Initialize and sync iOS project
+      - name: Initialize, configure LAN permissions, brand icon, and sync iOS project
         env:
           CAPACITOR_SERVER_URL: ${{ inputs.capacitor_server_url }}
         run: |
@@ -199,48 +243,71 @@ jobs:
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity dict" "$PLIST" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Delete :NSAppTransportSecurity:NSAllowsArbitraryLoads" "$PLIST" 2>/dev/null || true
           /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsArbitraryLoads bool true" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Delete :NSAppTransportSecurity:NSAllowsLocalNetworking" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :NSAppTransportSecurity:NSAllowsLocalNetworking bool true" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Delete :NSLocalNetworkUsageDescription" "$PLIST" 2>/dev/null || true
+          /usr/libexec/PlistBuddy -c "Add :NSLocalNetworkUsageDescription string 考公智脑需要访问同一局域网内的本地服务，以连接题库、原卷与选岗数据。" "$PLIST"
 
-      - name: Verify iOS unsigned simulator build (xcodebuild)
+          ICON_DST="ios/App/App/Assets.xcassets/AppIcon.appiconset/AppIcon-512@2x.png"
+          if [ -f "public/icons/icon-512.png" ] && [ -d "$(dirname "$ICON_DST")" ]; then
+            sips -z 1024 1024 "public/icons/icon-512.png" --out "$ICON_DST" >/dev/null
+          fi
+
+      - name: Build unsigned ARM64 device IPA & verify Xcode project
         run: |
           if [ -f "ios/App/Podfile" ]; then
             (cd ios/App && pod install)
           fi
+
           if [ -d "ios/App/App.xcworkspace" ]; then
-            xcodebuild \
-              -workspace ios/App/App.xcworkspace \
-              -scheme App \
-              -sdk iphonesimulator \
-              -configuration Debug \
-              -derivedDataPath /tmp/ios-derived-data \
-              CODE_SIGNING_ALLOWED=NO \
-              build
+            BUILD_FLAG=(-workspace ios/App/App.xcworkspace)
           else
-            xcodebuild \
-              -project ios/App/App.xcodeproj \
-              -scheme App \
-              -sdk iphonesimulator \
-              -configuration Debug \
-              -derivedDataPath /tmp/ios-derived-data \
-              CODE_SIGNING_ALLOWED=NO \
-              build
+            BUILD_FLAG=(-project ios/App/App.xcodeproj)
           fi
+
+          xcodebuild \
+            "${BUILD_FLAG[@]}" \
+            -scheme App \
+            -destination 'generic/platform=iOS' \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath /tmp/ios-device-derived \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            build
+
+          APP_BUNDLE="/tmp/ios-device-derived/Build/Products/Release-iphoneos/App.app"
+          if [ ! -d "$APP_BUNDLE" ]; then
+            echo "App.app not found at $APP_BUNDLE" >&2
+            exit 1
+          fi
+
+          mkdir -p /tmp/ipa-stage/Payload dist-mobile
+          cp -R "$APP_BUNDLE" /tmp/ipa-stage/Payload/App.app
+          (cd /tmp/ipa-stage && zip -r -q "$GITHUB_WORKSPACE/dist-mobile/GongKaoBrain-ios-unsigned.ipa" Payload)
+          ls -lh dist-mobile/GongKaoBrain-ios-unsigned.ipa
 
       - name: Package sign-ready iOS Xcode project
         run: |
           mkdir -p dist-mobile
           zip -r -q dist-mobile/GongKaoBrain-ios-xcode-project.zip ios \
             -x "ios/App/Pods/*" "ios/App/build/*" "**/.DS_Store"
+          ls -lh dist-mobile/GongKaoBrain-ios-xcode-project.zip
 
-      - name: Upload iOS Xcode project artifact
-        uses: actions/upload-artifact@v4
+      - name: Upload iOS artifacts (unsigned IPA + Xcode project)
+        uses: actions/upload-artifact@v6
         with:
-          name: gongkao-mobile-ios-project
-          path: dist-mobile/GongKaoBrain-ios-xcode-project.zip
+          name: gongkao-mobile-ios
+          path: |
+            dist-mobile/GongKaoBrain-ios-unsigned.ipa
+            dist-mobile/GongKaoBrain-ios-xcode-project.zip
           if-no-files-found: error
 
   publish-release:
     name: Publish GitHub Release (All 4 Platforms)
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: ${{ !cancelled() && startsWith(github.ref, 'refs/tags/v') && needs.web-verify.result == 'success' }}
     needs:
       - web-verify
       - desktop-macos
@@ -249,15 +316,30 @@ jobs:
       - mobile-ios-project
     runs-on: ubuntu-latest
     steps:
-      - name: Download all platform build artifacts
-        uses: actions/download-artifact@v4
+      - name: Download all available platform build artifacts
+        uses: actions/download-artifact@v7
         with:
           path: release-assets
           merge-multiple: true
 
+      - name: List collected release assets
+        run: ls -lh release-assets
+
       - name: Create GitHub Release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           generate_release_notes: true
+          body: |
+            ## 考公智脑 · 多端安装包与傻瓜式题库配置说明
+
+            ### 1. 电脑端（开箱即用，支持内置一键满血同步题库与岗位库）
+            - **Windows**：下载 `GongKaoBrain-*-win-x64-setup.exe`（安装版）或 `GongKaoBrain-*-win-x64-portable.exe`（免安装绿色版）直接双击运行。
+            - **macOS**：下载对应芯片的 `.dmg`（Apple Silicon 选 `arm64`，Intel 选 `x64`）拖入 Applications 打开。
+            - **傻瓜式配置满血题库与岗位库**：打开软件后，左侧点击 **「题库与岗位配置」**（或首页顶部提示），点击 **「一键满血同步」** 即可自动完成（零命令行、零 Git、零 Python，内置国内镜像加速，并支持直接拖拽官方 `.xlsx/.csv` 职位表与 `.db` 备份包）。
+
+            ### 2. 手机端（连接电脑局域网或云端服务）
+            - **Android 原生 APK**：下载 `GongKaoBrain-android-debug.apk` 直接传到安卓手机点击安装（允许安装未知来源应用即可）。
+            - **iOS 原生 IPA**：下载 `GongKaoBrain-ios-unsigned.ipa`（无苹果开发者证书未签名包，可使用 **Sideloadly / AltStore / TrollStore（巨魔）/ 爱思助手** 自签安装到 iPhone）；若使用 Mac + Xcode，可下载 `GongKaoBrain-ios-xcode-project.zip` 用免费 Apple ID 真机运行。
+            - **iOS / Android 30 秒免签 PWA**：用手机浏览器打开电脑局域网地址（在电脑端菜单「导航 → 手机局域网联机地址」查看）→「添加到主屏幕」即可全屏当原生 App 使用。
           files: |
             release-assets/*
