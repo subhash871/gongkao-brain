@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState, type CSSProperties } from "re
 import Link from "next/link";
 import { ArrowUpRight, BookOpen, ChevronRight, GitBranch, LoaderCircle, Play, RefreshCw, X, Zap } from "lucide-react";
 import { KnowledgeStarChips } from "@/components/ui/KnowledgeStarChips";
+import { useMobileLayout } from "@/components/ui/primitives";
 import { sanitizeSvg } from "@/lib/svg-sanitizer";
 import { GALAXY_ARMS, type KnowledgeEdge, type KnowledgeStar } from "@/types/galaxy";
 import type { AttemptRecord, ConfidenceLevel, FsrsCardItem, OptionKey, ShenlunCase, XingceQuestion } from "@/types/domain";
@@ -27,10 +28,20 @@ const relations = { prerequisite: "前置基础", contrast: "易混对比", syne
 const statusNames = { mastered: "已掌握", weak: "需抢救", unexplored: "未探索" };
 const box = "rounded-2xl border border-white/10 bg-white/[.035] p-5";
 
-function SafeDiagram({ svg }: { svg: string }) {
+function SafeDiagram({
+  svg,
+  variant = "paper",
+}: {
+  svg: string;
+  variant?: "paper" | "galaxy";
+}) {
   return (
     <div
-      className="overflow-x-auto rounded-xl bg-slate-50 p-3 text-slate-900 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
+      className={
+        variant === "galaxy"
+          ? "overflow-x-auto rounded-xl border border-white/10 bg-[#0b1120] p-1.5 text-slate-100 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
+          : "overflow-x-auto rounded-xl bg-slate-50 p-3 text-slate-900 [&_svg]:mx-auto [&_svg]:h-auto [&_svg]:max-w-full"
+      }
       dangerouslySetInnerHTML={{ __html: sanitizeSvg(svg) ?? "" }}
     />
   );
@@ -271,6 +282,9 @@ export default function StarDetailDrawer({
   onSelectStar,
   onAttempt,
 }: Props) {
+  const mobile = useMobileLayout();
+  const modalRef = useRef<HTMLDialogElement>(null);
+  const dragY = useRef<number | null>(null);
   const [tab, setTab] = useState<"guide" | "links" | "practice">("guide");
   const [questionIndex, setQuestionIndex] = useState(0);
   const [openOnly, setOpenOnly] = useState(false);
@@ -293,6 +307,11 @@ export default function StarDetailDrawer({
   }, [onClose]);
 
   useEffect(() => {
+    const modal = modalRef.current;
+    if (modal) {
+      modal.showModal();
+      return () => modal.close();
+    }
     const previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     closeRef.current?.focus({ preventScroll: true });
     const escape = (event: KeyboardEvent) => {
@@ -306,7 +325,11 @@ export default function StarDetailDrawer({
       window.removeEventListener("keydown", escape);
       if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
-  }, []);
+  }, [mobile]);
+
+  useEffect(() => {
+    if (mobile) scrollRef.current?.scrollTo(0, 0);
+  }, [mobile, tab, questionIndex]);
 
   const buildStarQueryUrl = useCallback(
     (targetPage: number, onlyGithub: boolean) => {
@@ -446,31 +469,45 @@ export default function StarDetailDrawer({
   const hasMoreServerQuestions = questions.length < totalMatched;
   const totalPracticeCount = totalMatched + shenlunCases.length;
 
-  return (
+  const tabs = mobile ? [
+    { id: "guide", name: "考点速通", icon: BookOpen },
+    { id: "practice", name: "实战刷题", icon: Zap },
+    { id: "links", name: "关联星链", icon: GitBranch },
+  ] as const : [
+    { id: "guide", name: "通俗详解", icon: BookOpen },
+    { id: "links", name: `星链 · ${connections.length}`, icon: GitBranch },
+    { id: "practice", name: loadingQuestions ? "双题库 · 检索中" : `双题库 · ${totalPracticeCount.toLocaleString("zh-CN")}`, icon: Zap },
+  ] as const;
+
+  const content = (
     <aside
-      role="dialog"
-      aria-modal="false"
+      role={mobile ? undefined : "dialog"}
+      aria-modal={mobile ? undefined : "false"}
       aria-labelledby="galaxy-detail-title"
-      className="galaxy-detail absolute inset-y-0 right-0 z-40 flex w-full flex-col border-l border-white/15 bg-[#0b1323]/95 text-slate-100 shadow-[-25px_0_80px_#0008] backdrop-blur-2xl md:w-[540px]"
+      className="galaxy-detail mobile-touch fixed inset-x-0 bottom-0 z-40 flex h-[85dvh] max-h-[85dvh] w-full flex-col overflow-hidden rounded-t-3xl border-white/15 bg-slate-900 pb-[env(safe-area-inset-bottom)] text-slate-100 backdrop-blur-2xl md:absolute md:inset-y-0 md:left-auto md:h-auto md:max-h-none md:w-[540px] md:rounded-none md:border-l md:bg-[#0b1323]/95 md:pb-0 md:shadow-[-25px_0_80px_#0008]"
     >
-      <header className="border-b border-white/10 p-6">
+      <header className="shrink-0 touch-none border-b border-white/10 px-4 pb-3 md:p-6"
+        onTouchStart={e => { dragY.current = mobile && e.touches.length === 1 ? e.touches[0].clientY : null; }}
+        onTouchEnd={e => { if (dragY.current !== null && e.changedTouches[0].clientY - dragY.current >= 64) onClose(); dragY.current = null; }}>
+        <div className="mobile-sheet-handle md:hidden" />
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[10px] font-medium tracking-[.18em]" style={{ color: arm.color }}>
+          <span className="hidden md:inline text-[10px] font-medium tracking-[.18em]" style={{ color: arm.color }}>
             {arm.englishLabel}
           </span>
+          <h2 className="line-clamp-2 text-lg font-semibold md:hidden">{star.name}</h2>
           <button
             ref={closeRef}
             onClick={onClose}
             aria-label="关闭知识详解"
-            className="rounded-full border border-white/15 p-2 text-slate-300 hover:bg-white/10"
+            className="grid size-11 shrink-0 place-items-center rounded-full md:size-auto border border-white/15 p-2 text-slate-300 hover:bg-white/10"
           >
             <X size={18} />
           </button>
         </div>
-        <h2 id="galaxy-detail-title" className="mt-3 text-2xl font-semibold tracking-tight">
+        <h2 id="galaxy-detail-title" className="hidden md:block mt-3 text-2xl font-semibold tracking-tight">
           {star.name}
         </h2>
-        <div className="mt-4 flex flex-wrap gap-2 text-[11px]">
+        <div className="mt-1 flex flex-wrap gap-1 md:mt-4 md:gap-2 max-md:landscape:hidden text-[11px]">
           <span
             className="rounded-full border px-2.5 py-1"
             style={{ color: arm.color, borderColor: `${arm.color}55` }}
@@ -499,20 +536,8 @@ export default function StarDetailDrawer({
           </span>
         </div>
       </header>
-      <div className="grid grid-cols-3 border-b border-white/10 px-4" role="tablist" aria-label="星辰详情">
-        {(
-          [
-            { id: "guide", name: "通俗详解", icon: BookOpen },
-            { id: "links", name: `星链 · ${connections.length}`, icon: GitBranch },
-            {
-              id: "practice",
-              name: loadingQuestions
-                ? "双题库 · 检索中"
-                : `双题库 · ${totalPracticeCount.toLocaleString("zh-CN")}`,
-              icon: Zap,
-            },
-          ] as const
-        ).map(({ id, name, icon: Icon }, i) => (
+      <div className="grid shrink-0 grid-cols-3 border-b border-white/10 px-4" role="tablist" aria-label="星辰详情">
+        {tabs.map(({ id, name, icon: Icon }, i) => (
           <button
             key={id}
             id={`galaxy-tab-${id}`}
@@ -523,15 +548,13 @@ export default function StarDetailDrawer({
             onKeyDown={(e) => {
               if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
                 e.preventDefault();
-                const next = (["guide", "links", "practice"] as const)[
-                  (i + (e.key === "ArrowRight" ? 1 : 2)) % 3
-                ];
+                const next = tabs[(i + (e.key === "ArrowRight" ? 1 : 2)) % tabs.length].id;
                 setTab(next);
                 document.getElementById(`galaxy-tab-${next}`)?.focus();
               }
             }}
             onClick={() => setTab(id)}
-            className={`flex items-center justify-center gap-2 border-b-2 py-4 text-xs ${
+            className={`flex items-center justify-center gap-1 border-b-2 py-3 md:gap-2 md:py-4 text-xs ${
               tab === id
                 ? "border-sky-300 text-sky-200"
                 : "border-transparent text-slate-400 hover:text-white"
@@ -548,7 +571,7 @@ export default function StarDetailDrawer({
         role="tabpanel"
         aria-labelledby={`galaxy-tab-${tab}`}
         tabIndex={0}
-        className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-5 pb-10"
+        className="min-h-0 flex-1 space-y-5 overflow-y-auto overscroll-contain p-3.5 pb-10 md:p-5 md:pb-10"
       >
         {tab === "guide" && (
           <>
@@ -558,7 +581,7 @@ export default function StarDetailDrawer({
               </span>
               {star.tldr}
             </blockquote>
-            <SafeDiagram svg={star.diagramSvg} />
+            <SafeDiagram svg={star.diagramSvg} variant="galaxy" />
             <section className={box}>
               <h3 className="mb-3 font-semibold">先建立直觉</h3>
               <p className="text-sm leading-7 text-slate-300">{star.plainGuide.intuition}</p>
@@ -782,7 +805,7 @@ export default function StarDetailDrawer({
                   />
                 )}
 
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <button
                     disabled={questionIndex <= 0}
                     onClick={() => setQuestionIndex((i) => Math.max(0, i - 1))}
@@ -846,14 +869,21 @@ export default function StarDetailDrawer({
                 href={question ? `/xingce?questionId=${encodeURIComponent(question.id)}` : "/xingce"}
                 className="flex items-center justify-between rounded-xl border border-sky-300/25 bg-sky-300/5 p-4 text-sm text-sky-200"
               >
-                进入行测 · 沉浸全键盘专练
+                {mobile ? "进入行测专练" : "进入行测 · 沉浸全键盘专练"}
                 <ArrowUpRight size={16} />
               </Link>
             )}
           </>
         )}
       </div>
-      <style jsx>{`.galaxy-detail{animation:galaxy-drawer-in .3s ease-out}@keyframes galaxy-drawer-in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}@media(prefers-reduced-motion:reduce){.galaxy-detail{animation:none}}`}</style>
+      <style jsx>{`.galaxy-detail{animation:galaxy-drawer-in .3s ease-out}@keyframes galaxy-drawer-in{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:translateX(0)}}@media(max-width:767px){.galaxy-detail{animation:galaxy-sheet-in .26s cubic-bezier(.2,.8,.2,1);padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}@keyframes galaxy-sheet-in{from{transform:translateY(100%)}to{transform:translateY(0)}}}@media(prefers-reduced-motion:reduce){.galaxy-detail{animation:none}}`}</style>
     </aside>
   );
+  return mobile ? (
+    <dialog ref={modalRef} aria-label={star.name} className="mobile-sheet-backdrop"
+      onCancel={e => { e.preventDefault(); onClose(); }}
+      onClick={e => { if (e.target === e.currentTarget) onClose(); }}>
+      {content}
+    </dialog>
+  ) : content;
 }

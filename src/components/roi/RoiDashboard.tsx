@@ -364,7 +364,7 @@ export function RoiDashboard() {
       />
 
       {/* Top 4 StatTiles */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         <StatTile
           label="当前行测估分"
           value={`${analytics.estimatedXingceScore.toFixed(1)}`}
@@ -434,7 +434,7 @@ export function RoiDashboard() {
                 type="button"
                 onClick={() => setQuadrantFilter("all")}
                 className={cn(
-                  "rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+                  "inline-flex min-h-[38px] items-center rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
                   quadrantFilter === "all"
                     ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
                     : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
@@ -451,7 +451,7 @@ export function RoiDashboard() {
                     type="button"
                     onClick={() => setQuadrantFilter(q)}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-medium transition-colors",
+                      "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
                       active
                         ? "border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--text-primary)] font-semibold"
                         : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
@@ -926,7 +926,7 @@ export function RoiDashboard() {
               action={
                 <Link
                   href="/fsrs"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                  className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-[var(--accent-soft)]/70 px-3 py-1.5 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
                 >
                   去 FSRS 消灭
                   <ArrowRight className="size-3.5" />

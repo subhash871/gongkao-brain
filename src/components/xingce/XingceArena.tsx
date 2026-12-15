@@ -34,6 +34,7 @@ import {
   RefreshCw,
   RotateCcw,
   Search,
+  SlidersHorizontal,
   Send,
   ShieldAlert,
   Sparkles,
@@ -52,6 +53,8 @@ import {
   Kbd,
   ProgressBar,
   SectionTitle,
+  MobileSheet,
+  useMobileLayout,
 } from "@/components/ui/primitives";
 import { LiveWebSearchPanel } from "@/components/search/LiveWebSearchPanel";
 import { KnowledgeStarChips } from "@/components/ui/KnowledgeStarChips";
@@ -293,7 +296,7 @@ function buildLocalCoachFallback(
       `1. **起手信号定位**：回看题干里的关键词「${kwText || question.subType}」，你在前 5 秒有没有立刻触发对应特征？`,
       selected && selected !== "SKIP" && selected !== question.answer
         ? `2. **干扰项排雷**：你选择了 ${selected}，试着用一句话反驳它——它是不是踩中了「${selectedTrap?.slice(0, 32) ?? "偷换概念或边界错误"}」？`
-        : `2. **边界核验**：把正确选项 ${question.answer} 与最像的干扰项并排比较，最决定生死的那个限定词在哪里？`,
+        : `2. **边界核验**：把最像的两个备选项并排比较，先划掉范围扩大、主体偷换或时态错位的干扰项，最决定生死的那个限定词在哪里？`,
       `3. **下一步追问**：把你卡住的那一步直接发给我，我们一起把考场条件反射压进 5 秒内。`,
     ].join("\n\n");
   }
@@ -321,6 +324,10 @@ function isEditableElement(target: EventTarget | null): boolean {
 }
 
 export function XingceArena() {
+  const mobile = useMobileLayout();
+  const [sheet, setSheet] = useState<"filters" | "answers" | null>(null);
+  const swipe = useRef<{ x: number; y: number } | null>(null);
+  useEffect(() => { if (!mobile) setSheet(null); }, [mobile]);
   const [showWebSearch, setShowWebSearch] = useState(false);
   const [questions, setQuestions] = useState<XingceQuestion[]>([]);
   const [facets, setFacets] = useState<QuestionBankFacets | null>(null);
@@ -770,6 +777,11 @@ export function XingceArena() {
     pendingSelectIndexRef.current = "first";
   }, []);
 
+  const activeQuestionIdRef = useRef<string | undefined>(undefined);
+  useEffect(() => {
+    activeQuestionIdRef.current = currentQuestion?.id;
+  }, [currentQuestion?.id]);
+
   // Reset per-question interaction state whenever question changes (Timer ALWAYS waits for user click!)
   const resetQuestionState = useCallback(() => {
     setSelected(null);
@@ -792,21 +804,45 @@ export function XingceArena() {
     resetQuestionState();
   }, [currentQuestion?.id, resetQuestionState]);
 
+  useEffect(() => {
+    if (mobile && currentQuestion?.id) window.scrollTo({ top: 0, behavior: "instant" });
+  }, [mobile, currentQuestion?.id]);
+
+  const pauseTimer = useCallback(() => {
+    if (startedAtRef.current > 0) {
+      accumulatedMsRef.current += Date.now() - startedAtRef.current;
+      startedAtRef.current = 0;
+      setElapsedSec(Math.floor(accumulatedMsRef.current / 1000));
+    }
+    setTimerRunning(false);
+  }, []);
+
+  // Pause manual timer when auxiliary sheets, AI coach, or loading states open
+  useEffect(() => {
+    if (sheet || coachOpen || loading || sprintLoading) {
+      pauseTimer();
+    }
+  }, [sheet, coachOpen, loading, sprintLoading, pauseTimer]);
+
+  // Lock background scroll while AI coach drawer is open
+  useEffect(() => {
+    if (!coachOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [coachOpen]);
+
   const handleToggleTimer = useCallback(() => {
     if (!currentQuestion || submitted) return;
-    setTimerRunning((prev) => {
-      if (!prev) {
-        startedAtRef.current = Date.now();
-        return true;
-      }
-      if (startedAtRef.current > 0) {
-        accumulatedMsRef.current += Date.now() - startedAtRef.current;
-        startedAtRef.current = 0;
-      }
-      setElapsedSec(Math.floor(accumulatedMsRef.current / 1000));
-      return false;
-    });
-  }, [currentQuestion, submitted]);
+    if (!timerRunning) {
+      startedAtRef.current = Date.now();
+      setTimerRunning(true);
+    } else {
+      pauseTimer();
+    }
+  }, [currentQuestion, submitted, timerRunning, pauseTimer]);
 
   // Manual click-to-start precision timer (NEVER ticks automatically on page open or question switch!)
   useEffect(() => {
@@ -912,7 +948,7 @@ export function XingceArena() {
       if (!currentQuestion || submitted || submitting) return;
       const isSkipped = mode === "skip";
       if (!isSkipped && !selected) {
-        showToast("请先按 A-D / 1-4 选择答案，或按 S 战略跳过");
+        showToast("请先选择答案，或跳过本题");
         return;
       }
 
@@ -940,6 +976,7 @@ export function XingceArena() {
         isSkipped
       );
 
+      const submittedQuestionId = currentQuestion.id;
       setSubmitting(true);
       try {
         const res = await fetch("/api/attempts", {
@@ -1001,6 +1038,10 @@ export function XingceArena() {
           return;
         }
 
+        // Guard against stale async completion overwriting a newly navigated question
+        if (activeQuestionIdRef.current !== submittedQuestionId) {
+          return;
+        }
         setElapsedSec(Math.round(preciseTimeSec));
         setSubmitted({
           attempt: savedAttempt,
@@ -1053,7 +1094,7 @@ export function XingceArena() {
           fsrsSynced?: boolean;
           error?: string;
         };
-        if (!res.ok) {
+        if (!res.ok || data.ok === false) {
           throw new Error(data.error ?? "错因更新失败");
         }
         setAttempts((prev) =>
@@ -1086,6 +1127,8 @@ export function XingceArena() {
   // Full keyboard speed-drilling listener
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing) return;
+      if (document.querySelector("dialog[open]")) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (isEditableElement(event.target)) return;
 
@@ -1095,8 +1138,8 @@ export function XingceArena() {
         return;
       }
 
-      // Pause arena shortcuts while AI Coach drawer is open
-      if (coachOpen) return;
+      // Pause arena shortcuts while AI Coach drawer or async submission is active
+      if (coachOpen || submitting || loading || sprintLoading) return;
       if (!currentQuestion) return;
 
       const key = event.key.toLowerCase();
@@ -1172,6 +1215,9 @@ export function XingceArena() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
     coachOpen,
+    submitting,
+    loading,
+    sprintLoading,
     currentQuestion,
     submitted,
     handleSelectOption,
@@ -1358,61 +1404,8 @@ export function XingceArena() {
     return prompts;
   }, [currentQuestion, submitted, selected]);
 
-  return (
-    <div className="space-y-6">
-      <SectionTitle
-        eyebrow="CHAIN-OF-THOUGHT ARENA · 反马后炮思维链"
-        title="行测思维链实战刷题"
-        description="全键盘疾速刷题流：标定真实置信度、追踪二选一改选轨迹、训练 10 秒战略弃题，提交即展开三层反马后炮解析。"
-        action={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant={isSprintMode ? "primary" : "secondary"}
-              size="sm"
-              loading={sprintLoading}
-              onClick={() => void handleStartRandomSprint()}
-              disabled={loading && !facets}
-              title="从服务端全库按当前筛选条件随机抽取 15 题组成速刷套卷"
-            >
-              <Dices className="size-3.5" />
-              🎲 随机抽 15 题速刷套卷
-            </Button>
-            <Button
-              variant={quickSkipAdvance ? "primary" : "secondary"}
-              size="sm"
-              onClick={() => setQuickSkipAdvance((v) => !v)}
-              title="开启后按 S 跳过会直接切到下一题，模拟真实考场10秒弃题节奏"
-            >
-              <FastForward className="size-3.5" />
-              {quickSkipAdvance ? "S 跳过直达下题：开" : "S 跳过先看起手式"}
-            </Button>
-            <Button
-              variant={showWebSearch ? "primary" : "secondary"}
-              size="sm"
-              onClick={() => setShowWebSearch((v) => !v)}
-              title="实时联网搜索最新行测真题与解析，支持一键提取导入本地库"
-            >
-              <Globe className="size-3.5" />
-              {showWebSearch ? "收起联网搜题" : "联网搜题"}
-            </Button>
-            <Button
-              variant="secondary"
-              size="sm"
-              onClick={() => setCoachOpen(true)}
-              disabled={!currentQuestion}
-            >
-              <Bot className="size-3.5" />
-              苏格拉底 AI 教练
-            </Button>
-          </div>
-        }
-      />
-
-      {showWebSearch && <LiveWebSearchPanel defaultMode="question" compact />}
-
-      {/* Module Filter Bar + Province/Year Facets + Unattempted Filter + Session Telemetry */}
-      <Card className="!p-4 sm:!p-5">
-        <div className="flex flex-col gap-4">
+  const filters = (
+        <div className="flex min-w-0 flex-col gap-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div
               className="flex flex-wrap items-center gap-1.5"
@@ -1488,7 +1481,7 @@ export function XingceArena() {
                   onChange={(e) => setOnlyUnattempted(e.target.checked)}
                   className="size-3.5 rounded"
                 />
-                <span>本页未做</span>
+                <span>仅看本页未做</span>
                 <span className="font-mono text-[11px] text-[var(--accent-primary)]">
                   ({unattemptedInCurrentPage})
                 </span>
@@ -1524,7 +1517,7 @@ export function XingceArena() {
                   setPage(1);
                   pendingSelectIndexRef.current = "first";
                 }}
-                className="!h-8 !py-1 !px-2.5 text-xs"
+                className="h-10 md:!h-8 !py-1 !px-2.5 text-xs"
               >
                 <option value="all">
                   全部省份/考区（{facets?.provinces.length ?? 0}）
@@ -1546,7 +1539,7 @@ export function XingceArena() {
                   setPage(1);
                   pendingSelectIndexRef.current = "first";
                 }}
-                className="!h-8 !py-1 !px-2.5 text-xs"
+                className="h-10 md:!h-8 !py-1 !px-2.5 text-xs"
               >
                 <option value="all">全部年份</option>
                 {(facets?.years ?? []).map((y) => (
@@ -1604,7 +1597,7 @@ export function XingceArena() {
                   }}
                   placeholder="全库检索题干、考点、省份或题型..."
                   aria-label="搜索行测题目"
-                  className="!h-8 w-full rounded-lg !py-1 !pr-7 !pl-8 text-xs sm:w-64"
+                  className="h-10 md:!h-8 w-full rounded-lg !py-1 !pr-7 !pl-8 text-xs sm:w-64"
                 />
                 {searchKeyword && (
                   <button
@@ -1633,7 +1626,7 @@ export function XingceArena() {
                   variant="ghost"
                   size="sm"
                   onClick={resetAllFilters}
-                  className="!min-h-[32px] !px-2 !text-xs"
+                  className="md:!min-h-[32px] !px-2 !text-xs"
                 >
                   <RotateCcw className="size-3.5" />
                   重置
@@ -1662,7 +1655,7 @@ export function XingceArena() {
                   variant="secondary"
                   loading={sprintLoading}
                   onClick={() => void handleStartRandomSprint()}
-                  className="!min-h-[26px] !px-2.5 !text-[11px]"
+                  className="md:!min-h-[26px] !px-2.5 !text-[11px]"
                 >
                   <Dices className="size-3" />
                   换一批 15 题
@@ -1671,7 +1664,7 @@ export function XingceArena() {
                   size="sm"
                   variant="ghost"
                   onClick={handleExitSprint}
-                  className="!min-h-[26px] !px-2 !text-[11px]"
+                  className="md:!min-h-[26px] !px-2 !text-[11px]"
                 >
                   退出套卷
                 </Button>
@@ -1701,7 +1694,7 @@ export function XingceArena() {
                     )}
                   >
                     <Sparkles className="size-3" />
-                    智能穿插队列（错新前置·已对后置）
+                    智能穿插<span className="hidden md:inline">队列（错新前置·已对后置）</span>
                   </button>
                   <button
                     type="button"
@@ -1774,7 +1767,7 @@ export function XingceArena() {
                       setReloadNonce((n) => n + 1);
                       showToast("已按最新做题记录重排队列：已做对题目已自动移至后部");
                     }}
-                    className="!min-h-[26px] !px-2 !text-[11px]"
+                    className="md:!min-h-[26px] !px-2 !text-[11px]"
                     title="按最新作答结果立即重排，把刚做对的题移至队列后部"
                   >
                     <RefreshCw className="size-3" />
@@ -1784,10 +1777,11 @@ export function XingceArena() {
               )}
             </div>
           )}
+        </div>
+  );
 
-          {/* Server-Side Paginated Question Navigator Strip */}
-          {filteredQuestions.length > 0 && (
-            <div className="space-y-2 border-t border-[var(--border-subtle)] pt-3">
+  const navigatorStrip = filteredQuestions.length > 0 && (
+            <div className="space-y-3 md:border-t md:border-[var(--border-subtle)] md:pt-3">
               {!isSprintMode && (
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[var(--text-muted)]">
                   <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums">
@@ -1814,7 +1808,7 @@ export function XingceArena() {
                         pendingSelectIndexRef.current = "first";
                         setPage((p) => Math.max(1, p - 1));
                       }}
-                      className="!min-h-[26px] !px-2 !text-[11px]"
+                      className="md:!min-h-[26px] !px-2 !text-[11px]"
                     >
                       <ChevronsLeft className="size-3.5" />
                       上一页
@@ -1828,7 +1822,7 @@ export function XingceArena() {
                         pendingSelectIndexRef.current = "first";
                         setPage((p) => Math.min(totalServerPages, p + 1));
                       }}
-                      className="!min-h-[26px] !px-2 !text-[11px]"
+                      className="md:!min-h-[26px] !px-2 !text-[11px]"
                     >
                       下一页
                       <ChevronsRight className="size-3.5" />
@@ -1848,6 +1842,7 @@ export function XingceArena() {
                             setPage(targetPage);
                           }
                           setJumpIndexInput("");
+                          setSheet(null);
                         } else {
                           showToast(`请输入 1 ~ ${totalMatched.toLocaleString("zh-CN")} 之间的题号`);
                         }
@@ -1867,13 +1862,35 @@ export function XingceArena() {
                         }}
                         placeholder="跳题号"
                         aria-label="跳转指定题号"
-                        className="!h-[26px] w-20 rounded-md !px-1.5 !py-0 text-center font-mono text-[11px]"
+                        className="h-10 md:!h-[26px] w-20 rounded-md !px-1.5 !py-0 text-center font-mono text-[11px]"
                       />
+                    {mobile && <Button size="sm" type="submit">跳转</Button>}
                     </form>
                   </div>
                 </div>
               )}
 
+              {mobile ? <>
+                <div className="flex justify-between text-xs">
+                  <Badge tone="success">已对</Badge><Badge tone="danger">已错</Badge>
+                  <Badge tone="warning">跳过</Badge><Badge>未做</Badge>
+                </div>
+                <div className="grid grid-cols-6 gap-2">
+                  {filteredQuestions.map((q, i) => {
+                    const hist = latestAttemptByQuestion.get(q.id);
+                    const tone = !hist ? "neutral" : hist.isSkipped ? "warning" : hist.isCorrect ? "success" : "danger";
+                    const status = !hist ? "未做" : hist.isSkipped ? "跳过" : hist.isCorrect ? "已对" : "已错";
+                    return (
+                      <button key={q.id} data-tone={tone} aria-current={i === currentIndex ? "step" : undefined}
+                        aria-label={`第${pageGlobalStart + i + 1}题，${status}`}
+                        className="min-h-11 rounded-xl bg-[color-mix(in_srgb,var(--tone-color)_12%,var(--bg-surface))] font-mono font-semibold text-[var(--tone-color)] aria-current:ring-2 aria-current:ring-[var(--accent-primary)]"
+                        onClick={() => { goToIndex(i); setSheet(null); window.scrollTo({ top: 0, behavior: "instant" }); }}>
+                        {pageGlobalStart + i + 1}
+                      </button>
+                    );
+                  })}
+                </div>
+              </> : (
               <div className="flex items-center gap-2">
                 <Button
                   variant="ghost"
@@ -1959,16 +1976,105 @@ export function XingceArena() {
                   <ChevronRight className="size-4" />
                 </Button>
               </div>
+              )}
             </div>
-          )}
+  );
+
+  const summary = [
+    moduleFilter === "all" ? "全部题库" : XINGCE_MODULE_META[moduleFilter].label,
+    provinceFilter !== "all" && provinceFilter,
+    yearFilter !== "all" && yearFilter,
+    sourceFilter !== "all" && SOURCE_FILTER_OPTIONS.find(option => option.key === sourceFilter)?.label,
+    searchKeyword.trim(),
+    onlyUnattempted && "未做",
+    isSprintMode ? "速刷" : queueMode === "smart" ? "智能穿插" : "顺序练习",
+  ].filter(Boolean).join(" · ");
+
+  return (
+    <div className="mobile-touch space-y-2 pb-16 md:space-y-6 md:pb-0">
+      {mobile ? (
+        <div className="flex items-center gap-1.5">
+          <button className="flex min-w-0 flex-1 items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-3 text-xs font-semibold text-[var(--accent-primary)]"
+            aria-haspopup="dialog" aria-label={`筛选条件，${summary}`} disabled={submitting} onClick={() => setSheet("filters")}>
+            <SlidersHorizontal size={15} /><span className="truncate">{summary}</span>
+          </button>
+          <Button size="sm" variant="secondary" loading={sprintLoading} disabled={submitting || loading} onClick={() => void handleStartRandomSprint()}>
+            {isSprintMode ? "换一批" : "速刷15题"}
+          </Button>
+          <Button size="sm" variant="secondary" disabled={submitting || loading || !currentQuestion} onClick={() => setSheet("answers")}>答题卡</Button>
+          {sheet === "filters" && <MobileSheet title="筛选条件" onClose={() => setSheet(null)}
+            footer={<Button className="w-full" onClick={() => setSheet(null)}>查看题目 · {isSprintMode || onlyUnattempted ? filteredQuestions.length : totalMatched}</Button>}>
+            {filters}
+            <label className="mt-3 flex items-center gap-2 text-sm">
+              <input type="checkbox" checked={quickSkipAdvance} onChange={e => setQuickSkipAdvance(e.target.checked)} />跳过后直接进入下一题
+            </label>
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              <Button variant="secondary" onClick={() => { setSheet(null); setShowWebSearch(v => !v); }}><Globe size={16} />{showWebSearch ? "收起联网搜题" : "联网搜题"}</Button>
+              <Button variant="secondary" disabled={!currentQuestion} onClick={() => { setSheet(null); setCoachOpen(true); }}><Bot size={16} />AI 教练</Button>
+            </div>
+          </MobileSheet>}
+          {sheet === "answers" && <MobileSheet title="答题卡" onClose={() => setSheet(null)}>
+            {navigatorStrip || <p>本页暂无可答题目，请调整筛选条件。</p>}
+          </MobileSheet>}
         </div>
-      </Card>
+      ) : (
+      <SectionTitle className="hidden md:flex"
+        eyebrow="CHAIN-OF-THOUGHT ARENA · 反马后炮思维链"
+        title="行测思维链实战刷题"
+        description="全键盘疾速刷题流：标定真实置信度、追踪二选一改选轨迹、训练 10 秒战略弃题，提交即展开三层反马后炮解析。"
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant={isSprintMode ? "primary" : "secondary"}
+              size="sm"
+              loading={sprintLoading}
+              onClick={() => void handleStartRandomSprint()}
+              disabled={loading && !facets}
+              title="从服务端全库按当前筛选条件随机抽取 15 题组成速刷套卷"
+            >
+              <Dices className="size-3.5" />
+              🎲 随机抽 15 题速刷套卷
+            </Button>
+            <Button
+              variant={quickSkipAdvance ? "primary" : "secondary"}
+              size="sm"
+              onClick={() => setQuickSkipAdvance((v) => !v)}
+              title="开启后按 S 跳过会直接切到下一题，模拟真实考场10秒弃题节奏"
+            >
+              <FastForward className="size-3.5" />
+              {quickSkipAdvance ? "S 跳过直达下题：开" : "S 跳过先看起手式"}
+            </Button>
+            <Button
+              variant={showWebSearch ? "primary" : "secondary"}
+              size="sm"
+              onClick={() => setShowWebSearch((v) => !v)}
+              title="实时联网搜索最新行测真题与解析，支持一键提取导入本地库"
+            >
+              <Globe className="size-3.5" />
+              {showWebSearch ? "收起联网搜题" : "联网搜题"}
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => setCoachOpen(true)}
+              disabled={!currentQuestion}
+            >
+              <Bot className="size-3.5" />
+              苏格拉底 AI 教练
+            </Button>
+          </div>
+        }
+      />
+      )}
+
+      {showWebSearch && <LiveWebSearchPanel defaultMode="question" compact />}
+      {!mobile && <Card className="hidden !p-4 md:block sm:!p-5"><div className="flex flex-col gap-4">{filters}{navigatorStrip}</div></Card>}
 
       {/* Subtle Floating Toast */}
       {toastNotice && (
         <div
           role="status"
-          className="flex items-center justify-between gap-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-medium text-[var(--text-primary)] shadow-[var(--shadow-float)]"
+          className="max-md:fixed max-md:inset-x-3 max-md:bottom-[calc(var(--mobile-bottom)+72px)] max-md:z-40 flex items-center justify-between gap-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-medium text-[var(--text-primary)] shadow-[var(--shadow-float)]"
         >
           <span className="flex items-center gap-2">
             <Sparkles className="size-3.5 text-[var(--accent-primary)]" />
@@ -2072,7 +2178,25 @@ export function XingceArena() {
       ) : (
         <div className="space-y-5">
           {/* Active Question Card */}
-          <Card className="relative overflow-hidden !p-0">
+          <Card className="relative overflow-hidden !p-0"
+            onTouchStart={event => {
+              const target = event.target as Element;
+              const point = event.touches[0];
+              swipe.current = mobile && event.touches.length === 1 && !target.closest("table, .overflow-x-auto, input, textarea, a, summary")
+                ? { x: point.clientX, y: point.clientY } : null;
+            }}
+            onTouchCancel={() => { swipe.current = null; }}
+            onTouchEnd={event => {
+              const start = swipe.current;
+              swipe.current = null;
+              if (!start || submitting || sprintLoading || event.touches.length || window.getSelection()?.toString()) return;
+              const dx = event.changedTouches[0].clientX - start.x;
+              const dy = event.changedTouches[0].clientY - start.y;
+              if (Math.abs(dx) >= 64 && Math.abs(dx) > Math.abs(dy) * 1.65) {
+                if (dx < 0) handleNextQuestion();
+                else handlePrevQuestion();
+              }
+            }}>
             {/* Top Standard-Time Progress Rail */}
             <div className="h-1 w-full bg-[var(--bg-elevated)]">
               <div
@@ -2089,8 +2213,20 @@ export function XingceArena() {
               />
             </div>
 
-            <div className="p-5 sm:p-7">
-              {/* Question Meta & Live Precision Timer Header */}
+            <div className="px-3.5 pt-2 pb-4 md:p-7">
+              {mobile ? (
+                <div className="flex items-center justify-between gap-2 text-xs">
+                  <span className="truncate font-semibold text-[var(--accent-primary)]">
+                    {currentIndex + 1}. {XINGCE_MODULE_META[currentQuestion.module].shortLabel} · {currentQuestion.subType}
+                  </span>
+                  <button className="flex shrink-0 items-center gap-1 rounded-full bg-[var(--accent-soft)] px-3 font-medium tabular-nums text-[var(--accent-primary)]"
+                    disabled={!!submitted || submitting} onClick={handleToggleTimer}>
+                    {submitted ? <Clock size={14} /> : timerRunning ? <Pause size={14} /> : <Play size={14} />}
+                    {(submitted || timerRunning || elapsedSec > 0) && formatSeconds(elapsedSec)}
+                    {!submitted && (timerRunning ? "暂停" : elapsedSec ? "继续" : "点击开始计时")}
+                  </button>
+                </div>
+              ) : (
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--border-subtle)] pb-4">
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone="primary">
@@ -2230,11 +2366,15 @@ export function XingceArena() {
                   </div>
                 </div>
               </div>
+              )}
 
-              {/* Material Context (for 资料分析 / 阅读理解) */}
-              <ExamImages paths={currentQuestion.materialImages} label="试题图片" />
-<ExamImages paths={currentQuestion.stemImages} label="试题图片" />
-{currentQuestion.material && (
+              {(currentQuestion.material || currentQuestion.materialTable || !!currentQuestion.materialImages?.length) && (
+                <details key={currentQuestion.id} open={!mobile} className="group">
+                  <summary className="mt-1 min-h-10 cursor-pointer rounded-xl bg-[var(--bg-elevated)] px-3 py-2 text-sm font-semibold text-[var(--accent-primary)] md:hidden">
+                    <span className="group-open:hidden">展开</span><span className="hidden group-open:inline">收起</span>给定资料
+                  </summary>
+                  <ExamImages paths={currentQuestion.materialImages} label="试题图片" />
+              {currentQuestion.material && (
                 <div className="mt-5 rounded-xl border border-[var(--border-subtle)] border-l-[3px] border-l-[var(--accent-primary)] bg-[var(--bg-elevated)]/55 p-4 sm:p-5">
                   <div className="mb-1.5 flex items-center justify-between text-[11px] font-semibold tracking-wider text-[var(--text-muted)] uppercase">
                     <span>给定资料</span>
@@ -2315,10 +2455,12 @@ export function XingceArena() {
                   </div>
                 </div>
               )}
-
+                </details>
+              )}
+              <ExamImages paths={currentQuestion.stemImages} label="试题图片" />
               {/* Question Stem */}
-              <div className="mt-5">
-                <p className="font-display text-[16px] leading-8 font-medium whitespace-pre-line text-[var(--text-primary)] sm:text-[17px]">
+              <div className="mt-1 md:mt-5">
+                <p className="text-[16px] leading-7 font-medium whitespace-pre-line text-[var(--text-primary)] md:font-display md:text-[17px] md:leading-8">
                   {renderHighlightedText(
                     currentQuestion.stem,
                     currentQuestion.analysis.triggerKeywords,
@@ -2348,7 +2490,7 @@ export function XingceArena() {
               {/* Options List / Grid */}
               <div
                 className={cn(
-                  "mt-6 grid gap-3",
+                  "mt-3 grid gap-2 md:mt-6 md:gap-3",
                   hasSvgOptions ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1"
                 )}
               >
@@ -2385,13 +2527,19 @@ export function XingceArena() {
                       key={opt.key}
                       type="button"
                       disabled={Boolean(submitted) || submitting}
-                      onClick={() => handleSelectOption(opt.key)}
+                      aria-pressed={isChosen}
+                      onClick={() => {
+                        if (mobile) {
+                          try { navigator.vibrate?.(10); } catch { /* Optional WebView feedback. */ }
+                        }
+                        handleSelectOption(opt.key);
+                      }}
                       style={{
                         borderColor: borderStyle,
                         background: bgStyle,
                       }}
                       className={cn(
-                        "group relative flex w-full items-start gap-3.5 rounded-xl border p-4 text-left transition-all",
+                        "group relative flex max-md:min-h-[52px] w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-all md:items-start md:gap-3.5 md:p-4",
                         !submitted &&
                           "hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]/45"
                       )}
@@ -2411,7 +2559,7 @@ export function XingceArena() {
                         >
                           {opt.key}
                         </span>
-                        {!submitted && (
+                        {!mobile && !submitted && (
                           <span className="font-mono text-[10px] text-[var(--text-muted)]">
                             {idx + 1}
                           </span>
@@ -2458,7 +2606,14 @@ export function XingceArena() {
               </div>
 
               {/* Pre-Submit Action Dock: Confidence Selector + Submit / Strategic Skip */}
-              {!submitted && (
+              {mobile && (
+                <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-[var(--text-secondary)]">
+                  <span className="min-w-0">{currentQuestion.source} · 基准 {stdTime}s {flipCount > 0 && `· 已改选 ${flipCount} 次`}</span>
+                  {selected && !submitted && <Button size="sm" variant="ghost" className="shrink-0" disabled={submitting} onClick={() => void submitAttempt("skip")}>跳过</Button>}
+                  <Button variant="ghost" size="sm" className="shrink-0" onClick={() => setCoachOpen(true)}><Bot size={15} />AI 教练</Button>
+                </div>
+              )}
+              {!mobile && !submitted && (
                 <div className="mt-6 flex flex-col gap-4 border-t border-[var(--border-subtle)] pt-5">
                   <div className="flex flex-wrap items-center justify-between gap-4">
                     {/* Confidence Calibration (Q/W/E) */}
@@ -2559,9 +2714,32 @@ export function XingceArena() {
             </div>
           </Card>
 
+          {mobile && !coachOpen && (
+            <div className="mobile-dock">
+              <button className="flex min-w-14 flex-col items-center text-xs font-semibold" disabled={submitting} onClick={() => setSheet("answers")}>
+                答题卡<span className="font-mono text-[11px] text-[var(--text-secondary)]">{currentIndex + 1}/{filteredQuestions.length}</span>
+              </button>
+              {submitted ? (
+                <Button variant="secondary" size="sm" onClick={() => analysisRef.current?.scrollIntoView({ block: "start" })}>查看解析</Button>
+              ) : (
+                <div role="group" aria-label="置信度" className="grid min-w-0 flex-1 grid-cols-3 rounded-xl bg-[var(--bg-elevated)] p-0.5">
+                  {CONFIDENCE_OPTIONS.map(({ value, label }) => (
+                    <button key={value} aria-pressed={confidence === value} disabled={submitting}
+                      className="rounded-[10px] text-xs font-medium text-[var(--text-secondary)] aria-pressed:bg-[var(--bg-surface)] aria-pressed:font-semibold aria-pressed:text-[var(--accent-primary)] aria-pressed:shadow-sm"
+                      onClick={() => setConfidence(value)}>{value === "hesitant" ? "纠结" : label}</button>
+                  ))}
+                </div>
+              )}
+              <Button className="min-h-11 min-w-[86px] !px-2" loading={submitting} disabled={sprintLoading}
+                onClick={() => submitted ? handleNextQuestion() : void submitAttempt(selected ? "answer" : "skip")}>
+                {submitted ? "下一题" : selected ? "提交答案" : "跳过"}
+              </Button>
+            </div>
+          )}
+
           {/* Post-Submit Verdict + Root Cause Attribution + 3-Layer Anti-Hindsight Analysis */}
           {submitted && (
-            <div ref={analysisRef} className="space-y-5">
+            <div ref={analysisRef} className="scroll-mt-20 space-y-5">
               {/* Verdict Banner */}
               <Card
                 className="!p-5"
@@ -2931,7 +3109,7 @@ export function XingceArena() {
           />
 
           {/* Drawer Sheet */}
-          <aside className="relative z-10 flex h-full w-full max-w-lg flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-float)]">
+          <aside className="relative z-10 flex h-full max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)] w-full max-w-lg flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-float)]">
             {/* Drawer Header */}
             <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
               <div>
@@ -3109,12 +3287,12 @@ export function XingceArena() {
                   value={coachInput}
                   onChange={(e) => setCoachInput(e.target.value)}
                   onKeyDown={(e) => {
-                    if (e.key === "Enter" && !e.shiftKey) {
+                    if (e.key === "Enter" && !e.shiftKey && !mobile && !e.nativeEvent.isComposing) {
                       e.preventDefault();
                       void sendCoachPrompt(coachInput);
                     }
                   }}
-                  placeholder="输入你的卡壳点或纠结选项（Enter 发送，Shift+Enter 换行）..."
+                  placeholder={mobile ? "输入你的卡壳点或纠结选项…" : "输入你的卡壳点或纠结选项（Enter 发送，Shift+Enter 换行）..."}
                   className="flex-1 text-xs leading-relaxed"
                 />
                 <Button

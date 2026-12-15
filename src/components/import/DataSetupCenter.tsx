@@ -406,60 +406,60 @@ export function DataSetupCenter({ onDataChanged }: { onDataChanged?: () => void 
         />
 
         {/* 4 Arsenal Status Tiles */}
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 p-3.5">
-            <div className="flex items-center justify-between gap-2">
+        <div className="mt-4 grid grid-cols-2 gap-2.5 sm:gap-3 xl:grid-cols-4">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 p-3 sm:p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="text-xs font-medium text-[var(--text-secondary)]">行测真题库</span>
               {status ? tierBadge(status.tiers.xingce) : <Badge>检测中</Badge>}
             </div>
-            <div className="mt-1.5 font-mono text-2xl font-bold tabular-nums">
+            <div className="mt-1.5 font-mono text-xl font-bold tabular-nums sm:text-2xl">
               {status ? status.counts.xingceQuestions.toLocaleString() : "—"}
               <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">道</span>
             </div>
-            <div className="mt-1 text-[11px] text-[var(--text-muted)]">
-              满血目标：37,500+ 国考及 31 省真题
+            <div className="mt-1 text-[11px] leading-snug text-[var(--text-muted)]">
+              满血目标：37,500+ 国省真题
             </div>
           </div>
 
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 p-3.5">
-            <div className="flex items-center justify-between gap-2">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 p-3 sm:p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="text-xs font-medium text-[var(--text-secondary)]">完整高清原卷</span>
               {status ? tierBadge(status.tiers.papers) : <Badge>检测中</Badge>}
             </div>
-            <div className="mt-1.5 font-mono text-2xl font-bold tabular-nums">
+            <div className="mt-1.5 font-mono text-xl font-bold tabular-nums sm:text-2xl">
               {status ? status.counts.completePapers.toLocaleString() : "—"}
               <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">套</span>
             </div>
-            <div className="mt-1 text-[11px] text-[var(--text-muted)]">
-              已缓存高清图推/图表 {status ? status.counts.examAssets.toLocaleString() : "0"} 张
+            <div className="mt-1 text-[11px] leading-snug text-[var(--text-muted)]">
+              已缓存高清图 {status ? status.counts.examAssets.toLocaleString() : "0"} 张
             </div>
           </div>
 
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 p-3.5">
-            <div className="flex items-center justify-between gap-2">
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 p-3 sm:p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
               <span className="text-xs font-medium text-[var(--text-secondary)]">申论全材料库</span>
               {status ? tierBadge(status.tiers.shenlun) : <Badge>检测中</Badge>}
             </div>
-            <div className="mt-1.5 font-mono text-2xl font-bold tabular-nums">
+            <div className="mt-1.5 font-mono text-xl font-bold tabular-nums sm:text-2xl">
               {status ? status.counts.shenlunCases.toLocaleString() : "—"}
               <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">篇</span>
             </div>
-            <div className="mt-1 text-[11px] text-[var(--text-muted)]">
-              满血目标：263 篇零截断材料 + 真解析
+            <div className="mt-1 text-[11px] leading-snug text-[var(--text-muted)]">
+              满血目标：263 篇全材料
             </div>
           </div>
 
-          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 p-3.5">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-medium text-[var(--text-secondary)]">全国招考岗位库</span>
+          <div className="rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/75 p-3 sm:p-3.5">
+            <div className="flex flex-wrap items-center justify-between gap-1.5">
+              <span className="text-xs font-medium text-[var(--text-secondary)]">全国招考岗位</span>
               {status ? tierBadge(status.tiers.posts) : <Badge>检测中</Badge>}
             </div>
-            <div className="mt-1.5 font-mono text-2xl font-bold tabular-nums">
+            <div className="mt-1.5 font-mono text-xl font-bold tabular-nums sm:text-2xl">
               {status ? status.counts.posts.toLocaleString() : "—"}
               <span className="ml-1 text-xs font-normal text-[var(--text-muted)]">岗</span>
             </div>
-            <div className="mt-1 text-[11px] text-[var(--text-muted)]">
-              满血目标：15 万+ 国考与 31 省实录线
+            <div className="mt-1 text-[11px] leading-snug text-[var(--text-muted)]">
+              满血目标：15 万+ 实录线
             </div>
           </div>
         </div>
@@ -560,19 +560,19 @@ export function DataSetupCenter({ onDataChanged }: { onDataChanged?: () => void 
           )}
 
           {/* One-Click Big Buttons */}
-          <div className="mt-4 flex flex-wrap items-center gap-2.5">
+          <div className="mt-4 flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
             <Button
               size="lg"
               disabled={isRunning}
               onClick={() => void startSync("all")}
-              className="font-semibold"
+              className="w-full whitespace-normal text-center leading-snug font-semibold sm:w-auto sm:whitespace-nowrap"
             >
               {isRunning ? (
-                <Loader2 className="size-4 animate-spin" />
+                <Loader2 className="size-4 shrink-0 animate-spin" />
               ) : (
-                <CloudDownload className="size-4" />
+                <CloudDownload className="size-4 shrink-0" />
               )}
-              {allFull ? "一键全量更新 / 校验满血题岗库" : "一键满血配置（全量题库 + 236 原卷 + 15 万岗位）"}
+              {allFull ? "一键全量更新 / 校验满血题岗库" : "一键满血配置（题库 + 原卷 + 15 万岗位）"}
             </Button>
 
             {status?.bundledStarterAvailable && (
@@ -580,6 +580,7 @@ export function DataSetupCenter({ onDataChanged }: { onDataChanged?: () => void 
                 variant="secondary"
                 disabled={isRunning}
                 onClick={() => void startSync("starter")}
+                className="w-full sm:w-auto"
               >
                 <Zap className="size-4" />
                 2 秒离线秒装基础库（免联网）
@@ -590,6 +591,7 @@ export function DataSetupCenter({ onDataChanged }: { onDataChanged?: () => void 
               variant="secondary"
               disabled={isRunning}
               onClick={() => void startSync("mega_posts")}
+              className="w-full sm:w-auto"
             >
               <Database className="size-4" />
               仅同步 15 万+ 全国岗位库
@@ -689,7 +691,7 @@ export function DataSetupCenter({ onDataChanged }: { onDataChanged?: () => void 
             action={
               <Link
                 href="/posts"
-                className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-[var(--accent-soft)]/70 px-3 py-1.5 text-xs font-semibold text-[var(--accent-primary)] hover:underline"
               >
                 打开选岗罗盘
                 <ArrowUpRight className="size-3.5" />
@@ -761,7 +763,6 @@ export function DataSetupCenter({ onDataChanged }: { onDataChanged?: () => void 
               <Button
                 type="button"
                 variant="secondary"
-                size="sm"
                 loading={postBusy}
                 onClick={() => postFileInputRef.current?.click()}
               >
@@ -861,7 +862,7 @@ export function DataSetupCenter({ onDataChanged }: { onDataChanged?: () => void 
                 <Button
                   type="button"
                   variant="secondary"
-                  size="sm"
+                  className="w-full sm:w-auto"
                   onClick={() => void handleDownloadBackup()}
                 >
                   <Download className="size-3.5" />
@@ -911,7 +912,7 @@ export function DataSetupCenter({ onDataChanged }: { onDataChanged?: () => void 
                   <Button
                     type="button"
                     variant="secondary"
-                    size="sm"
+                    className="w-full sm:w-auto"
                     loading={dbBusy}
                     onClick={() => dbFileInputRef.current?.click()}
                   >

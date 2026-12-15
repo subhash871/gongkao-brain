@@ -488,7 +488,7 @@ export function FsrsQueue() {
       />
 
       {/* Summary KPIs */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         <StatTile
           label="今日待抢救到期数"
           value={stats.dueCount}
@@ -576,7 +576,7 @@ export function FsrsQueue() {
             type="button"
             onClick={() => setFilter("all")}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
+              "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors",
               filter === "all"
                 ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
                 : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -589,7 +589,7 @@ export function FsrsQueue() {
             type="button"
             onClick={() => setFilter("due")}
             className={cn(
-              "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
+              "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors",
               filter === "due"
                 ? "border-[var(--danger)] bg-[color-mix(in_srgb,var(--danger)_10%,var(--bg-surface))] text-[var(--danger)]"
                 : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -610,7 +610,7 @@ export function FsrsQueue() {
                 type="button"
                 onClick={() => setFilter(tag)}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
+                  "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-medium transition-colors",
                   isActive
                     ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
                     : isLucky && count > 0
@@ -1129,7 +1129,7 @@ export function FsrsQueue() {
                         disabled={selectedOption !== null}
                         onClick={() => handleSelectOption(opt.key)}
                         className={cn(
-                          "group flex items-start gap-3 rounded-xl border p-3.5 text-left transition-all",
+                          "group flex min-h-[52px] items-start gap-3 rounded-xl border p-3.5 text-left transition-all active:scale-[0.99]",
                           borderStyle
                         )}
                       >
@@ -1346,7 +1346,7 @@ export function FsrsQueue() {
                           type="button"
                           disabled={submittingRating !== null}
                           onClick={() => handleRate(item.rating)}
-                          className="group flex flex-col items-start rounded-xl border p-3.5 text-left transition-all hover:-translate-y-0.5 disabled:opacity-50"
+                          className="group flex min-h-[72px] flex-col items-start rounded-xl border p-3.5 text-left transition-all hover:-translate-y-0.5 active:scale-[0.98] disabled:opacity-50"
                           style={{
                             borderColor: `color-mix(in srgb, ${toneVar} 34%, var(--border-subtle))`,
                             background: `color-mix(in srgb, ${toneVar} 7%, var(--bg-surface))`,

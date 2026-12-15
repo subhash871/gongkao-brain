@@ -308,6 +308,39 @@ export function MockExamCenter() {
     examElapsedRef.current = examElapsedSec;
   }, [examElapsedSec]);
 
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
+  const swipeStartRef = useRef<{ x: number; y: number } | null>(null);
+  const examStartRef = useRef(0);
+  const examDeadlineRef = useRef(0);
+  const currentIdxRef = useRef(0);
+
+  useEffect(() => {
+    currentIdxRef.current = currentIdx;
+  }, [currentIdx]);
+
+  // Auto-hide global mobile bottom nav during active exam focus session
+  useEffect(() => {
+    if (view === "exam") {
+      document.body.dataset.mobileFocus = "true";
+    } else {
+      delete document.body.dataset.mobileFocus;
+      setMobileSheetOpen(false);
+    }
+    return () => {
+      delete document.body.dataset.mobileFocus;
+    };
+  }, [view]);
+
+  // Lock background scroll while any mobile sheet or modal is open
+  useEffect(() => {
+    if (!(mobileSheetOpen || confirmHandoverOpen || confirmExitOpen)) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prev;
+    };
+  }, [mobileSheetOpen, confirmHandoverOpen, confirmExitOpen]);
+
   const showNotice = useCallback((msg: string) => {
     setNotice(msg);
     if (noticeTimerRef.current) {
@@ -433,11 +466,15 @@ export function MockExamCenter() {
       setAnswers(initialAnswers);
       answersRef.current = initialAnswers;
       setCurrentIdx(0);
+      currentIdxRef.current = 0;
+      const now = Date.now();
+      examStartRef.current = now;
+      examDeadlineRef.current = now + paper.durationMinutes * 60_000;
       setRemainingSec(paper.durationMinutes * 60);
       setExamElapsedSec(0);
       examElapsedRef.current = 0;
       setCurrentQElapsedSec(0);
-      questionEnteredAtRef.current = Date.now();
+      questionEnteredAtRef.current = now;
       setConfirmHandoverOpen(false);
       setConfirmExitOpen(false);
       setReport(null);
@@ -791,27 +828,35 @@ export function MockExamCenter() {
     [activePaper, examQuestions, flushCurrentQuestionTime, showNotice]
   );
 
-  // Live exam countdown & per-question stopwatch
+  // Wall-clock exam countdown & per-question stopwatch (immune to rapid question switching & background sleep)
   useEffect(() => {
     if (view !== "exam" || !activePaper) return;
-    const timer = window.setInterval(() => {
-      setExamElapsedSec((prev) => prev + 1);
-      setRemainingSec((prev) => {
-        if (prev <= 1) {
-          void executeHandover("timeout");
-          return 0;
-        }
-        return prev - 1;
-      });
-      const curQ = examQuestions[currentIdx];
+    const totalSec = activePaper.durationMinutes * 60;
+    const tick = () => {
+      const now = Date.now();
+      const elapsed = Math.min(totalSec, Math.max(0, Math.floor((now - examStartRef.current) / 1000)));
+      const remaining = Math.max(0, Math.ceil((examDeadlineRef.current - now) / 1000));
+      examElapsedRef.current = elapsed;
+      setExamElapsedSec(elapsed);
+      setRemainingSec(remaining);
+      if (remaining === 0 && !handedOverRef.current) {
+        void executeHandover("timeout");
+      }
+      const curQ = examQuestions[currentIdxRef.current];
       if (curQ) {
         const stored = answersRef.current[curQ.id]?.timeSpentSec ?? 0;
-        const delta = Math.max(0, (Date.now() - questionEnteredAtRef.current) / 1000);
+        const delta = Math.max(0, (Math.min(now, examDeadlineRef.current) - questionEnteredAtRef.current) / 1000);
         setCurrentQElapsedSec(Math.floor(stored + delta));
       }
-    }, 1000);
-    return () => window.clearInterval(timer);
-  }, [view, activePaper, examQuestions, currentIdx, executeHandover]);
+    };
+    tick();
+    const timer = window.setInterval(tick, 250);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [view, activePaper, examQuestions, executeHandover]);
 
   // Answer interactions in exam room
   const currentQuestion = view === "exam" ? examQuestions[currentIdx] ?? null : null;
@@ -911,11 +956,16 @@ export function MockExamCenter() {
   useEffect(() => {
     if (view !== "exam") return;
     const onKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.isComposing) return;
       if (event.metaKey || event.ctrlKey || event.altKey) return;
       if (isEditableElement(event.target)) return;
+      if (document.querySelector("dialog[open]")) return;
 
       if (event.key === "Escape") {
-        if (confirmHandoverOpen) {
+        if (mobileSheetOpen) {
+          event.preventDefault();
+          setMobileSheetOpen(false);
+        } else if (confirmHandoverOpen) {
           event.preventDefault();
           setConfirmHandoverOpen(false);
         } else if (confirmExitOpen) {
@@ -925,7 +975,7 @@ export function MockExamCenter() {
         return;
       }
 
-      if (confirmHandoverOpen || confirmExitOpen) return;
+      if (mobileSheetOpen || confirmHandoverOpen || confirmExitOpen) return;
       if (!currentQuestion) return;
 
       const key = event.key.toLowerCase();
@@ -973,6 +1023,7 @@ export function MockExamCenter() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
     view,
+    mobileSheetOpen,
     confirmHandoverOpen,
     confirmExitOpen,
     currentQuestion,
@@ -1075,7 +1126,7 @@ export function MockExamCenter() {
       : undefined;
 
     return (
-      <div className="space-y-5">
+      <div className="space-y-5 pb-24 lg:pb-0">
         {/* Sticky Top Exam Bar */}
         <Card
           className={cn(
@@ -1097,12 +1148,13 @@ export function MockExamCenter() {
               <Button
                 variant="ghost"
                 size="sm"
+                className="shrink-0 whitespace-nowrap"
                 onClick={() => {
                   if (examStats.done > 0) setConfirmExitOpen(true);
                   else setView("lobby");
                 }}
               >
-                <ArrowLeft className="size-4" />
+                <ArrowLeft className="size-4 shrink-0" />
                 退出
               </Button>
               <div className="min-w-0">
@@ -1121,10 +1173,7 @@ export function MockExamCenter() {
             {/* Right: Precision Countdown + Submit Button */}
             <div className="flex flex-wrap items-center gap-2.5">
               <div
-                className={cn(
-                  "inline-flex items-center gap-2 rounded-xl border px-3.5 py-1.5 font-mono tabular-nums",
-                  isRedAlert && "animate-pulse"
-                )}
+                className="inline-flex items-center gap-2 rounded-xl border px-3.5 py-1.5 font-mono tabular-nums"
                 style={{
                   borderColor: isRedAlert
                     ? "var(--danger)"
@@ -1135,7 +1184,14 @@ export function MockExamCenter() {
                   color: isRedAlert ? "var(--danger)" : "var(--text-primary)",
                 }}
               >
-                <Timer className="size-4" />
+                {isRedAlert ? (
+                  <span
+                    aria-hidden="true"
+                    className="size-2 shrink-0 rounded-full bg-[var(--danger)] motion-safe:animate-pulse"
+                  />
+                ) : (
+                  <Timer className="size-4" />
+                )}
                 <span className="text-base font-bold tracking-tight">
                   {formatClock(remainingSec)}
                 </span>
@@ -1207,8 +1263,60 @@ export function MockExamCenter() {
 
         {/* Main 2-Column Exam Room Layout */}
         <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_330px] xl:grid-cols-[minmax(0,1fr)_360px]">
-          {/* Left: Question Paper Canvas */}
-          <Card className="relative overflow-hidden !p-0">
+          {/* Left: Question Paper Canvas (supports horizontal swipe on mobile, ignores tables/inputs) */}
+          <Card
+            className="relative overflow-hidden !p-0"
+            onTouchStart={(e) => {
+              swipeStartRef.current = null;
+              if (
+                !window.matchMedia("(max-width: 1023px)").matches ||
+                e.touches.length !== 1 ||
+                mobileSheetOpen ||
+                confirmHandoverOpen ||
+                confirmExitOpen
+              ) {
+                return;
+              }
+              const target = e.target as Element | null;
+              if (
+                target?.closest(
+                  "table, .overflow-x-auto, [data-no-swipe], input, textarea, select, a, summary"
+                )
+              ) {
+                return;
+              }
+              const t = e.touches[0];
+              if (t) swipeStartRef.current = { x: t.clientX, y: t.clientY };
+            }}
+            onTouchCancel={() => {
+              swipeStartRef.current = null;
+            }}
+            onTouchEnd={(e) => {
+              const start = swipeStartRef.current;
+              swipeStartRef.current = null;
+              if (
+                !start ||
+                e.touches.length > 0 ||
+                window.getSelection()?.toString() ||
+                mobileSheetOpen ||
+                confirmHandoverOpen ||
+                confirmExitOpen
+              ) {
+                return;
+              }
+              const t = e.changedTouches[0];
+              if (!t) return;
+              const dx = t.clientX - start.x;
+              const dy = t.clientY - start.y;
+              if (Math.abs(dx) >= 64 && Math.abs(dx) > Math.abs(dy) * 1.65) {
+                if (dx < 0 && currentIdx + 1 < examQuestions.length) {
+                  jumpToQuestion(currentIdx + 1);
+                } else if (dx > 0 && currentIdx > 0) {
+                  jumpToQuestion(currentIdx - 1);
+                }
+              }
+            }}
+          >
             {/* Per-question standard time rail */}
             <div className="h-1 w-full bg-[var(--bg-elevated)]">
               <div
@@ -1309,7 +1417,7 @@ export function MockExamCenter() {
                       </span>
                     )}
                   </div>
-                  <div className="overflow-x-auto">
+                  <div data-no-swipe className="overflow-x-auto overscroll-x-contain">
                     <table className="w-full text-xs sm:text-[13px]">
                       <thead>
                         <tr className="bg-[var(--bg-elevated)]/30">
@@ -1380,7 +1488,10 @@ export function MockExamCenter() {
                     <button
                       key={opt.key}
                       type="button"
-                      onClick={() => handleSelectOption(opt.key)}
+                      onClick={() => {
+                        try { navigator.vibrate?.(10); } catch { /* ignore */ }
+                        handleSelectOption(opt.key);
+                      }}
                       style={{
                         borderColor: isChosen
                           ? "var(--accent-primary)"
@@ -1389,7 +1500,7 @@ export function MockExamCenter() {
                           ? "var(--accent-soft)"
                           : "var(--bg-surface)",
                       }}
-                      className="group flex w-full items-start gap-3.5 rounded-xl border p-4 text-left transition-all hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]/45"
+                      className="group flex min-h-[54px] w-full items-start gap-3.5 rounded-xl border p-4 text-left transition-all hover:border-[var(--border-strong)] hover:bg-[var(--bg-elevated)]/45 active:scale-[0.99]"
                     >
                       <div className="flex shrink-0 flex-col items-center gap-1 pt-0.5">
                         <span
@@ -1468,7 +1579,7 @@ export function MockExamCenter() {
                     )}
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="hidden flex-wrap items-center gap-2 lg:flex">
                     <Button
                       variant="secondary"
                       size="sm"
@@ -1510,8 +1621,8 @@ export function MockExamCenter() {
                   </div>
                 </div>
 
-                {/* Keyboard Legend */}
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[var(--text-muted)]">
+                {/* Keyboard Legend (desktop only) */}
+                <div className="hidden flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-[var(--text-muted)] md:flex">
                   <span className="inline-flex items-center gap-1 font-medium text-[var(--text-secondary)]">
                     <Keyboard className="size-3.5" />
                     全键盘考场热键
@@ -1539,8 +1650,8 @@ export function MockExamCenter() {
             </div>
           </Card>
 
-          {/* Right: Sticky Answer Sheet Matrix (按 6 大模块分组) */}
-          <Card className="h-fit !p-4 lg:sticky lg:top-[176px]">
+          {/* Right: Sticky Answer Sheet Matrix (desktop inline; mobile uses native bottom sheet) */}
+          <Card className="hidden h-fit !p-4 lg:sticky lg:top-[176px] lg:block">
             <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
               <div className="flex items-center gap-2">
                 <FileCheck2 className="size-4 text-[var(--accent-primary)]" />
@@ -1658,6 +1769,143 @@ export function MockExamCenter() {
           </Card>
         </div>
 
+        {/* Mobile Sticky Thumb-Zone Exam Dock */}
+        <div
+          className="fixed inset-x-0 bottom-0 z-30 flex items-center justify-between gap-2 border-t border-[var(--border-subtle)] bg-[color-mix(in_srgb,var(--bg-surface)_94%,transparent)] px-3 pt-2.5 pb-[max(10px,env(safe-area-inset-bottom))] backdrop-blur-xl lg:hidden"
+          role="region"
+          aria-label="移动端考场操作栏"
+        >
+          <Button
+            variant="secondary"
+            size="sm"
+            onClick={() => setMobileSheetOpen(true)}
+            className="min-h-[42px] px-3"
+          >
+            <FileCheck2 className="size-4 text-[var(--accent-primary)]" />
+            <span className="font-mono text-xs">{examStats.done}/{examQuestions.length}</span>
+          </Button>
+          <div className="flex flex-1 items-center justify-end gap-1.5">
+            <Button
+              variant="secondary"
+              size="sm"
+              disabled={currentIdx <= 0}
+              onClick={() => jumpToQuestion(currentIdx - 1)}
+              className="min-h-[42px] px-3"
+              aria-label="上一题"
+            >
+              <ChevronLeft className="size-4" />
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleStrategicSkip}
+              className="min-h-[42px] px-3"
+            >
+              跳过
+            </Button>
+            {currentIdx + 1 < examQuestions.length ? (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => jumpToQuestion(currentIdx + 1)}
+                className="min-h-[42px] flex-1 max-w-[140px]"
+              >
+                下一题
+                <ChevronRight className="size-4" />
+              </Button>
+            ) : (
+              <Button
+                variant="primary"
+                size="sm"
+                onClick={() => setConfirmHandoverOpen(true)}
+                className="min-h-[42px] flex-1 max-w-[140px]"
+              >
+                <Send className="size-3.5" />
+                交卷评分
+              </Button>
+            )}
+          </div>
+        </div>
+
+        {/* Mobile Answer Sheet Bottom Sheet */}
+        {mobileSheetOpen && (
+          <div className="fixed inset-0 z-50 flex items-end lg:hidden" role="dialog" aria-modal="true" aria-label="考场答题卡">
+            <div
+              className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
+              onClick={() => setMobileSheetOpen(false)}
+            />
+            <div className="relative z-10 flex max-h-[82dvh] w-full flex-col rounded-t-3xl border-t border-[var(--border-subtle)] bg-[var(--bg-surface)] px-4 pt-3 pb-[max(16px,env(safe-area-inset-bottom))] shadow-[var(--shadow-float)]">
+              <div className="mx-auto mb-3 h-1.5 w-10 rounded-full bg-[var(--border-strong)]" />
+              <div className="flex items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+                <div className="flex items-center gap-2">
+                  <FileCheck2 className="size-4 text-[var(--accent-primary)]" />
+                  <h3 className="text-sm font-semibold">考场答题卡 ({examStats.done}/{examQuestions.length})</h3>
+                </div>
+                <Button variant="ghost" size="icon" onClick={() => setMobileSheetOpen(false)} aria-label="关闭答题卡">
+                  <X className="size-4" />
+                </Button>
+              </div>
+              <div className="mt-3 grid grid-cols-2 gap-2">
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => { jumpToNextUnanswered(); setMobileSheetOpen(false); }}
+                >
+                  下一道未答 ({examStats.unanswered})
+                </Button>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => { jumpToNextFlagged(); setMobileSheetOpen(false); }}
+                >
+                  下一道标记 ({examStats.flagged})
+                </Button>
+              </div>
+              <div className="mt-3 min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain pr-1">
+                {answerSheetGroups.map((group) => {
+                  const meta = XINGCE_MODULE_META[group.module];
+                  return (
+                    <div key={group.module} className="space-y-2">
+                      <div className="text-xs font-semibold text-[var(--text-primary)]">{meta.label}</div>
+                      <div className="grid grid-cols-6 gap-2">
+                        {group.items.map(({ globalIdx, question }) => {
+                          const a = answers[question.id] ?? createEmptyAnswer();
+                          const isCurrent = globalIdx === currentIdx;
+                          const isAnswered = !a.isSkipped && a.selected !== null;
+                          return (
+                            <button
+                              key={question.id}
+                              type="button"
+                              onClick={() => {
+                                jumpToQuestion(globalIdx);
+                                setMobileSheetOpen(false);
+                              }}
+                              className={cn(
+                                "relative flex h-10 items-center justify-center rounded-lg border font-mono text-xs tabular-nums transition-all",
+                                isCurrent && "ring-2 ring-[var(--accent-primary)] font-bold",
+                                isAnswered
+                                  ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-contrast)]"
+                                  : a.isSkipped
+                                  ? "border-dashed border-[var(--warning)] bg-[color-mix(in_srgb,var(--warning)_12%,var(--bg-surface))] text-[var(--warning)]"
+                                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
+                              )}
+                            >
+                              {globalIdx + 1}
+                              {a.flagged && (
+                                <span className="absolute -top-1 -right-1 size-2 rounded-full bg-[var(--warning)]" />
+                              )}
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Confirm Handover Modal */}
         {confirmHandoverOpen && (
           <div
@@ -1670,7 +1918,7 @@ export function MockExamCenter() {
               className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
               onClick={() => setConfirmHandoverOpen(false)}
             />
-            <Card className="relative z-10 w-full max-w-md space-y-5 shadow-[var(--shadow-float)]">
+            <Card className="relative z-10 max-h-[calc(100dvh-32px)] w-full max-w-md space-y-5 overflow-y-auto shadow-[var(--shadow-float)]">
               <div className="flex items-start justify-between gap-3">
                 <div>
                   <h3 className="text-base font-semibold">确认现在交卷评分？</h3>
@@ -1754,7 +2002,7 @@ export function MockExamCenter() {
               className="fixed inset-0 bg-black/45 backdrop-blur-[2px]"
               onClick={() => setConfirmExitOpen(false)}
             />
-            <Card className="relative z-10 w-full max-w-md space-y-4 shadow-[var(--shadow-float)]">
+            <Card className="relative z-10 max-h-[calc(100dvh-32px)] w-full max-w-md space-y-4 overflow-y-auto shadow-[var(--shadow-float)]">
               <h3 className="text-base font-semibold">放弃本次全真模考并返回大厅？</h3>
               <p className="text-xs leading-6 text-[var(--text-secondary)]">
                 你已经作答了 <strong>{examStats.done}</strong> 道题。直接退出将不会保存成绩；如果你想保留这批练习记录，建议点击「直接交卷评分」。
@@ -2354,7 +2602,7 @@ export function MockExamCenter() {
       <SectionTitle
         eyebrow="FULL-LENGTH CBT MOCK CENTER · 全真模考引擎"
         title="全真模拟套卷考场"
-        description="直连本地超大规模 SQLite 历年真题库：12 套 2027 高仿真预测卷、全国各省历年原卷按省检索，以及一键自定义配比智能组卷，全真倒计时考场与交卷 FSRS 自动入库。"
+        description="直连本地大规模历年真题库：2027 高仿真预测卷、全国各省历年原卷按省检索，以及一键自定义配比智能组卷，全真倒计时考场与交卷 FSRS 自动入库。"
         action={
           <Link href="/xingce" className="ui-button" data-variant="secondary" data-size="sm">
             <Zap className="size-3.5" />
@@ -2379,7 +2627,7 @@ export function MockExamCenter() {
       )}
 
       {/* Top Asset Overview Tiles */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         <StatTile
           label="全库行测真题资产"
           value={facets ? facets.total.toLocaleString("zh-CN") : "—"}
@@ -2402,11 +2650,11 @@ export function MockExamCenter() {
         />
         <StatTile
           label="2027 精选全真模拟卷"
-          value={facets ? `${facets.mockPaperCount}` : `${mockPapers.length || 12}`}
+          value={loadingLobby ? "—" : `${mockPapers.length}`}
           trend="含新政治理论"
           tone="warning"
           icon={<Flame />}
-          hint="国考副省/地市/执法、多省联考、江浙粤鲁京川与半程冲刺"
+          hint="国考副省/地市/执法、多省联考与高频冲刺全真配比"
         />
         <StatTile
           label="覆盖全国考区/省份"
@@ -2426,9 +2674,9 @@ export function MockExamCenter() {
       </div>
 
       {/* 3-Tab Mode Switcher */}
-      <Card className="!p-3">
+      <Card className="!p-2 sm:!p-3">
         <div
-          className="grid grid-cols-1 gap-2 sm:grid-cols-3"
+          className="grid grid-cols-3 gap-1.5 sm:gap-2"
           role="tablist"
           aria-label="模拟套卷模式"
         >
@@ -2437,18 +2685,21 @@ export function MockExamCenter() {
               {
                 key: "mock" as const,
                 icon: Flame,
-                title: `🔥 2027 全真预测模拟卷（${mockPapers.length || 12} 套）`,
+                shortTitle: `预测卷(${loadingLobby ? "…" : mockPapers.length})`,
+                title: `🔥 2027 全真预测模拟卷（${loadingLobby ? "…" : mockPapers.length} 套）`,
                 desc: "对标国省考最新题量与政治理论独立模块",
               },
               {
                 key: "real" as const,
                 icon: ScrollText,
+                shortTitle: `历年原卷(${realPapers.length})`,
                 title: `📜 历年国考 & 各省原卷（${realPapers.length} 套）`,
                 desc: "按省份 / 年份 / 关键词毫秒筛选整卷实战",
               },
               {
                 key: "custom" as const,
                 icon: SlidersHorizontal,
+                shortTitle: "智能组卷",
                 title: "⚡ 一键自定义智能组卷",
                 desc: "自选省份倾向、总时长与六大模块题量滑块",
               },
@@ -2463,14 +2714,15 @@ export function MockExamCenter() {
                 aria-selected={active}
                 onClick={() => setLobbyTab(t.key)}
                 className={cn(
-                  "flex flex-col items-start rounded-xl border px-4 py-3 text-left transition-all",
+                  "flex min-h-[42px] flex-col items-center justify-center rounded-xl border px-2 py-2 text-center transition-all sm:items-start sm:px-4 sm:py-3 sm:text-left",
                   active
                     ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
                     : "border-transparent bg-[var(--bg-elevated)]/40 text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                 )}
               >
-                <span className="text-sm font-semibold">{t.title}</span>
-                <span className="mt-1 text-[11px] opacity-80">{t.desc}</span>
+                <span className="text-xs font-semibold sm:hidden">{t.shortTitle}</span>
+                <span className="hidden text-sm font-semibold sm:inline">{t.title}</span>
+                <span className="mt-1 hidden text-[11px] opacity-80 sm:inline">{t.desc}</span>
               </button>
             );
           })}
@@ -2525,7 +2777,10 @@ export function MockExamCenter() {
                   </div>
 
                   <h3 className="font-display text-base leading-snug font-semibold text-[var(--text-primary)]">
-                    {paper.name}<p className="text-xs">{paper.isComplete ? `✅ 100% 完整原卷 · 全 ${paper.actualQuestions} 题${paper.hasImages ? " · 含图推图表" : ""}` : "纯文本精编卷 / 完整性未核验"}</p>
+                    {paper.name}
+                    <span className="mt-1 block font-sans text-xs font-normal text-[var(--text-secondary)]">
+                      {paper.isComplete ? `✅ 100% 完整原卷 · 全 ${paper.actualQuestions} 题${paper.hasImages ? " · 含图推图表" : ""}` : "纯文本精编卷 / 完整性未核验"}
+                    </span>
                   </h3>
 
                   <p className="text-xs leading-6 text-[var(--text-secondary)]">
@@ -2573,9 +2828,25 @@ export function MockExamCenter() {
         </div>
       ) : lobbyTab === "real" ? (
         /* TAB 2: HISTORICAL REAL EXAM PAPERS */
-        <div className="space-y-4"><label className="col-span-full"><input type="checkbox" checked={onlyComplete} onChange={e => setOnlyComplete(e.target.checked)} /> 仅看 100% 完整原卷</label>
+        <div className="space-y-4">
           <Card className="!p-4">
-            <div className="flex flex-wrap items-center gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 sm:gap-3">
+              <label
+                className={cn(
+                  "inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
+                  onlyComplete
+                    ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]"
+                )}
+              >
+                <input
+                  type="checkbox"
+                  checked={onlyComplete}
+                  onChange={(e) => setOnlyComplete(e.target.checked)}
+                  className="size-4"
+                />
+                <span>仅看 100% 完整原卷</span>
+              </label>
               <div className="flex items-center gap-2">
                 <label className="text-xs font-medium text-[var(--text-muted)]">
                   考区/省份
@@ -2700,7 +2971,10 @@ export function MockExamCenter() {
                         </div>
 
                         <h3 className="font-display text-sm leading-6 font-semibold text-[var(--text-primary)]">
-                          {paper.name}<p className="text-xs">{paper.isComplete ? `✅ 100% 完整原卷 · 全 ${paper.actualQuestions} 题${paper.hasImages ? " · 含图推图表" : ""}` : "纯文本精编卷 / 完整性未核验"}</p>
+                          {paper.name}
+                          <span className="mt-1 block font-sans text-xs font-normal text-[var(--text-secondary)]">
+                            {paper.isComplete ? `✅ 100% 完整原卷 · 全 ${paper.actualQuestions} 题${paper.hasImages ? " · 含图推图表" : ""}` : "纯文本精编卷 / 完整性未核验"}
+                          </span>
                         </h3>
 
                         <div className="flex flex-wrap gap-1.5">

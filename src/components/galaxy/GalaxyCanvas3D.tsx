@@ -364,19 +364,23 @@ export default function GalaxyCanvas3D(props: GalaxyCanvas3DProps) {
         ring.quaternion.copy(galaxy.quaternion).invert().multiply(camera.quaternion);
         group.getWorldPosition(node.world); projected.copy(node.world).project(camera);
         const x = (projected.x + 1) * width / 2, y = (1 - projected.y) * height / 2;
-        const labelWidth = star.shortName.length * 11 + 28;
-        const candidate = group.visible && projected.z > -1 && projected.z < 1 && x > 15 && x < width - labelWidth - 12 && y > 175 && y < height - 75 && (state.showLabels || state.activeArm !== "all" || radius < 75 || starTier(star) === 1 || linked);
-        const overlaps = occupied.some(p => x < p.x + p.width && x + labelWidth > p.x && Math.abs(p.y - y) < 30);
+        const isCompact = width < 768;
+        const labelSpacing = isCompact ? 44 : 30;
+        const labelWidth = star.shortName.length * 11 + (isCompact ? 34 : 28);
+        const candidate = group.visible && projected.z > -1 && projected.z < 1 && x > 15 && x < width - labelWidth - 12 && y > (isCompact ? 110 : 175) && y < height - (isCompact ? 96 : 75) && (state.showLabels || state.activeArm !== "all" || radius < 75 || starTier(star) === 1 || linked);
+        const overlaps = occupied.some(p => x < p.x + p.width && x + labelWidth > p.x && Math.abs(p.y - y) < labelSpacing);
         const visible = candidate && !overlaps;
-        label.style.display = visible ? "block" : "none";
+        label.style.display = visible ? (isCompact ? "inline-flex" : "block") : "none";
         if (visible) { occupied.push({ x, y, width: labelWidth }); label.style.transform = `translate3d(${x + 12}px,${y - 11}px,0)`; label.style.opacity = active && !linked ? ".45" : "1"; label.style.borderColor = linked ? GALAXY_ARMS[star.arm].color : "transparent"; }
         label.setAttribute("aria-pressed", String(star.id === state.selectedId));
       }
       for (const decoration of decorations) {
         projected.copy(decoration.point).applyMatrix4(galaxy.matrixWorld).project(camera);
         const x = (projected.x + 1) * width / 2, y = (1 - projected.y) * height / 2;
-        const visible = !state.selectedId && radius > 85 && (!decoration.arm || state.activeArm === "all" || state.activeArm === decoration.arm) && projected.z > -1 && projected.z < 1 && x > 10 && x < width - 155 && y > 160 && y < height - 100 && !occupied.some(p => Math.abs(p.x - x) < 155 && Math.abs(p.y - y) < 30);
-        decoration.label.style.display = visible ? "block" : "none";
+        const isCompact = width < 768;
+        const labelSpacing = isCompact ? 44 : 30;
+        const visible = !state.selectedId && radius > 85 && (!decoration.arm || state.activeArm === "all" || state.activeArm === decoration.arm) && projected.z > -1 && projected.z < 1 && x > 10 && x < width - 155 && y > (isCompact ? 110 : 160) && y < height - 100 && !occupied.some(p => Math.abs(p.x - x) < 155 && Math.abs(p.y - y) < labelSpacing);
+        decoration.label.style.display = visible ? (isCompact ? "inline-flex" : "block") : "none";
         if (visible) { occupied.push({ x, y, width: 175 }); decoration.label.style.transform = `translate3d(${x}px,${y}px,0)`; }
       }
       renderer.render(scene, camera);
@@ -399,6 +403,6 @@ export default function GalaxyCanvas3D(props: GalaxyCanvas3DProps) {
   return <div ref={hostRef} className="absolute inset-0 overflow-hidden">
     <div ref={labelRef} className="pointer-events-none absolute inset-0" />
     {failure && <div role="status" className="absolute inset-0 flex items-center justify-center bg-[#080e1c]/90 p-8 text-center text-slate-300">当前设备无法显示 WebGL 星河。你仍可通过上方搜索和星臂列表探索全部知识详解。</div>}
-    <style jsx global>{`.galaxy-star-label{position:absolute;left:0;top:0;pointer-events:auto;border:1px solid transparent;border-radius:5px;background:rgba(6,12,26,.72);padding:4px 7px;color:#dce9fc;font-size:11px;line-height:16px;white-space:nowrap;cursor:pointer;will-change:transform;backdrop-filter:blur(4px)}.galaxy-region-label{font-size:10px;letter-spacing:.12em;color:#8194ae;background:rgba(6,12,26,.35);border-color:rgba(130,170,210,.12);padding:6px 9px}.galaxy-star-label:hover,.galaxy-star-label:focus-visible{color:white;background:#1a2b47;outline:1px solid #91c9ff}`}</style>
+    <style jsx global>{`.galaxy-star-label{position:absolute;left:0;top:0;pointer-events:auto;border:1px solid transparent;border-radius:6px;background:rgba(6,12,26,.76);padding:4px 8px;color:#dce9fc;font-size:11px;line-height:16px;white-space:nowrap;cursor:pointer;will-change:transform;backdrop-filter:blur(4px)}.galaxy-region-label{font-size:10px;letter-spacing:.12em;color:#8194ae;background:rgba(6,12,26,.42);border-color:rgba(130,170,210,.15);padding:6px 10px}.galaxy-star-label:hover,.galaxy-star-label:focus-visible{color:white;background:#1a2b47;outline:1px solid #91c9ff}@media (max-width:767px){.galaxy-star-label{min-height:36px;display:inline-flex;align-items:center;padding:6px 11px;font-size:12px;border-radius:999px}.galaxy-region-label{min-height:36px;padding:6px 12px}}`}</style>
   </div>;
 }

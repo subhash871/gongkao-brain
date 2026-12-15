@@ -507,7 +507,7 @@ export function SettingsView() {
 
           <form onSubmit={handleSaveProfile} className="mt-5 space-y-4">
             <label className="onboarding-label" htmlFor="profile-nickname">个人称呼（Nickname）<input id="profile-nickname" required maxLength={20} autoComplete="nickname" value={nickname} onChange={e => setNickname(e.target.value)} placeholder="你的专属昵称" /></label>
-            <Button type="button" variant="secondary" disabled={savingProfile} onClick={() => void updateProfileAction({ action: "reset_onboarding" })}>重新打开首次引导（改名 / 换考试 / 重选岗位）</Button>
+            <Button type="button" variant="secondary" className="w-full whitespace-normal text-center leading-snug sm:w-auto" disabled={savingProfile} onClick={() => void updateProfileAction({ action: "reset_onboarding" })}>重新打开首次引导（改名 / 换考试 / 重选岗位）</Button>
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="sm:col-span-2">
                 <label
@@ -614,7 +614,7 @@ export function SettingsView() {
               {targetPostName && <Button type="button" size="sm" variant="secondary" disabled={savingProfile} onClick={() => void updateProfileAction({ clearTargetPost: true })}>清除已选岗位</Button>}
               <Link
                 href="/posts"
-                className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
+                className="inline-flex min-h-[38px] items-center gap-1 rounded-lg bg-[var(--accent-soft)]/70 px-3 py-1.5 font-semibold text-[var(--accent-primary)] hover:underline"
               >
                 前往选岗罗盘换岗
                 <ArrowUpRight className="size-3.5" />
@@ -785,7 +785,7 @@ export function SettingsView() {
                 setAiConfig((prev) => ({ ...prev, enabled: !prev.enabled }))
               }
               className={cn(
-                "inline-flex items-center gap-2.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors",
+                "inline-flex min-h-[38px] items-center gap-2.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-colors",
                 aiConfig.enabled
                   ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
                   : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]"
@@ -937,7 +937,7 @@ export function SettingsView() {
                 type="button"
                 onClick={() => setShowKey((v) => !v)}
                 aria-label={showKey ? "隐藏 API Key" : "显示 API Key"}
-                className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                className="absolute top-1/2 right-1.5 flex size-9 -translate-y-1/2 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
               >
                 {showKey ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
               </button>
@@ -1100,20 +1100,19 @@ export function SettingsView() {
               即可完整迁移你的全周期备考数据，无需绑定任何第三方账号。
             </p>
 
-            <div className="flex flex-wrap items-center gap-2 pt-1">
-              <Link href="/import" className="ui-button" data-variant="primary" data-size="sm">
+            <div className="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
+              <Link href="/import" className="ui-button w-full sm:w-auto" data-variant="primary">
                 <Database className="size-3.5" />
                 一键配置满血题库与岗位库
               </Link>
               <a
                 href="/api/data-sync/backup"
                 download
-                className="ui-button"
+                className="ui-button w-full sm:w-auto"
                 data-variant="secondary"
-                data-size="sm"
               >
                 <HardDrive className="size-3.5" />
-                导出 .db 离线备份包
+                导出离线备份包
               </a>
             </div>
           </div>

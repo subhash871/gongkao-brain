@@ -710,21 +710,21 @@ export function CommandCockpit() {
       <Badge tone="primary"><Sparkles size={14} />新的起点 · 为你而设</Badge>
       <h1>{profile.nickname || "备考伙伴"}，开启今日冲刺</h1>
       <p>你的备考记录从这里开始。不必一次走完所有路，今天，先迈出第一步。</p>
-      <div className="first-session-plan"><span>{profile.targetExamName}</span><span>每天 {profile.dailyHours} 小时</span><Link href="/posts">{profile.targetPostName || "未定岗位 · 点击选岗"}<ArrowUpRight size={14} /></Link></div>
+      <div className="first-session-plan"><span>{profile.targetExamName}</span><span>每天 {profile.dailyHours} 小时</span><Link href="/posts" className="min-h-[38px] rounded-lg bg-[var(--accent-soft)]/70 px-3 py-1.5 font-medium">{profile.targetPostName || "未定岗位 · 点击选岗"}<ArrowUpRight size={14} /></Link></div>
     </section>
     {(totalQuestions < 5000 || (postsCount !== null && postsCount < 5000)) && (
       <Card className="border-[var(--accent-primary)]/40 bg-[var(--accent-soft)]/35 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="space-y-1">
             <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text-primary)]">
-              <Database className="size-4 text-[var(--accent-primary)]" />
+              <Database className="size-4 shrink-0 text-[var(--accent-primary)]" />
               当前为基础体验库（行测 {totalQuestions.toLocaleString()} 题 · 岗位 {postsCount !== null ? postsCount.toLocaleString() : "—"} 岗）
             </div>
-            <p className="m-0 text-xs text-[var(--text-secondary)]">
-              无需敲命令，点击右侧按钮即可 1 键傻瓜式同步 3.7 万+ 历年真题、236 套完整原卷与 15 万+ 全国岗位库，或直接拖入官方 Excel 职位表。
+            <p className="m-0 text-xs leading-relaxed text-[var(--text-secondary)]">
+              无需敲命令，点一下即可 1 键傻瓜式同步 3.7 万+ 历年真题、236 套完整原卷与 15 万+ 全国岗位库，或直接导入官方 Excel 职位表。
             </p>
           </div>
-          <Link href="/import" className="ui-button shrink-0" data-variant="primary" data-size="sm">
+          <Link href="/import" className="ui-button w-full shrink-0 sm:w-auto" data-variant="primary">
             一键配置满血题库与岗位库
             <ArrowRight className="size-4" />
           </Link>
@@ -751,7 +751,7 @@ export function CommandCockpit() {
                 前往「题库与岗位配置」点一下即可自动武装 3.7 万+ 历年真题、236 套完整原卷与 15 万+ 全国岗位，零命令行、内置国内镜像。
               </p>
             </div>
-            <Link href="/import" className="ui-button shrink-0" data-variant="primary" data-size="sm">
+            <Link href="/import" className="ui-button w-full shrink-0 sm:w-auto" data-variant="primary">
               前往一键满血配置
               <ArrowRight className="size-4" />
             </Link>
@@ -936,7 +936,7 @@ export function CommandCockpit() {
       </section>
 
       {/* 4 CORE TACTICAL STAT TILES */}
-      <section aria-label="核心战术指标" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <section aria-label="核心战术指标" className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         <StatTile
           label="当前真实掌握率（剥离蒙对）"
           value={`${analytics.trueAccuracy}%`}

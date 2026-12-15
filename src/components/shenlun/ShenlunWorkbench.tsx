@@ -62,6 +62,8 @@ import {
   Kbd,
   ProgressBar,
   SectionTitle,
+  MobileSheet,
+  useMobileLayout,
   type Tone,
 } from "@/components/ui/primitives";
 import { SHENLUN_CASES } from "@/data/shenlun-cases";
@@ -87,6 +89,13 @@ const GRID_COLUMNS = 25;
 type RightTab = "editor" | "ocr" | "translate" | "outline" | "reference";
 type EditorViewMode = "split" | "text" | "grid";
 type CaseTypeFilter = "all" | ShenlunCase["questionType"];
+type MobileSection = "materials" | "answer" | "review";
+const CASE_PAGE_SIZE = 8;
+const mobileSections = [
+  { id: "materials", label: "材料原文", icon: FileText },
+  { id: "answer", label: "审题作答", icon: PenTool },
+  { id: "review", label: "批改与解析", icon: Sparkles },
+] as const;
 
 const CASE_TYPE_FILTERS: { key: CaseTypeFilter; label: string }[] = [
   { key: "all", label: "全部" },
@@ -887,6 +896,20 @@ function ProgressCurveChart({
 }
 
 export function ShenlunWorkbench() {
+  const mobile = useMobileLayout();
+  const [section, setSection] = useState<MobileSection>("materials");
+  const [casePicker, setCasePicker] = useState(false);
+  const [casePage, setCasePage] = useState(0);
+  const sectionScroll = useRef({ materials: 0, answer: 0, review: 0 });
+  const pickerTop = useRef<HTMLDivElement>(null);
+
+  function switchSection(next: MobileSection) {
+    if (!mobile || section === next) return;
+    sectionScroll.current[section] = window.scrollY;
+    setSection(next);
+    window.requestAnimationFrame(() => window.scrollTo({ top: sectionScroll.current[next], behavior: "instant" }));
+  }
+
   const [cases, setCases] = useState<ShenlunCase[]>(SHENLUN_CASES);
   const [loadingCases, setLoadingCases] = useState(false);
   const [casesImportedCount, setCasesImportedCount] = useState(0);
@@ -932,7 +955,13 @@ export function ShenlunWorkbench() {
     });
   }, [cases, caseTypeFilter, caseSearch]);
 
+  const casePages = Math.max(1, Math.ceil(filteredCases.length / CASE_PAGE_SIZE));
+  const pickerPage = Math.min(casePage, casePages - 1);
+  useEffect(() => { setCasePage(0); }, [caseTypeFilter, caseSearch]);
+  useEffect(() => { if (mobile && casePicker) pickerTop.current?.parentElement?.scrollTo({ top: 0, behavior: "instant" }); }, [pickerPage, mobile, casePicker]);
+
   const displayedCases = useMemo(() => {
+    if (mobile) return filteredCases.slice(pickerPage * CASE_PAGE_SIZE, (pickerPage + 1) * CASE_PAGE_SIZE);
     const isSearching = caseSearch.trim().length > 0;
     if (caseGridExpanded || isSearching || filteredCases.length <= 3) {
       return filteredCases;
@@ -946,7 +975,7 @@ export function ShenlunWorkbench() {
     }
     const others = filteredCases.filter((c) => c.id !== activeInFiltered.id).slice(0, 2);
     return [activeInFiltered, ...others];
-  }, [caseGridExpanded, caseSearch, filteredCases, currentCase]);
+  }, [caseGridExpanded, caseSearch, filteredCases, currentCase, mobile, pickerPage]);
 
   const currentFilteredIndex = useMemo(() => {
     if (!currentCase) return -1;
@@ -968,6 +997,39 @@ export function ShenlunWorkbench() {
   // Right-pane tabs & editor state
   const [activeTab, setActiveTab] = useState<RightTab>("editor");
   const [editorViewMode, setEditorViewMode] = useState<EditorViewMode>("split");
+  const [phoneView, setPhoneView] = useState<EditorViewMode>("text");
+  const viewMode = mobile ? phoneView : editorViewMode;
+  useEffect(() => {
+    if (!mobile) setCasePicker(false);
+    else if (activeTab === "reference") { setSection("review"); setActiveTab("editor"); }
+  }, [mobile, activeTab]);
+  const [isWriting, setIsWriting] = useState(false);
+
+  // Sync mobile soft keyboard height & hide bottom tab bar while editing Shenlun draft
+  useEffect(() => {
+    if (!mobile || !isWriting) {
+      delete document.body.dataset.writing;
+      document.documentElement.style.removeProperty("--keyboard-inset");
+      return;
+    }
+    document.body.dataset.writing = "true";
+    const vv = window.visualViewport;
+    const syncKeyboard = () => {
+      if (!vv) return;
+      const inset = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+      document.documentElement.style.setProperty("--keyboard-inset", `${Math.round(inset)}px`);
+    };
+    syncKeyboard();
+    vv?.addEventListener("resize", syncKeyboard);
+    vv?.addEventListener("scroll", syncKeyboard);
+    return () => {
+      delete document.body.dataset.writing;
+      document.documentElement.style.removeProperty("--keyboard-inset");
+      vv?.removeEventListener("resize", syncKeyboard);
+      vv?.removeEventListener("scroll", syncKeyboard);
+    };
+  }, [mobile, isWriting]);
+
   const [expandFullGrid, setExpandFullGrid] = useState(false);
   const [draftsByCase, setDraftsByCase] = useState<Record<string, string>>({});
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -1113,6 +1175,7 @@ export function ShenlunWorkbench() {
   // Keyboard shortcuts 1~5 to switch active highlighter pen color
   useEffect(() => {
     function handleKeyDown(event: KeyboardEvent) {
+      if (document.querySelector("dialog[open]")) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
       const target = event.target as HTMLElement | null;
       if (
@@ -1243,6 +1306,15 @@ export function ShenlunWorkbench() {
   );
 
   function handleSelectCase(caseId: string) {
+    if (mobile) {
+      setCasePicker(false);
+      if (currentCase?.id === caseId) return;
+      sectionScroll.current = { materials: 0, answer: 0, review: 0 };
+      setSection("materials");
+      setActiveTab("editor");
+      setShowKeySnippets(false);
+      window.requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    }
     gradeAbortRef.current?.abort();
     gradeAbortRef.current = null;
     gradeReqSeqRef.current += 1;
@@ -1269,24 +1341,34 @@ export function ShenlunWorkbench() {
   // Core feature: Locate paragraph from Grade Report
   const handleLocateParagraph = useCallback(
     (paragraphId: string, sourceQuote: string) => {
+      if (mobile) {
+        sectionScroll.current[section] = window.scrollY;
+        setSection("materials");
+      }
       setLocatedTarget({
         paragraphId,
         quote: sourceQuote,
         nonce: Date.now(),
       });
-
-      window.requestAnimationFrame(() => {
-        const el = paragraphRefs.current[paragraphId];
-        if (el) {
-          el.scrollIntoView({ behavior: "smooth", block: "center" });
-        }
-      });
-
-      const code = paragraphCodeMap[paragraphId] ?? paragraphId;
-      showToast(`已溯源定位至材料 ${code} 并高亮采分原句`);
     },
-    [paragraphCodeMap, showToast]
+    [mobile, section]
   );
+
+  useEffect(() => {
+    if (!locatedTarget) return;
+    const target = paragraphRefs.current[locatedTarget.paragraphId];
+    if (!target) {
+      showToast("这条采分点暂未关联到原文段落");
+      return;
+    }
+    target.scrollIntoView({ behavior: "smooth", block: mobile ? "start" : "center" });
+    const code = paragraphCodeMap[locatedTarget.paragraphId] ?? locatedTarget.paragraphId;
+    showToast(`已定位至材料 ${code}`);
+  }, [locatedTarget, mobile, paragraphCodeMap, showToast]);
+
+  useEffect(() => {
+    if (mobile && gradeError) showToast(gradeError);
+  }, [mobile, gradeError, showToast]);
 
   function addAnnotation(
     paragraph: ShenlunParagraph,
@@ -1384,7 +1466,8 @@ export function ShenlunWorkbench() {
       return `${trimmed}\n${clean}`;
     });
     setActiveTab("editor");
-    showToast(notice ?? "已插入右侧方格纸编辑器");
+    switchSection("answer");
+    showToast(notice ?? "已插入作答区");
   }
 
   function handleConvertClipboardToDraft() {
@@ -1463,6 +1546,10 @@ export function ShenlunWorkbench() {
         return;
       }
 
+      if (mobile) {
+        sectionScroll.current.answer = window.scrollY;
+        setSection("review");
+      }
       setGradeResult(data.grade);
       setActiveSubmissionId(data.submissionId);
       setOcrMeta({
@@ -1611,63 +1698,12 @@ export function ShenlunWorkbench() {
     (p, idx) => masteredPairs[`${currentCase.id}-${idx}-${p.colloquial}`]
   ).length;
 
-  return (
-    <div className="space-y-6">
-      {/* 顶部标题区 */}
-      <SectionTitle
-        eyebrow="04 / SHENLUN ANATOMY IDE"
-        title="申论材料解剖台 · Git-Diff 微创升格"
-        description="左侧五色笔解剖给定资料、原文锚点双向溯源；右侧 25 列红格方格纸实战、手写 OCR 识图、规范词转译与阅卷组红删绿增微创精批。"
-        action={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button
-              variant={showWebSearch ? "primary" : "secondary"}
-              size="sm"
-              onClick={() => setShowWebSearch((v) => !v)}
-            >
-              <Globe className="size-3.5" aria-hidden="true" />
-              {showWebSearch ? "收起联网搜申论" : "联网搜申论真题"}
-            </Button>
-            <Badge tone="neutral" className="font-mono">
-              <Database className="size-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
-              真题库 {cases.length} 套
-            </Badge>
-            <Badge tone="primary">
-              <Highlighter className="size-3.5" aria-hidden="true" />
-              快捷键 <Kbd className="ml-1 !h-4 !min-w-4 !text-[9px]">1</Kbd>–
-              <Kbd className="!h-4 !min-w-4 !text-[9px]">5</Kbd> 切笔色
-            </Badge>
-            {history.length > 0 && (
-              <Badge tone="success">
-                <History className="size-3.5" aria-hidden="true" />
-                本案已精批 {history.length} 次
-              </Badge>
-            )}
-          </div>
-        }
-      />
-
-      {showWebSearch && <LiveWebSearchPanel defaultMode="shenlun" compact />}
-
-      {/* 浮动提示条 */}
-      {toastMessage && (
-        <div
-          role="status"
-          aria-live="polite"
-          className="fixed right-6 bottom-6 z-50 flex items-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--accent-primary)_35%,transparent)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] shadow-[var(--shadow-float)]"
-        >
-          <Sparkles className="size-4 text-[var(--accent-primary)]" aria-hidden="true" />
-          <span>{toastMessage}</span>
-        </div>
-      )}
-
-      {/* 申论真题库筛选条 + 精选折叠/展开网格选择器 */}
-      <Card className="p-4 sm:p-5">
-        <div className="space-y-3.5">
+  const caseLibrary = (
+        <div ref={pickerTop} className="space-y-3.5">
           {/* 第一行：库容徽章 + 题型筛选 + 搜索框 + 翻题/展开控制 */}
           <div className="flex flex-col gap-3 xl:flex-row xl:items-center xl:justify-between">
             <div className="flex flex-wrap items-center gap-2">
-              <div className="flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
+              <div className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-[var(--text-primary)]">
                 <Database className="size-4 text-[var(--accent-primary)]" aria-hidden="true" />
                 <span>申论真题库</span>
               </div>
@@ -1725,7 +1761,7 @@ export function ShenlunWorkbench() {
                   onChange={(e) => setCaseSearch(e.target.value)}
                   placeholder="搜索年份、省份或真题主题..."
                   aria-label="搜索申论真题"
-                  className="h-8 w-full rounded-lg pr-7 pl-8 text-xs sm:w-56"
+                  className="h-11 md:h-8 w-full rounded-lg pr-7 pl-8 text-xs sm:w-56"
                 />
                 {caseSearch && (
                   <button
@@ -1739,7 +1775,7 @@ export function ShenlunWorkbench() {
                 )}
               </div>
 
-              {filteredCases.length > 1 && (
+              {!mobile && filteredCases.length > 1 && (
                 <div className="inline-flex items-center gap-1 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-1 py-0.5">
                   <button
                     type="button"
@@ -1778,12 +1814,12 @@ export function ShenlunWorkbench() {
                 </div>
               )}
 
-              {filteredCases.length > 3 && !caseSearch.trim() && (
+              {!mobile && filteredCases.length > 3 && !caseSearch.trim() && (
                 <Button
                   size="sm"
                   variant={caseGridExpanded ? "primary" : "secondary"}
                   onClick={() => setCaseGridExpanded((v) => !v)}
-                  className="!min-h-[32px] !px-2.5 !text-xs"
+                  className="md:!min-h-[32px] !px-2.5 !text-xs"
                 >
                   {caseGridExpanded ? (
                     <>
@@ -1812,7 +1848,7 @@ export function ShenlunWorkbench() {
                   setCaseTypeFilter("all");
                   setCaseSearch("");
                 }}
-                className="!min-h-[28px] !text-xs"
+                className="md:!min-h-[28px] !text-xs"
               >
                 重置真题筛选
               </Button>
@@ -1821,7 +1857,7 @@ export function ShenlunWorkbench() {
             <div
               className={cn(
                 "grid grid-cols-1 gap-2.5 md:grid-cols-3",
-                (caseGridExpanded || caseSearch.trim().length > 0) &&
+                !mobile && (caseGridExpanded || caseSearch.trim().length > 0) &&
                   filteredCases.length > 6 &&
                   "max-h-[380px] overflow-y-auto pr-1"
               )}
@@ -1888,7 +1924,7 @@ export function ShenlunWorkbench() {
             </div>
           )}
 
-          {!caseGridExpanded && !caseSearch.trim() && filteredCases.length > 3 && (
+          {!mobile && !caseGridExpanded && !caseSearch.trim() && filteredCases.length > 3 && (
             <div className="flex items-center justify-between border-t border-[var(--border-subtle)] pt-2.5 text-[11px] text-[var(--text-muted)]">
               <span>
                 当前仅展示精选 3 套（筛选结果共 {filteredCases.length} 套），支持按题型或年份关键词检索
@@ -1904,13 +1940,121 @@ export function ShenlunWorkbench() {
             </div>
           )}
         </div>
-      </Card>
+  );
 
-      {/* 审题任务与作答要求栏 */}
-      <Card className="p-4 sm:p-5">
+  const reference = (
+    <details key={currentCase.id} className="space-y-4 p-4">
+      <summary className="cursor-pointer font-bold">防剧透 · 展开本题深度解析与参考答案</summary>
+      <h3>审题破题与材料拆解</h3>
+      <p className="whitespace-pre-wrap leading-7">{currentCase.officialAnalysis || "本题解析尚未收录"}</p>
+      <h3>规范参考答案（{(currentCase.referenceAnswer || "").replace(/\s/g, "").length} 字）</h3>
+      <button type="button" onClick={() => { void navigator.clipboard.writeText(currentCase.referenceAnswer || "").catch(() => alert("复制失败，请手动选择答案复制")); }}>复制答案</button>
+      <p className="whitespace-pre-wrap leading-7">{currentCase.referenceAnswer || "本题参考答案尚未收录"}</p>
+      <h3>采分点与材料溯源</h3>
+      {currentCase.rubricPoints.map(point => (
+        <button key={point.id} type="button" className="block w-full rounded-xl border p-3 text-left"
+          onClick={() => handleLocateParagraph(point.sourceParagraphId, point.sourceQuote)}>
+          <strong>{point.title}：{point.normPhrase}</strong><p>{point.sourceQuote}</p>
+        </button>
+      ))}
+    </details>
+  );
+
+  return (
+    <div className="mobile-touch space-y-3 md:space-y-6">
+      {mobile ? (
+        <>
+          <Card className="flex items-center gap-2 !p-3">
+            <div className="min-w-0 flex-1">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-secondary)]">
+                <Badge tone={questionTypeTone(currentCase.questionType)}>{currentCase.questionTypeLabel}</Badge>
+                {currentCase.wordLimit} 字 · {currentCase.maxScore} 分
+              </div>
+              <h2 className="mt-1 line-clamp-2 text-sm font-semibold">{currentCase.title}</h2>
+            </div>
+            <Button variant="secondary" size="sm" className="shrink-0" aria-haspopup="dialog"
+              onClick={() => { setCasePage(Math.max(0, Math.floor(currentFilteredIndex / CASE_PAGE_SIZE))); setCasePicker(true); }}>
+              换题 ({cases.length})
+            </Button>
+          </Card>
+          {casePicker && (
+            <MobileSheet title="申论题库" onClose={() => setCasePicker(false)}
+              footer={<div className="flex items-center justify-between gap-2">
+                <Button size="sm" variant="secondary" disabled={pickerPage === 0} onClick={() => setCasePage(pickerPage - 1)}>上一页</Button>
+                <span className="text-xs tabular-nums">{pickerPage + 1} / {casePages} 页</span>
+                <Button size="sm" variant="secondary" disabled={pickerPage + 1 >= casePages} onClick={() => setCasePage(pickerPage + 1)}>下一页</Button>
+              </div>}>
+              {caseLibrary}
+              <Button className="mt-3 w-full" variant="secondary" onClick={() => { setShowWebSearch(v => !v); setCasePicker(false); }}>
+                <Globe size={15} />{showWebSearch ? "收起联网搜申论" : "联网搜申论真题"}
+              </Button>
+            </MobileSheet>
+          )}
+        </>
+      ) : (
+      <SectionTitle className="hidden md:flex"
+        eyebrow="04 / SHENLUN ANATOMY IDE"
+        title="申论材料解剖台 · Git-Diff 微创升格"
+        description="左侧五色笔解剖给定资料、原文锚点双向溯源；右侧 25 列红格方格纸实战、手写 OCR 识图、规范词转译与阅卷组红删绿增微创精批。"
+        action={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              variant={showWebSearch ? "primary" : "secondary"}
+              size="sm"
+              onClick={() => setShowWebSearch((v) => !v)}
+            >
+              <Globe className="size-3.5" aria-hidden="true" />
+              {showWebSearch ? "收起联网搜申论" : "联网搜申论真题"}
+            </Button>
+            <Badge tone="neutral" className="font-mono">
+              <Database className="size-3.5 text-[var(--accent-primary)]" aria-hidden="true" />
+              真题库 {cases.length} 套
+            </Badge>
+            <Badge tone="primary" className="hidden md:inline-flex">
+              <Highlighter className="size-3.5" aria-hidden="true" />
+              快捷键 <Kbd className="ml-1 !h-4 !min-w-4 !text-[9px]">1</Kbd>–
+              <Kbd className="!h-4 !min-w-4 !text-[9px]">5</Kbd> 切笔色
+            </Badge>
+            {history.length > 0 && (
+              <Badge tone="success">
+                <History className="size-3.5" aria-hidden="true" />
+                本案已精批 {history.length} 次
+              </Badge>
+            )}
+          </div>
+        }
+      />
+      )}
+      {showWebSearch && <LiveWebSearchPanel defaultMode="shenlun" compact />}
+
+      {/* 浮动提示条 */}
+      {toastMessage && (
+        <div
+          role="status"
+          aria-live="polite"
+          className="pointer-events-none fixed inset-x-3 bottom-[calc(var(--mobile-bottom)+76px)] md:left-auto md:right-6 md:bottom-6 z-50 flex items-center gap-2 rounded-xl border border-[color-mix(in_srgb,var(--accent-primary)_35%,transparent)] bg-[var(--bg-surface)] px-4 py-2.5 text-xs font-semibold text-[var(--text-primary)] shadow-[var(--shadow-float)]"
+        >
+          <Sparkles className="size-4 text-[var(--accent-primary)]" aria-hidden="true" />
+          <span>{toastMessage}</span>
+        </div>
+      )}
+      {!mobile && <Card className="hidden p-4 sm:p-5 md:block">{caseLibrary}</Card>}
+      {mobile && (
+        <div className="sticky top-[var(--mobile-top)] z-10 bg-[var(--bg-canvas)] py-1">
+          <div role="group" aria-label="申论工作台" className="grid grid-cols-3 gap-1 rounded-2xl bg-[var(--bg-elevated)] p-1">
+            {mobileSections.map(({ id, icon: Icon, label }) => (
+              <button key={id} aria-pressed={id === section} onClick={() => switchSection(id)}
+                className="flex items-center justify-center gap-1 rounded-xl text-xs font-medium text-[var(--text-secondary)] aria-pressed:bg-[var(--bg-surface)] aria-pressed:font-bold aria-pressed:text-[var(--accent-primary)] aria-pressed:shadow-sm">
+                <Icon size={14} />{label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+      {(!mobile || section === "answer") && <Card className="p-4 sm:p-5">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0 flex-1 space-y-2">
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="hidden md:flex flex-wrap items-center gap-2">
               <Badge tone={questionTypeTone(currentCase.questionType)}>
                 {currentCase.questionTypeLabel}
               </Badge>
@@ -1938,19 +2082,19 @@ export function ShenlunWorkbench() {
             </div>
           </div>
         </div>
-      </Card>
+      </Card>}
 
       {/* 核心桌面/平板双栏 IDE 工作台（左 6 栏材料解剖 + 右 6 栏实战作答/精批） */}
       <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
         {/* ================= 左 6 栏：给定资料 5 色批注解剖台 ================= */}
-        <section
+        {(!mobile || section === "materials") && <section
           aria-label="给定资料五色批注解剖台"
-          className="flex flex-col overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] lg:sticky lg:top-[82px] lg:col-span-6 lg:max-h-[calc(100dvh-104px)]"
+          className="flex flex-col min-w-0 md:overflow-hidden rounded-2xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-card)] lg:sticky lg:top-[82px] lg:col-span-6 lg:max-h-[calc(100dvh-104px)]"
         >
           {/* 顶部 5 色批注工具栏 */}
-          <div className="shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 px-4 py-3">
+          <div className="max-md:sticky max-md:top-[calc(var(--mobile-top)+54px)] max-md:z-[5] max-md:rounded-t-2xl max-md:backdrop-blur-xl shrink-0 border-b border-[var(--border-subtle)] bg-[var(--bg-canvas)]/90 px-2 py-2 md:px-4 md:py-3">
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
+              <div className="hidden md:flex items-center gap-2">
                 <BookOpen className="size-4 text-[var(--accent-primary)]" aria-hidden="true" />
                 <span className="text-sm font-semibold text-[var(--text-primary)]">
                   给定资料五色解剖台
@@ -1959,11 +2103,12 @@ export function ShenlunWorkbench() {
                   划词或点段落标画
                 </span>
               </div>
+              <span className="pl-1 text-xs text-[var(--text-secondary)] md:hidden">长按划词标注</span>
               <Button
                 size="sm"
                 variant={showKeySnippets ? "primary" : "secondary"}
                 onClick={() => setShowKeySnippets((v) => !v)}
-                className="!min-h-[30px] !px-2.5 !text-xs"
+                className="md:!min-h-[30px] !px-2.5 !text-xs"
               >
                 {showKeySnippets ? (
                   <>
@@ -1973,14 +2118,14 @@ export function ShenlunWorkbench() {
                 ) : (
                   <>
                     <Eye className="size-3.5" aria-hidden="true" />
-                    透视参考采分锚点 ({totalKeySnippetCount})
+                    {mobile ? "显示采分提示" : `透视参考采分锚点 (${totalKeySnippetCount})`}
                   </>
                 )}
               </Button>
             </div>
 
             {/* 5 色荧光笔按钮 */}
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            <div className="mt-1 grid grid-cols-5 md:mt-2.5 md:flex flex-wrap items-center gap-1.5">
               {PEN_ORDER.map((penKey) => {
                 const meta = ANNOTATION_META[penKey];
                 const isActive = activePen === penKey;
@@ -1989,8 +2134,9 @@ export function ShenlunWorkbench() {
                     key={penKey}
                     type="button"
                     onClick={() => setActivePen(penKey)}
+                    aria-pressed={isActive}
                     className={cn(
-                      "inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-all",
+                      "inline-flex items-center max-md:min-h-10 max-md:justify-center gap-1 md:gap-1.5 rounded-lg border md:px-2.5 py-1.5 text-xs font-medium transition-all",
                       isActive
                         ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
                         : "border-transparent bg-transparent text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
@@ -2004,7 +2150,7 @@ export function ShenlunWorkbench() {
                       className="size-2.5 shrink-0 rounded-full"
                       style={{ backgroundColor: meta.border }}
                     />
-                    <span>{meta.label}</span>
+                    <span>{mobile ? meta.label.slice(0, 2) : meta.label}</span>
                     <Kbd className="!h-4 !min-w-4 !px-1 !text-[9px]">{meta.hotkey}</Kbd>
                   </button>
                 );
@@ -2013,10 +2159,32 @@ export function ShenlunWorkbench() {
           </div>
 
           {/* 给定资料段落滚动区 */}
-          <div className="min-h-0 flex-1 space-y-5 overflow-y-auto p-4 sm:p-5">
-            <div className="mb-4 rounded-xl border p-4"><p>引用范围：{currentCase.citedMaterials || "未标注，请核对题目要求"}</p><p>已收录 {currentCase.materials.length} 则材料 · {currentCase.materials.reduce((n,b) => n+b.paragraphs.length,0)} 段</p><nav className="flex flex-wrap gap-3"><a href="#material-start">全部材料</a>{currentCase.materials.map(b => <a key={b.id} href={`#material-${b.id}`}>{b.label}</a>)}</nav></div><div id="material-start" />
+          <div className="min-h-0 flex-1 space-y-5 md:overflow-y-auto p-2 sm:p-4 sm:p-5">
+            <div className="mb-3 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-3 max-md:text-xs">
+              <p className="text-[var(--text-secondary)]">引用范围：{currentCase.citedMaterials || "未标注，请核对题目要求"}</p>
+              <p className="mt-0.5 text-[11px] text-[var(--text-muted)]">已收录 {currentCase.materials.length} 则材料 · {currentCase.materials.reduce((n, b) => n + b.paragraphs.length, 0)} 段</p>
+              <nav className="mt-2 flex flex-wrap gap-1.5" aria-label="给定资料目录">
+                <a
+                  href="#material-start"
+                  className="inline-flex min-h-9 items-center rounded-lg bg-[var(--accent-soft)] px-3 py-1 text-xs font-semibold text-[var(--accent-primary)]"
+                >
+                  {mobile ? "全部" : "全部材料"}
+                </a>
+                {currentCase.materials.map((b, idx) => (
+                  <a
+                    key={b.id}
+                    href={`#material-${b.id}`}
+                    aria-label={b.label}
+                    className="inline-flex min-h-9 items-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-3 py-1 text-xs font-medium text-[var(--text-primary)] hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
+                  >
+                    {mobile ? `材料${idx + 1}` : b.label}
+                  </a>
+                ))}
+              </nav>
+            </div>
+            <div id="material-start" className="max-md:scroll-mt-56" />
 {currentCase.materials.map((block) => (
-              <div id={`material-${block.id}`} key={block.id} className="space-y-3">
+              <div id={`material-${block.id}`} key={block.id} className="space-y-3 max-md:scroll-mt-56">
                 <div className="flex items-center gap-2">
                   <span className="h-4 w-1 rounded-full bg-[var(--accent-primary)]" />
                   <h3 className="text-xs font-bold tracking-wider text-[var(--accent-primary)] uppercase">
@@ -2092,7 +2260,7 @@ export function ShenlunWorkbench() {
                         }}
                         data-paragraph-id={para.id}
                         className={cn(
-                          "group rounded-xl border bg-[var(--bg-canvas)]/45 p-3.5 transition-all",
+                          "group max-md:scroll-mt-[calc(var(--mobile-top)+170px)] rounded-xl border bg-[var(--bg-canvas)]/45 p-3.5 transition-all",
                           isLocated
                             ? "pulse-highlight border-[var(--warning)] bg-[color-mix(in_srgb,var(--warning)_8%,var(--bg-surface))] ring-2 ring-[var(--warning)]/45"
                             : "border-[var(--border-subtle)] hover:border-[var(--border-strong)]"
@@ -2130,7 +2298,7 @@ export function ShenlunWorkbench() {
                               className={cn(
                                 "inline-flex items-center rounded-md px-1.5 py-0.5 font-mono text-[11px] font-bold",
                                 isLocated
-                                  ? "bg-[var(--warning)] text-white"
+                                  ? "bg-[var(--warning)] text-[var(--bg-surface)]"
                                   : "bg-[var(--bg-elevated)] text-[var(--text-secondary)]"
                               )}
                               title={`段落 ID: ${para.id}`}
@@ -2165,13 +2333,13 @@ export function ShenlunWorkbench() {
                                   para.text.slice(0, 42);
                                 appendToDraft(
                                   best,
-                                  `已提取 ${code} 句段到右侧提纲编辑器`
+                                  `已提取 ${code} 句段到作答区`
                                 );
                               }}
                               className="inline-flex items-center gap-1 rounded-md border border-[var(--border-subtle)] bg-[var(--bg-surface)] px-2 py-0.5 text-[11px] font-medium text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)]"
-                              title="提取本段核心表达插入右侧编辑器"
+                              title="提取本段核心表达插入作答区"
                             >
-                              提取到右侧
+                              {mobile ? "插入作答" : "提取到右侧"}
                               <ArrowRight className="size-3" />
                             </button>
                           </div>
@@ -2180,7 +2348,13 @@ export function ShenlunWorkbench() {
                         {/* 段落正文（支持鼠标划词） */}
                         <p
                           onMouseUp={() => handleParagraphMouseUp(para)}
-                          className="font-display select-text text-[14.5px] leading-[1.95] text-[var(--text-primary)]"
+                          onTouchEnd={event => {
+                            const paragraph = event.currentTarget;
+                            window.requestAnimationFrame(() => {
+                              if (paragraph.contains(window.getSelection()?.anchorNode ?? null)) handleParagraphMouseUp(para);
+                            });
+                          }}
+                          className="font-display max-md:text-base select-text text-[14.5px] leading-[1.95] text-[var(--text-primary)]"
                         >
                           {renderAnnotatedParagraph(para.text, spans)}
                         </p>
@@ -2204,7 +2378,7 @@ export function ShenlunWorkbench() {
                                   setPendingSelection(null);
                                   window.getSelection()?.removeAllRanges();
                                 }}
-                                className="!min-h-[26px] !px-2 !py-0.5 !text-[11px]"
+                                className="md:!min-h-[26px] !px-2 !py-0.5 !text-[11px]"
                               >
                                 用「{ANNOTATION_META[activePen].label.split("/")[0]}」色标画
                               </Button>
@@ -2219,7 +2393,7 @@ export function ShenlunWorkbench() {
                                   setPendingSelection(null);
                                   window.getSelection()?.removeAllRanges();
                                 }}
-                                className="!min-h-[26px] !px-2 !py-0.5 !text-[11px]"
+                                className="md:!min-h-[26px] !px-2 !py-0.5 !text-[11px]"
                               >
                                 直接插入右侧
                               </Button>
@@ -2300,7 +2474,7 @@ export function ShenlunWorkbench() {
 
           {/* 底部：已标画要点剪贴板 */}
           <div className="shrink-0 border-t border-[var(--border-subtle)] bg-[var(--bg-canvas)]">
-            <div className="flex items-center justify-between gap-2 px-4 py-2.5">
+            <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5">
               <button
                 type="button"
                 onClick={() => setClipboardExpanded((v) => !v)}
@@ -2335,10 +2509,10 @@ export function ShenlunWorkbench() {
                       size="sm"
                       variant="primary"
                       onClick={handleConvertClipboardToDraft}
-                      className="!min-h-[28px] !px-2.5 !text-[11px]"
+                      className="md:!min-h-[28px] !px-2.5 !text-[11px]"
                     >
                       <Wand2 className="size-3.5" aria-hidden="true" />
-                      转为规范词草稿插入右侧
+                      {mobile ? "生成草稿" : "转为规范词草稿插入右侧"}
                     </Button>
                   </>
                 )}
@@ -2413,27 +2587,27 @@ export function ShenlunWorkbench() {
               </div>
             )}
           </div>
-        </section>
+        </section>}
 
         {/* ================= 右 6 栏：四大实战模式 Tab + 精批报告 + 进步曲线 ================= */}
-        <section
+        {(!mobile || section !== "materials") && <section
           aria-label="申论实战作答与四维精批区"
-          className="space-y-5 lg:col-span-6"
+          className="min-w-0 space-y-5 lg:col-span-6"
         >
           {/* 四大实战模式 Tab 卡片 */}
-          <Card className="p-4 sm:p-5">
+          {(!mobile || section === "answer") && <Card className="p-4 sm:p-5">
             <div
-              className="grid grid-cols-2 gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1 sm:grid-cols-4"
+              className="grid grid-cols-4 gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-1"
               role="tablist"
               aria-label="实战练习模式"
             >
               {[
-                { id: "editor" as const, label: "方格纸实战", icon: PenTool },
-                { id: "ocr" as const, label: "手写 OCR 精批", icon: Camera },
-                { id: "translate" as const, label: "规范词转译", icon: ScanText },
+                { id: "editor" as const, label: mobile ? "作答" : "方格纸实战", icon: PenTool },
+                { id: "ocr" as const, label: mobile ? "拍照" : "手写 OCR 精批", icon: Camera },
+                { id: "translate" as const, label: mobile ? "转译" : "规范词转译", icon: ScanText },
                 { id: "reference" as const, label: "📖 深度解析与参考答案", icon: ScanText },
-                { id: "outline" as const, label: "5分钟立意沙盘", icon: Compass },
-              ].map((tab) => {
+                { id: "outline" as const, label: mobile ? "立意" : "5分钟立意沙盘", icon: Compass },
+              ].filter(tab => !mobile || tab.id !== "reference").map((tab) => {
                 const Icon = tab.icon;
                 const active = activeTab === tab.id;
                 return (
@@ -2444,7 +2618,7 @@ export function ShenlunWorkbench() {
                     aria-selected={active}
                     onClick={() => setActiveTab(tab.id)}
                     className={cn(
-                      "flex items-center justify-center gap-1.5 rounded-lg px-2.5 py-2 text-xs font-semibold transition-all",
+                      "flex items-center justify-center gap-1 rounded-lg px-0.5 md:gap-1.5 md:px-2.5 py-2 text-xs font-semibold transition-all",
                       active
                         ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs"
                         : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -2476,11 +2650,11 @@ export function ShenlunWorkbench() {
             )}
 
             {/* ---------------- TAB 1: 方格纸实战编辑器 ---------------- */}
-            {activeTab === "reference" && <details key={currentCase.id} className="space-y-4 p-4"><summary className="cursor-pointer font-bold">防剧透：展开本题深度解析与参考答案</summary><h3>审题破题与材料拆解</h3><p className="whitespace-pre-wrap leading-7">{currentCase.officialAnalysis || "本题解析尚未收录"}</p><h3>规范参考答案（{(currentCase.referenceAnswer || "").replace(/\s/g, "").length} 字）</h3><button type="button" onClick={() => { void navigator.clipboard.writeText(currentCase.referenceAnswer || "").catch(() => alert("复制失败，请手动选择答案复制")); }}>复制答案</button><p className="whitespace-pre-wrap leading-7">{currentCase.referenceAnswer || "本题参考答案尚未收录"}</p><h3>采分点与材料溯源</h3>{currentCase.rubricPoints.map(point => <button key={point.id} type="button" className="block w-full rounded border p-3 text-left" onClick={() => { const el = paragraphRefs.current[point.sourceParagraphId]; el?.scrollIntoView({behavior:"smooth", block:"center"}); if (el) el.animate([{backgroundColor:"#fef08a"},{backgroundColor:"transparent"}],{duration:3000}); }}><strong>{point.title}：{point.normPhrase}</strong><p>{point.sourceQuote}</p></button>)}</details>}
-{activeTab === "editor" && (
-              <div className="mt-4 space-y-4">
-                {/* 工具栏：导入参考范文练习 + 视图切换 */}
-                <div className="flex flex-wrap items-center justify-between gap-2">
+            {activeTab === "reference" && reference}
+            {activeTab === "editor" && (
+              <div className="mt-3 flex flex-col gap-3 pb-14 md:mt-4 md:block md:space-y-4 md:pb-0">
+                {/* Keep writing tools available below the mobile answer field. */}
+                <div className="order-last flex flex-wrap items-center justify-between gap-2">
                   <div className="flex flex-wrap items-center gap-2">
                     <Button
                       size="sm"
@@ -2489,13 +2663,13 @@ export function ShenlunWorkbench() {
                       className="!border-[color-mix(in_srgb,var(--accent-primary)_35%,transparent)] !text-[var(--accent-primary)]"
                     >
                       <Sparkles className="size-3.5" aria-hidden="true" />
-                      {demoButtonLabel}
+                      {mobile ? "导入练习稿" : demoButtonLabel}
                     </Button>
                     {currentDraft.length > 0 && (
                       <Button
                         size="sm"
                         variant="ghost"
-                        onClick={() => updateCurrentDraft("")}
+                        onClick={() => { if (!mobile || window.confirm("清空本题作答内容？")) updateCurrentDraft(""); }}
                       >
                         <Eraser className="size-3.5" aria-hidden="true" />
                         清空
@@ -2513,10 +2687,11 @@ export function ShenlunWorkbench() {
                       <button
                         key={mode.id}
                         type="button"
-                        onClick={() => setEditorViewMode(mode.id)}
+                        onClick={() => mobile ? setPhoneView(mode.id) : setEditorViewMode(mode.id)}
+                        aria-pressed={viewMode === mode.id}
                         className={cn(
                           "rounded-md px-2 py-1 font-medium transition-colors",
-                          editorViewMode === mode.id
+                          viewMode === mode.id
                             ? "bg-[var(--bg-surface)] text-[var(--text-primary)] shadow-xs"
                             : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                         )}
@@ -2528,7 +2703,7 @@ export function ShenlunWorkbench() {
                 </div>
 
                 {/* 精准字数/格数指示条 */}
-                <div className="space-y-1.5">
+                <div className="hidden space-y-1.5 md:block">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                     <div className="flex items-center gap-2">
                       <span className="text-[var(--text-secondary)]">实计格数</span>
@@ -2576,20 +2751,23 @@ export function ShenlunWorkbench() {
                 </div>
 
                 {/* 清爽文本域 */}
-                {editorViewMode !== "grid" && (
+                {viewMode !== "grid" && (
                   <div className="space-y-1.5">
                     <textarea
                       value={currentDraft}
                       onChange={(e) => updateCurrentDraft(e.target.value)}
-                      rows={editorViewMode === "split" ? 7 : 12}
-                      placeholder={`请按「1. 前置总括词：具体提炼要点。」结构在此作答（上限 ${currentCase.wordLimit} 字）...\n也可点击上方「${demoButtonLabel}」，对照演练四维阅卷与逐句升格。`}
-                      className="font-display w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/55 p-3.5 text-[15px] leading-8 text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:bg-[var(--bg-surface)] focus:outline-none"
+                      onFocus={() => setIsWriting(true)}
+                      onBlur={() => setIsWriting(false)}
+                      rows={mobile ? (isWriting ? 6 : 9) : viewMode === "split" ? 7 : 12}
+                      placeholder={mobile ? `在此作答，上限 ${currentCase.wordLimit} 字…` : `请按「1. 前置总括词：具体提炼要点。」结构在此作答（上限 ${currentCase.wordLimit} 字）...\n也可点击上方「${demoButtonLabel}」，对照演练四维阅卷与逐句升格。`}
+                      aria-label="申论作答"
+                      className="max-md:!text-[17px] max-md:scroll-mb-40 md:font-display w-full rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/55 p-3.5 text-[15px] leading-8 text-[var(--text-primary)] focus:border-[var(--accent-primary)] focus:bg-[var(--bg-surface)] focus:outline-none"
                     />
                   </div>
                 )}
 
                 {/* 真实 25 列申论红格方格纸预览视图 */}
-                {editorViewMode !== "text" && (
+                {viewMode !== "text" && (
                   <div className="space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
                       <div className="flex items-center gap-1.5 font-semibold text-[var(--text-secondary)]">
@@ -2677,6 +2855,16 @@ export function ShenlunWorkbench() {
                 )}
 
                 {/* 主提交按钮 */}
+                {mobile ? (
+                  <div className="mobile-dock">
+                    <span aria-live="polite" className={cn("text-sm font-semibold tabular-nums", isOverLimit ? "text-[var(--danger)]" : "text-[var(--text-secondary)]")}>
+                      {charCount} / {currentCase.wordLimit} 字{isOverLimit && " · 超限"}
+                    </span>
+                    <Button loading={isGrading} onClick={() => { if (currentDraft.trim().length < 10) showToast("请至少输入 10 个字再提交批改"); else void submitGrade({ mode: "text", draft: currentDraft }); }}>
+                      <Sparkles size={16} />一键批改
+                    </Button>
+                  </div>
+                ) : (
                 <div className="flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-subtle)] pt-3">
                   <span className="text-[11px] text-[var(--text-muted)]">
                     提交后将从「要点命中 / 逻辑结构 / 公文规范 / 字数控制」四维精批并输出 Git-Diff
@@ -2691,6 +2879,7 @@ export function ShenlunWorkbench() {
                     提交阅卷组四维精批
                   </Button>
                 </div>
+                )}
               </div>
             )}
 
@@ -2836,7 +3025,7 @@ export function ShenlunWorkbench() {
                         setQuizMaskMode((prev) => !prev);
                         setRevealedPairs({});
                       }}
-                      className="!min-h-[30px] !text-xs"
+                      className="md:!min-h-[30px] !text-xs"
                     >
                       {quizMaskMode ? (
                         <>
@@ -2962,7 +3151,7 @@ export function ShenlunWorkbench() {
                                 // Ignore clipboard failure
                               }
                             }}
-                            className="!min-h-[26px] !px-2 !text-[11px]"
+                            className="md:!min-h-[26px] !px-2 !text-[11px]"
                           >
                             {copiedPairKey === pairKey ? (
                               <>
@@ -2985,7 +3174,7 @@ export function ShenlunWorkbench() {
                                 `已将规范词「${pair.formal}」插入作答区`
                               )
                             }
-                            className="!min-h-[26px] !px-2.5 !text-[11px]"
+                            className="md:!min-h-[26px] !px-2.5 !text-[11px]"
                           >
                             <Plus className="size-3" />
                             插入作答区
@@ -3036,7 +3225,7 @@ export function ShenlunWorkbench() {
                       size="sm"
                       variant="secondary"
                       onClick={() => setOutlineRunning((r) => !r)}
-                      className="!min-h-[28px] !px-2"
+                      className="md:!min-h-[28px] !px-2"
                     >
                       {outlineRunning ? (
                         <>
@@ -3057,7 +3246,7 @@ export function ShenlunWorkbench() {
                         setOutlineRunning(false);
                         setOutlineSeconds(300);
                       }}
-                      className="!min-h-[28px] !px-2"
+                      className="md:!min-h-[28px] !px-2"
                       aria-label="重置5分钟计时"
                     >
                       <RotateCcw className="size-3.5" />
@@ -3075,7 +3264,7 @@ export function ShenlunWorkbench() {
                       size="sm"
                       variant="primary"
                       onClick={() => handleSelectCase(essayCase.id)}
-                      className="!min-h-[28px] !text-[11px]"
+                      className="md:!min-h-[28px] !text-[11px]"
                     >
                       切至大作文真题
                       <ArrowRight className="size-3" />
@@ -3254,17 +3443,24 @@ export function ShenlunWorkbench() {
                 )}
               </div>
             )}
-          </Card>
+          </Card>}
+
+          {(!mobile || section === "review") && <>
+          {mobile && <Card className="!p-0">
+            {!gradeResult && <p className="px-4 pt-4 text-sm text-[var(--text-secondary)]">完成作答并提交批改后，可在这里查看得分和修改建议。</p>}
+            {reference}
+          </Card>}
 
           {/* ================= 四维精批报告 + Git-Diff ================= */}
           {gradeResult && (
-            <div ref={reportRef}>
+            <div ref={reportRef} className="max-md:scroll-mt-[calc(var(--mobile-top)+64px)]">
               <ShenlunGradeReport
                 result={gradeResult}
                 onLocateParagraph={handleLocateParagraph}
                 onAdoptUpgraded={(upgraded) => {
                   updateCurrentDraft(upgraded);
                   setActiveTab("editor");
+                  switchSection("answer");
                   showToast("已将升格定稿回填至方格纸，可继续精修后再评！");
                 }}
                 recognizedText={ocrMeta.recognizedText}
@@ -3369,7 +3565,7 @@ export function ShenlunWorkbench() {
                             size="sm"
                             variant={isCurrent ? "primary" : "secondary"}
                             onClick={() => handleInspectHistory(rec)}
-                            className="!min-h-[26px] !px-2 !text-[11px]"
+                            className="md:!min-h-[26px] !px-2 !text-[11px]"
                           >
                             {isCurrent ? "当前查看" : "看报告/Diff"}
                           </Button>
@@ -3379,9 +3575,10 @@ export function ShenlunWorkbench() {
                             onClick={() => {
                               updateCurrentDraft(rec.draft);
                               setActiveTab("editor");
+                              switchSection("answer");
                               showToast("已恢复该历史作答稿到方格纸编辑器");
                             }}
-                            className="!min-h-[26px] !px-2 !text-[11px]"
+                            className="md:!min-h-[26px] !px-2 !text-[11px]"
                           >
                             恢复此稿
                           </Button>
@@ -3393,7 +3590,8 @@ export function ShenlunWorkbench() {
               </div>
             )}
           </Card>
-        </section>
+          </>}
+        </section>}
       </div>
     </div>
   );

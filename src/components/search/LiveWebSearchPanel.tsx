@@ -789,7 +789,7 @@ export function LiveWebSearchPanel({
         <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Mode Switcher Capsules */}
           <div
-            className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1"
+            className="grid w-full grid-cols-3 items-center gap-1 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-elevated)] p-1 sm:inline-flex sm:w-auto sm:gap-1.5"
             role="tablist"
             aria-label="联网检索模式"
           >
@@ -803,7 +803,7 @@ export function LiveWebSearchPanel({
                   aria-selected={active}
                   onClick={() => setMode(m)}
                   className={cn(
-                    "rounded-lg px-3 py-1.5 text-xs font-semibold transition-all sm:text-[13px]",
+                    "min-h-[38px] flex-1 rounded-lg px-2.5 py-2 text-center text-xs font-semibold transition-all sm:flex-none sm:px-3.5 sm:text-[13px]",
                     active
                       ? "bg-[var(--accent-primary)] text-[var(--accent-contrast)] shadow-sm"
                       : "text-[var(--text-secondary)] hover:bg-[var(--bg-surface)] hover:text-[var(--text-primary)]"
@@ -819,7 +819,7 @@ export function LiveWebSearchPanel({
             {/* AI Auto-Extract Toggle */}
             <label
               className={cn(
-                "inline-flex cursor-pointer items-center gap-2 rounded-lg border px-2.5 py-1.5 text-xs font-medium transition-colors",
+                "inline-flex min-h-[38px] cursor-pointer items-center gap-2 rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
                 autoExtract
                   ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
                   : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)]"
@@ -869,9 +869,9 @@ export function LiveWebSearchPanel({
                   type="button"
                   onClick={() => setQuery("")}
                   aria-label="清空输入"
-                  className="rounded p-1 text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
+                  className="flex size-9 items-center justify-center rounded-lg text-[var(--text-muted)] hover:bg-[var(--bg-elevated)] hover:text-[var(--text-primary)]"
                 >
-                  <X className="size-3.5" />
+                  <X className="size-4" />
                 </button>
               )}
               <Kbd className="hidden sm:inline-flex">Enter</Kbd>
@@ -898,7 +898,7 @@ export function LiveWebSearchPanel({
               type="button"
               onClick={() => handleHotChipClick(chip)}
               className={cn(
-                "inline-flex items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3 py-1 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-primary)]",
+                "inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-3.5 py-1.5 text-xs text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:bg-[var(--accent-soft)] hover:text-[var(--accent-primary)]",
                 query === chip.label &&
                   "border-[var(--accent-primary)] bg-[var(--accent-soft)] font-medium text-[var(--accent-primary)]"
               )}

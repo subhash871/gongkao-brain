@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { ArrowLeft, CircleHelp, Eye, GitBranch, List, Pause, Play, RotateCcw, Search, Sparkles, X } from "lucide-react";
+import { ArrowLeft, CircleHelp, Eye, GitBranch, List, Pause, Play, RotateCcw, Search, SlidersHorizontal, Sparkles, X } from "lucide-react";
+import { Button, MobileSheet, useMobileLayout } from "@/components/ui/primitives";
 import { KNOWLEDGE_STARS, KNOWLEDGE_EDGES } from "@/data/knowledge-galaxy";
 import { GALAXY_ARMS, type GalaxyArmId, type KnowledgeStar } from "@/types/galaxy";
 import type { AttemptRecord, FsrsCardItem, ShenlunCase, XingceQuestion } from "@/types/domain";
@@ -48,6 +49,13 @@ export { matchQuestionsForStar as matchStarQuestions } from "@/lib/star-matcher"
 import { STAR_PRECISION_RULES, scoreQuestionForStar, matchQuestionsForStar as matchStarQuestions, matchShenlunCasesForStar as matchStarShenlunCases } from "@/lib/star-matcher";
 
 export default function KnowledgeGalaxyView() {
+  const mobile = useMobileLayout();
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const pinchDistance = useRef(0);
+  useEffect(() => {
+    setSearchOpen(false);
+    setFiltersOpen(false);
+  }, [mobile]);
   const [shenlunCases, setShenlunCases] = useState<ShenlunCase[]>([]);
   const [activeTier, setActiveTier] = useState<0 | 1 | 2 | 3 | 4>(0);
   const [totalQuestionCount, setTotalQuestionCount] = useState(0);
@@ -252,8 +260,8 @@ export default function KnowledgeGalaxyView() {
   const masteredCount = Object.values(masteryMap).filter((value) => value === "mastered").length;
 
   return (
-    <div className="space-y-5">
-      <header className="flex flex-wrap items-end justify-between gap-4">
+    <div className="md:space-y-5">
+      <header className="hidden flex-wrap items-end justify-between gap-4 md:flex">
         <div>
           <p className="mb-2 text-[10px] font-medium tracking-[.28em] text-[var(--text-muted)]">
             GONGKAO BRAIN / KNOWLEDGE OBSERVATORY
@@ -281,6 +289,25 @@ export default function KnowledgeGalaxyView() {
             "radial-gradient(ellipse at 50% 45%,#14213b 0%,#0d1526 38%,#060913 78%)",
         }}
       >
+        <div className="absolute inset-0 touch-none"
+          onTouchStart={event => {
+            if (event.touches.length !== 2) { pinchDistance.current = 0; return; }
+            // Cancel single-pointer picking before translating a pinch into camera zoom.
+            event.currentTarget.querySelector("canvas")?.dispatchEvent(new PointerEvent("pointercancel"));
+            const [a, b] = [event.touches[0], event.touches[1]];
+            pinchDistance.current = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+          }}
+          onTouchMove={event => {
+            if (event.touches.length !== 2 || !pinchDistance.current) return;
+            const [a, b] = [event.touches[0], event.touches[1]];
+            const distance = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+            if (distance < 2) return;
+            const deltaY = 1000 * Math.log(pinchDistance.current / distance);
+            event.currentTarget.querySelector("canvas")?.dispatchEvent(new WheelEvent("wheel", { deltaY }));
+            pinchDistance.current = distance;
+          }}
+          onTouchEnd={() => { pinchDistance.current = 0; }}
+          onTouchCancel={() => { pinchDistance.current = 0; }}>
         <GalaxyCanvas3D
           stars={KNOWLEDGE_STARS}
           edges={KNOWLEDGE_EDGES}
@@ -299,20 +326,75 @@ export default function KnowledgeGalaxyView() {
           focusKey={focusKey}
           onSelectStar={selectStar}
         />
+        </div>
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_45%,#06091388_100%)]" />
+        {mobile && (
+          <div className="absolute inset-x-2 top-2 z-30 flex items-center gap-1.5 text-xs text-slate-100">
+            <button className="flex min-h-10 min-w-0 flex-1 items-center gap-2 rounded-full border border-white/15 bg-slate-950/80 px-3 backdrop-blur-xl"
+              onClick={() => { setSearchOpen(true); setShowCatalog(false); }}>
+              <Search size={15} className="text-sky-300" /><span className="truncate">搜索知识点…</span>
+            </button>
+            <button className="flex min-h-10 items-center gap-1 rounded-full border border-white/15 bg-slate-950/80 px-3 backdrop-blur-xl"
+              aria-label="筛选旋臂和圈层" onClick={() => { setFiltersOpen(true); setShowCatalog(false); }}>
+              <SlidersHorizontal size={15} />{activeArm === "all" ? "筛选" : armNames[activeArm]}{activeTier > 0 && ` T${activeTier}`}
+            </button>
+            <span className="rounded-full border border-white/15 bg-slate-950/80 px-2.5 py-2.5 font-mono text-sky-200 backdrop-blur-xl"
+              aria-label={`已掌握 ${masteredCount} / ${KNOWLEDGE_STARS.length}`}>
+              {String(masteredCount).padStart(2, "0")}/{KNOWLEDGE_STARS.length}
+            </span>
+          </div>
+        )}
+        {mobile && searchOpen && (
+          <MobileSheet title="搜索知识点" onClose={() => setSearchOpen(false)} className="galaxy-search-sheet">
+            <form className="flex items-center rounded-xl border border-white/15 bg-slate-950/80 px-3 text-slate-100"
+              onSubmit={event => { event.preventDefault(); if (matches[0]) selectStar(matches[0].id); }}>
+              <Search size={16} className="text-sky-300" />
+              <input type="search" value={query} onChange={e => setQuery(e.target.value)} aria-label="搜索知识点、关键词或口诀"
+                placeholder="知识点、关键词、口诀…" className="w-0 min-w-0 flex-1 !border-0 !bg-transparent !text-slate-100 placeholder:!text-slate-400" />
+            </form>
+            <p className="mt-4 mb-1 text-xs text-slate-400">{query ? "搜索结果" : "推荐探索"}</p>
+            {matches.map(star => (
+              <button key={star.id} onClick={() => selectStar(star.id)} className="flex min-h-12 w-full items-center justify-between gap-2 border-b border-white/10 text-left">
+                {star.name}<span className="shrink-0 text-xs" style={{ color: GALAXY_ARMS[star.arm].color }}>{armNames[star.arm]}</span>
+              </button>
+            ))}
+            {!matches.length && <p className="py-6 text-slate-300">没有匹配的星辰，试试其他关键词。</p>}
+          </MobileSheet>
+        )}
+        {mobile && filtersOpen && (
+          <MobileSheet title="筛选星河" onClose={() => setFiltersOpen(false)}
+            footer={<Button className="w-full" onClick={() => setFiltersOpen(false)}>查看 {visibleStars.length} 颗星辰</Button>}>
+            <p className="mb-2 text-xs font-semibold text-[var(--text-secondary)]">知识旋臂</p>
+            <div className="grid grid-cols-4 gap-2">
+              {[{ id: "all" as const, color: "" }, ...arms].map(arm => (
+                <button key={arm.id} aria-pressed={activeArm === arm.id} onClick={() => setActiveArm(arm.id)}
+                  className="flex min-h-11 items-center justify-center gap-1 rounded-xl bg-[var(--bg-canvas)] text-sm aria-pressed:bg-[var(--accent-soft)] aria-pressed:font-semibold aria-pressed:text-[var(--accent-primary)]">
+                  {arm.id === "all" ? "全部" : <><i className="size-2 rounded-full" style={{ background: arm.color }} />{armNames[arm.id]}</>}
+                </button>
+              ))}
+            </div>
+            <p className="mt-5 mb-2 text-xs font-semibold text-[var(--text-secondary)]">引力圈层</p>
+            <div className="grid grid-cols-2 gap-2">
+              {["全部圈层", "T1 核爆必考", "T2 骨干亮星", "T3 细分专题", "T4 边疆拓展"].map((label, tier) => (
+                <button key={label} aria-pressed={activeTier === tier} onClick={() => setActiveTier(tier as typeof activeTier)}
+                  className="min-h-11 rounded-xl bg-[var(--bg-canvas)] first:col-span-2 aria-pressed:bg-[var(--accent-soft)] aria-pressed:font-semibold aria-pressed:text-[var(--accent-primary)]">{label}</button>
+              ))}
+            </div>
+          </MobileSheet>
+        )}
         <div
-          className={`pointer-events-none absolute inset-x-0 top-0 z-20 p-4 transition-[padding] md:p-6 ${
+          className={`pointer-events-none absolute inset-x-0 top-0 z-20 px-3 pt-14 transition-[padding] md:p-6 ${
             selected ? "md:pr-[560px]" : ""
           }`}
         >
-          <div className="pointer-events-auto relative z-40 flex flex-wrap items-center gap-3">
+          <div className="pointer-events-auto relative z-40 hidden md:flex flex-wrap items-center gap-3">
             <div className="relative z-50 min-w-[180px] flex-1 sm:max-w-[340px]">
               <form
                 onSubmit={(e) => {
                   e.preventDefault();
                   if (matches[0]) selectStar(matches[0].id);
                 }}
-                className="flex items-center rounded-xl border border-white/15 bg-[#0b1425]/85 px-3 shadow-xl backdrop-blur-xl"
+                className="flex items-center rounded-xl border border-white/15 bg-slate-950/80 text-slate-100 px-3 shadow-xl backdrop-blur-xl"
               >
                 <Search size={16} className="shrink-0 text-sky-300" />
                 <input
@@ -333,11 +415,11 @@ export default function KnowledgeGalaxyView() {
                   aria-expanded={searchOpen}
                   aria-controls="galaxy-search-results"
                   placeholder="搜索知识点、关键词、口诀…"
-                  className="min-w-0 flex-1 bg-transparent px-3 py-3 text-xs text-slate-100 outline-none placeholder:text-slate-500"
+                  className="w-0 min-w-0 flex-1 !border-0 !bg-transparent px-3 py-3 text-xs !text-slate-100 outline-none placeholder:text-slate-500"
                 />
                 <span className="text-[10px] text-slate-500">↵</span>
               </form>
-              {searchOpen && (
+              {!mobile && searchOpen && (
                 <div
                   id="galaxy-search-results"
                   className="absolute inset-x-0 top-full z-50 mt-2 max-h-80 overflow-y-auto rounded-xl border border-white/15 bg-[#0c1629] p-2 shadow-2xl"
@@ -391,13 +473,13 @@ export default function KnowledgeGalaxyView() {
                 : `${totalQuestionCount.toLocaleString("zh-CN")} 道行测真题 · ${shenlunCases.length} 套申论真题`}
             </span>
           </div>
-          {arrivalBannerOpen && bannerStar && (
+          {(!mobile || !selected) && arrivalBannerOpen && bannerStar && (
             <div
               role="status"
               aria-live="polite"
               className="pointer-events-auto relative z-10 mt-2.5 flex w-fit max-w-full flex-wrap items-center gap-2 rounded-xl border border-sky-300/30 bg-[#0b182e]/90 px-3.5 py-2 text-xs text-sky-100 shadow-lg backdrop-blur-xl"
             >
-              <span className="inline-flex items-center gap-1.5">
+              <span className="hidden md:inline-flex items-center gap-1.5">
                 <Sparkles size={14} className="shrink-0 text-sky-300" />
                 <span className="text-sky-200/85">已定位至知识点星辰：</span>
                 <span
@@ -429,7 +511,7 @@ export default function KnowledgeGalaxyView() {
               </button>
             </div>
           )}
-          <div className="pointer-events-auto mt-3 flex w-fit max-w-full flex-wrap gap-1 rounded-2xl border border-white/10 bg-[#0b1425]/75 p-1.5 backdrop-blur-xl">
+          <div className="pointer-events-auto mt-3 hidden md:flex w-fit max-w-full flex-wrap gap-1 rounded-2xl border border-white/10 bg-[#0b1425]/75 p-1.5 backdrop-blur-xl">
             <button
               onClick={() => setActiveArm("all")}
               aria-pressed={activeArm === "all"}
@@ -457,7 +539,7 @@ export default function KnowledgeGalaxyView() {
           </div>
           <div
             aria-label="引力圈层快速筛选"
-            className="pointer-events-auto mt-2 flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-white/10 bg-[#0b1425]/80 p-1 backdrop-blur-xl"
+            className="pointer-events-auto mt-2 hidden md:flex w-fit max-w-full flex-wrap gap-1 rounded-xl border border-white/10 bg-[#0b1425]/80 p-1 backdrop-blur-xl"
           >
             {(["全部圈层", "核爆必考", "骨干亮星", "细分专题", "边疆拓展"] as const).map(
               (label, tier) => (
@@ -489,7 +571,7 @@ export default function KnowledgeGalaxyView() {
             </p>
           )}
         </div>
-        <div className="absolute bottom-24 left-4 z-20 flex flex-col gap-1 rounded-2xl border border-white/10 bg-[#0b1425]/80 p-1.5 backdrop-blur-xl md:left-6">
+        <div className="absolute bottom-4 left-1/2 -translate-x-1/2 md:bottom-24 md:translate-x-0 z-20 flex md:flex-col gap-1 rounded-full md:rounded-2xl border border-white/10 bg-[#0b1425]/80 p-1 md:p-1.5 backdrop-blur-xl md:left-6">
           {[
             { label: "显示全部星名", icon: Eye, active: showLabels, action: () => setShowLabels((v) => !v) },
             { label: "显示星座连线", icon: GitBranch, active: showEdges, action: () => setShowEdges((v) => !v) },
@@ -524,7 +606,7 @@ export default function KnowledgeGalaxyView() {
           </button>
         </div>
         {showCatalog && (
-          <div className="absolute bottom-24 left-20 z-30 max-h-[50%] w-[min(280px,calc(100%_-_100px))] overflow-y-auto rounded-2xl border border-white/15 bg-[#0c1629]/95 p-3 shadow-2xl backdrop-blur-xl">
+          <div className="absolute bottom-20 left-3 md:bottom-24 md:left-20 z-30 max-h-[50%] w-[calc(100%_-_24px)] md:w-[min(280px,calc(100%_-_100px))] overflow-y-auto rounded-2xl border border-white/15 bg-[#0c1629]/95 p-3 shadow-2xl backdrop-blur-xl">
             <p className="px-2 py-2 text-xs text-slate-400">
               星辰目录 · {visibleStars.length} 个知识点
             </p>
@@ -553,7 +635,7 @@ export default function KnowledgeGalaxyView() {
             </p>
           </div>
         )}
-        <footer className="absolute inset-x-0 bottom-0 z-20 flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#080f1d]/85 px-5 py-4 text-[10px] text-slate-400 backdrop-blur-xl">
+        <footer className="absolute inset-x-0 bottom-0 z-20 hidden md:flex flex-wrap items-center justify-between gap-3 border-t border-white/10 bg-[#080f1d]/85 px-5 py-4 text-[10px] text-slate-400 backdrop-blur-xl">
           <div className="flex flex-wrap items-center gap-4">
             <span className="flex items-center gap-2">
               <i className="size-1.5 rounded-full bg-emerald-300" />
@@ -586,10 +668,16 @@ export default function KnowledgeGalaxyView() {
           />
         )}
       </section>
-      <p className="text-xs leading-6 text-[var(--text-muted)]">
+      <p className="hidden md:block text-xs leading-6 text-[var(--text-muted)]">
         掌握度参考最近 2,000 次作答：关联题目均确定答对、且没有到期复习时点亮翡翠星环；点击任意知识星辰即从本地索引题库毫秒级按需检索全部对应真题。
       </p>
-      <style jsx global>{`.galaxy-observatory button:focus-visible,.galaxy-observatory a:focus-visible,.galaxy-observatory select:focus-visible{outline:2px solid #7dd3fc;outline-offset:3px}.galaxy-observatory input:focus-visible{outline:none}.galaxy-observatory form:focus-within{border-color:#7dd3fc}.galaxy-observatory ::-webkit-scrollbar{width:5px;height:5px}.galaxy-observatory ::-webkit-scrollbar-thumb{background:#334155;border-radius:5px}@media(max-width:767px){.galaxy-observatory{height:calc(100dvh - 150px);min-height:620px}}`}</style>
+      <style jsx global>{`.galaxy-observatory button:focus-visible,.galaxy-observatory a:focus-visible,.galaxy-observatory select:focus-visible{outline:2px solid #7dd3fc;outline-offset:3px}.galaxy-observatory input:focus-visible{outline:none}.galaxy-observatory form:focus-within{border-color:#7dd3fc}.galaxy-observatory ::-webkit-scrollbar{width:5px;height:5px}.galaxy-observatory ::-webkit-scrollbar-thumb{background:#334155;border-radius:5px}@media(max-width:767px){
+          .shell-main:has(.galaxy-observatory){padding-bottom:calc(var(--mobile-bottom) + 12px)}
+          .galaxy-observatory{height:calc(100dvh - var(--mobile-top) - var(--mobile-bottom) - 24px);min-height:0}
+          .galaxy-observatory canvas{touch-action:none}
+          .galaxy-search-sheet .mobile-sheet{background:var(--color-slate-900);color:var(--color-slate-100)}
+          .galaxy-search-sheet .ui-button{color:var(--color-slate-200)}
+        }`}</style>
     </div>
   );
 }

@@ -40,6 +40,8 @@ import {
   CardHeader,
   EmptyState,
   SectionTitle,
+  MobileSheet,
+  useMobileLayout,
   type Tone,
 } from "@/components/ui/primitives";
 import { LiveWebSearchPanel } from "@/components/search/LiveWebSearchPanel";
@@ -650,6 +652,14 @@ function CutoffSparkline({ post }: { post: PostItem }) {
 }
 
 export function PostCompass() {
+  const mobile = useMobileLayout();
+  const pageSize = mobile ? 8 : PAGE_SIZE;
+  const [sheet, setSheet] = useState<"scores" | "filters" | null>(null);
+  useEffect(() => {
+    setSheet(null);
+    setCurrentPage(1);
+    setPageJumpInput("");
+  }, [mobile]);
   const router = useRouter();
   const fileInputRef = useRef<HTMLInputElement>(null);
   const listTopRef = useRef<HTMLDivElement>(null);
@@ -714,6 +724,12 @@ export function PostCompass() {
   const [toast, setToast] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   // Import panel state
+  useEffect(() => {
+    if (!mobile || toast?.type !== "success") return;
+    const timeout = window.setTimeout(() => setToast(null), 3500);
+    return () => window.clearTimeout(timeout);
+  }, [mobile, toast]);
+
   const [showImport, setShowImport] = useState(false);
   const [importText, setImportText] = useState("");
   const [importing, setImporting] = useState(false);
@@ -831,7 +847,7 @@ export function PostCompass() {
     params.set("benchmark", benchmarkMode);
     params.set("sortBy", sortBy);
     params.set("page", String(currentPage));
-    params.set("pageSize", String(PAGE_SIZE));
+    params.set("pageSize", String(pageSize));
     if (sortBy === "smart" && targetPostIdRef.current) {
       params.set("targetPostId", targetPostIdRef.current);
     }
@@ -865,7 +881,7 @@ export function PostCompass() {
         const srvTotalPages = Math.max(
           1,
           Math.round(
-            safeFiniteNumber(json?.totalPages, Math.max(1, Math.ceil(srvMatched / PAGE_SIZE)), 1)
+            safeFiniteNumber(json?.totalPages, Math.max(1, Math.ceil(srvMatched / pageSize)), 1)
           )
         );
         const srvPage = Math.min(
@@ -924,6 +940,7 @@ export function PostCompass() {
     benchmarkMode,
     sortBy,
     currentPage,
+    pageSize,
     reloadNonce,
   ]);
 
@@ -978,8 +995,8 @@ export function PostCompass() {
     [safePage, totalPages]
   );
 
-  const pageRangeStart = matchedTotal === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1;
-  const pageRangeEnd = Math.min(matchedTotal, (safePage - 1) * PAGE_SIZE + posts.length);
+  const pageRangeStart = matchedTotal === 0 ? 0 : (safePage - 1) * pageSize + 1;
+  const pageRangeEnd = Math.min(matchedTotal, (safePage - 1) * pageSize + posts.length);
 
   const goToPage = useCallback(
     (target: number) => {
@@ -1049,7 +1066,7 @@ export function PostCompass() {
       router.refresh();
       setToast({
         type: "success",
-        text: isDualScale
+        text: mobile ? `已设为目标岗 · 行测目标 ${safeXingceTarget.toFixed(1)} 分` : isDualScale
           ? `已锁定「${targetPostName}」（最新双科参考 ${safeFiniteNumber(post.interviewCutoff2025, 132.5).toFixed(1)}，安全总分线 ${safeFiniteNumber(safeTotalTarget, 134).toFixed(1)}），主作战台行测目标线已同步为 ${safeFiniteNumber(safeXingceTarget, 76).toFixed(1)} 分！`
           : `已锁定「${targetPostName}」，主作战台目标进面线已同步更新为 ${safeFiniteNumber(safeXingceTarget, 76).toFixed(1)} 分（最新参考线 +1.5 安全边际）！`,
       });
@@ -1127,6 +1144,8 @@ export function PostCompass() {
   };
 
   const resetFilters = () => {
+    setLatestSeason(false);
+    setOnlyMultiYear(false);
     setKeyword("");
     setDebouncedKeyword("");
     setBatchFilter("all");
@@ -1145,10 +1164,680 @@ export function PostCompass() {
     setPageJumpInput("");
   };
 
+  const scores = (
+      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
+        <Card className="xl:col-span-8">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <div className="flex flex-wrap items-center gap-2">
+                <SlidersHorizontal className="size-4 text-[var(--accent-primary)]" />
+                <h2 className="text-sm font-semibold">模拟估分定级沙盘（双科 200 分制）</h2>
+                <Badge tone="neutral" className="font-mono">
+                  当前行测真实估分 {realXingceScore.toFixed(1)}
+                </Badge>
+              </div>
+              <p className="hidden md:block mt-1 text-xs text-[var(--text-secondary)]">
+                微调「行测估分」与「申论估分」模拟提分后的选岗格局，服务端索引毫秒级重算全国万级岗位冲 / 稳 / 保定级分布。
+              </p>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBenchmarkMode("2025");
+                    setCurrentPage(1);
+                    setPageJumpInput("");
+                  }}
+                  className={cn(
+                    "rounded-md px-2.5 py-1 font-medium transition-colors",
+                    benchmarkMode === "2025"
+                      ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  )}
+                >
+                  比对最新实录 / 参考线
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setBenchmarkMode("avg3");
+                    setCurrentPage(1);
+                    setPageJumpInput("");
+                  }}
+                  className={cn(
+                    "rounded-md px-2.5 py-1 font-medium transition-colors",
+                    benchmarkMode === "avg3"
+                      ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs"
+                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                  )}
+                >
+                  比对三年均分
+                </button>
+              </div>
+
+              {(Math.abs(simXingceScore - realXingceScore) > 0.05 ||
+                Math.abs(simShenlunScore - 68.0) > 0.05) && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => {
+                    const resetTotal = Number((realXingceScore + 68.0).toFixed(1));
+                    setSimXingceScore(realXingceScore);
+                    setSimShenlunScore(68.0);
+                    setDebouncedScores({ simTotal: resetTotal, simXingce: realXingceScore });
+                    setCurrentPage(1);
+                    setPageJumpInput("");
+                  }}
+                  title="恢复当前真实估分"
+                >
+                  <RotateCcw className="size-3.5" />
+                  复位
+                </Button>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-center">
+            {/* Total display */}
+            <div className="flex items-baseline justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 md:col-span-4 md:flex-col md:items-start">
+              <span className="text-[11px] text-[var(--text-muted)]">模拟笔试双科总分</span>
+              <div className="mt-0.5 flex items-baseline gap-1.5">
+                <span className="font-mono text-3xl font-bold tracking-tight text-[var(--accent-primary)] tabular-nums">
+                  {simTotalScore.toFixed(1)}
+                </span>
+                <span className="text-xs text-[var(--text-muted)]">/ 200</span>
+              </div>
+              <span className="hidden text-[10px] text-[var(--text-muted)] md:inline">
+                行测 {simXingceScore.toFixed(1)} + 申论 {simShenlunScore.toFixed(1)}
+              </span>
+            </div>
+
+            {/* Dual sliders */}
+            <div className="space-y-3 md:col-span-8">
+              <div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[var(--text-secondary)]">行测估分滑块</span>
+                  <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
+                    {simXingceScore.toFixed(1)} 分
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={45}
+                  max={90}
+                  step={0.5}
+                  value={simXingceScore}
+                  onChange={(e) => setSimXingceScore(Number(e.target.value))}
+                  aria-label="模拟行测估分滑块"
+                  className="mt-1 w-full max-md:min-h-10 cursor-pointer"
+                />
+              </div>
+
+              <div>
+                <div className="flex items-center justify-between text-xs">
+                  <span className="text-[var(--text-secondary)]">申论预估分滑块</span>
+                  <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
+                    {simShenlunScore.toFixed(1)} 分
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={45}
+                  max={88}
+                  step={0.5}
+                  value={simShenlunScore}
+                  onChange={(e) => setSimShenlunScore(Number(e.target.value))}
+                  aria-label="模拟申论估分滑块"
+                  className="mt-1 w-full max-md:min-h-10 cursor-pointer"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px]">
+            <Badge tone="warning">
+              🔥 冲刺岗：高出估分 3~7 分（{fmtCount(tierCounts.sprint)}）
+            </Badge>
+            <Badge tone="primary">
+              ✅ 稳妥岗：估分 ±3 分区间（{fmtCount(tierCounts.steady)}）
+            </Badge>
+            <Badge tone="success">
+              🛡️ 保底岗：低于估分 3 分以上（{fmtCount(tierCounts.safe)}）
+            </Badge>
+            <Badge tone="danger">
+              ⚠️ 高危红海：竞争比 ≥ 120:1（{fmtCount(tierCounts.redOcean)}）
+            </Badge>
+          </div>
+        </Card>
+
+        {/* Current locked target card */}
+        <Card className="flex flex-col justify-between xl:col-span-4">
+          <div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
+                <Lock className="size-3.5 text-[var(--accent-primary)]" />
+                当前已锁定目标岗位
+              </span>
+              <Badge tone="primary" className="font-mono">
+                行测目标{" "}
+                {typeof profile?.targetScore === "number" && Number.isFinite(profile.targetScore)
+                  ? profile.targetScore.toFixed(1)
+                  : "76.0"}
+              </Badge>
+            </div>
+            <h3 className="mt-3 font-display text-lg font-semibold leading-snug text-[var(--text-primary)]">
+              {profile?.targetPostName || "尚未锁定具体岗位"}
+            </h3>
+            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
+              锁定岗位后，系统将按「最新实录 / 参考线 + 1.5 安全边际」自动折算行测目标线，实时同步至主作战台与顶部导航栏。
+            </p>
+          </div>
+
+          <div className="mt-4 space-y-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
+                <Database className="size-3.5 text-[var(--accent-primary)]" />
+                全国真实职位库：
+                <strong className="font-mono text-sm text-[var(--text-primary)] tabular-nums">
+                  {fmtCount(totalCount)}
+                </strong>
+                岗
+              </span>
+              {queryMs !== null && (
+                <Badge tone="neutral" className="font-mono text-[10px]">
+                  <Zap className="size-2.5" />
+                  {queryMs.toFixed(1)}ms
+                </Badge>
+              )}
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-[var(--text-muted)]">
+                当前精准命中：
+                <strong className="ml-1 font-mono text-[var(--accent-primary)] tabular-nums">
+                  {fmtCount(matchedTotal)}
+                </strong>{" "}
+                岗
+              </span>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
+              >
+                查看作战进度
+                <ArrowUpRight className="size-3.5" />
+              </Link>
+            </div>
+          </div>
+        </Card>
+      </div>
+  );
+
+  const filters = (
+      <Card className="max-md:!border-0 max-md:!p-0 max-md:!shadow-none">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2">
+            <Filter className="hidden md:inline size-4 text-[var(--accent-primary)]" />
+            <h2 className="hidden md:inline text-sm font-semibold">个人条件极速筛选台</h2>
+            <Badge tone="primary" className="font-mono tabular-nums">
+              全国真实职位库：{fmtCount(totalCount)} 岗
+            </Badge>
+            <Badge tone="neutral" className="font-mono tabular-nums">
+              精准命中 {fmtCount(matchedTotal)} 岗
+            </Badge>
+            {fetching && !initialLoading && (
+              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--accent-primary)]">
+                <RefreshCw className="size-3 animate-spin" />
+                极速检索中…
+              </span>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)]">
+              <input type="checkbox" checked={latestSeason} onChange={e => {
+                setLatestSeason(e.target.checked); setCurrentPage(1); setPageJumpInput("");
+              }} />仅看 2026/2027 最新考季
+            </label>
+            <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)]">
+              <input type="checkbox" checked={onlyMultiYear} onChange={e => {
+                setOnlyMultiYear(e.target.checked); setCurrentPage(1); setPageJumpInput("");
+              }} />仅看多年度真实对比岗
+            </label>
+            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)]">
+              <input
+                type="checkbox"
+                checked={hideRedOcean}
+                onChange={(e) => {
+                  setHideRedOcean(e.target.checked);
+                  setCurrentPage(1);
+                  setPageJumpInput("");
+                }}
+              />
+              排除高危红海 (≥120:1)
+            </label>
+
+            <select
+              value={sortBy}
+              onChange={(e) => {
+                setSortBy(e.target.value as SortKey);
+                setCurrentPage(1);
+                setPageJumpInput("");
+              }}
+              aria-label="岗位排序方式"
+              className="py-1.5 text-xs"
+            >
+              <option value="smart">智能推荐（稳妥优先）</option>
+              <option value="cutoff_asc">最新参考线：低 → 高</option>
+              <option value="cutoff_desc">最新参考线：高 → 低</option>
+              <option value="ratio_asc">竞争比：冷门优先</option>
+              <option value="quota_desc">招录人数：多 → 少</option>
+            </select>
+
+            <Button variant="ghost" size="sm" onClick={resetFilters}>
+              <RotateCcw className="size-3.5" />
+              重置
+            </Button>
+          </div>
+        </div>
+
+        {/* Server-Aggregated National Province & Guokao Capsules */}
+        {mobile && (
+          <label className="mt-4 flex flex-col gap-1.5 text-xs text-[var(--text-secondary)]">
+            招录省份 / 国考
+            <select value={batchFilter} onChange={e => { setBatchFilter(e.target.value); setCurrentPage(1); setPageJumpInput(""); }}>
+              <option value="all">全部省份 / 国考</option>
+              {provinceFacets.map(facet => (
+                <option key={facet.province} value={facet.province}>{facet.province} · {fmtCount(facet.count)} 岗</option>
+              ))}
+            </select>
+          </label>
+        )}
+        <div className="mt-4 hidden md:flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-2.5">
+          <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)]">
+            <Landmark className="size-3.5 text-[var(--accent-primary)]" />
+            招录省份/国考
+            {coveredProvinceCount > 0 && (
+              <span className="font-mono text-[10px] font-normal">
+                ({coveredProvinceCount}省市/国考)
+              </span>
+            )}
+            ：
+          </span>
+
+          <button
+            type="button"
+            onClick={() => {
+              setBatchFilter("all");
+              setCurrentPage(1);
+              setPageJumpInput("");
+            }}
+            className={cn(
+              "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
+              batchFilter === "all"
+                ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-contrast)] font-semibold shadow-xs"
+                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+            )}
+          >
+            <span>全部</span>
+            <span
+              className={cn(
+                "font-mono text-[10px] tabular-nums",
+                batchFilter === "all" ? "opacity-90" : "text-[var(--text-muted)]"
+              )}
+            >
+              {fmtCount(totalCount)}
+            </span>
+          </button>
+
+          {primaryProvinceFacets.map((item) => {
+            const active = batchFilter === item.province;
+            return (
+              <button
+                key={item.province}
+                type="button"
+                onClick={() => {
+                  setBatchFilter(active ? "all" : item.province);
+                  setCurrentPage(1);
+                  setPageJumpInput("");
+                }}
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                  active
+                    ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-contrast)] font-semibold shadow-xs"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                )}
+              >
+                <span>{item.province}</span>
+                <span
+                  className={cn(
+                    "font-mono text-[10px] tabular-nums",
+                    active ? "opacity-90" : "text-[var(--text-muted)]"
+                  )}
+                >
+                  {fmtCount(item.count)}
+                </span>
+              </button>
+            );
+          })}
+
+          {extraProvinceFacets.length > 0 && (
+            <>
+              {showMoreProvinces &&
+                extraProvinceFacets.map((item) => {
+                  const active = batchFilter === item.province;
+                  return (
+                    <button
+                      key={item.province}
+                      type="button"
+                      onClick={() => {
+                        setBatchFilter(active ? "all" : item.province);
+                        setCurrentPage(1);
+                        setPageJumpInput("");
+                      }}
+                      className={cn(
+                        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                        active
+                          ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-contrast)] font-semibold shadow-xs"
+                          : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
+                      )}
+                    >
+                      <span>{item.province}</span>
+                      <span
+                        className={cn(
+                          "font-mono text-[10px] tabular-nums",
+                          active ? "opacity-90" : "text-[var(--text-muted)]"
+                        )}
+                      >
+                        {fmtCount(item.count)}
+                      </span>
+                    </button>
+                  );
+                })}
+              <button
+                type="button"
+                onClick={() => setShowMoreProvinces((v) => !v)}
+                className="rounded-full border border-dashed border-[var(--border-strong)] bg-transparent px-2.5 py-1 text-[11px] font-medium text-[var(--accent-primary)] transition-colors hover:bg-[var(--accent-soft)]"
+              >
+                {showMoreProvinces
+                  ? "收起省份"
+                  : `+ 展开更多省份 (${extraProvinceFacets.length})`}
+              </button>
+            </>
+          )}
+        </div>
+
+        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-6">
+          {/* Keyword / City */}
+          <div className="col-span-2">
+            <label className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
+              关键词 / 城市 / 招录部门
+            </label>
+            <div className="relative">
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--text-muted)]" />
+              <input
+                type="text"
+                value={keyword}
+                onChange={(e) => setKeyword(e.target.value)}
+                placeholder="搜索部门、城市、岗位名称、专业或职位代码..."
+                aria-label="搜索部门、城市、岗位名称、专业或职位代码"
+                className="w-full pl-9 pr-8 text-xs"
+              />
+              {keyword && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setKeyword("");
+                    setDebouncedKeyword("");
+                    setCurrentPage(1);
+                    setPageJumpInput("");
+                  }}
+                  aria-label="清空搜索词"
+                  className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+            </div>
+          </div>
+
+          {/* Education */}
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
+              我的学历（向下兼容）
+            </label>
+            <select
+              value={education}
+              onChange={(e) => {
+                setEducation(e.target.value as EducationFilter);
+                setCurrentPage(1);
+                setPageJumpInput("");
+              }}
+              className="w-full text-xs"
+            >
+              <option value="all">全部学历要求</option>
+              <option value="大专">大专（仅大专及以上）</option>
+              <option value="本科">本科（含本科/大专岗）</option>
+              <option value="硕士">硕士（全学历可报）</option>
+            </select>
+          </div>
+
+          {/* Fresh Grad */}
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
+              应届生身份
+            </label>
+            <select
+              value={freshGrad}
+              onChange={(e) => {
+                setFreshGrad(e.target.value as FreshGradFilter);
+                setCurrentPage(1);
+                setPageJumpInput("");
+              }}
+              className="w-full text-xs"
+            >
+              <option value="all">全部岗位</option>
+              <option value="fresh_incl">应届生（全部可报）</option>
+              <option value="fresh_only">仅看应届生专属岗</option>
+              <option value="non_fresh">非应届（排除限应届）</option>
+            </select>
+          </div>
+
+          {/* Political Status */}
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
+              政治面貌
+            </label>
+            <select
+              value={political}
+              onChange={(e) => {
+                setPolitical(e.target.value as PoliticalFilter);
+                setCurrentPage(1);
+                setPageJumpInput("");
+              }}
+              className="w-full text-xs"
+            >
+              <option value="all">全部</option>
+              <option value="non_party">群众/团员（排除限党员）</option>
+              <option value="party_all">中共党员（全部可报）</option>
+              <option value="party_only">仅看中共党员专属</option>
+            </select>
+          </div>
+
+          {/* Base experience */}
+          <div>
+            <label className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
+              我的基层工作年限
+            </label>
+            <select
+              value={expYears === "all" ? "all" : String(expYears)}
+              onChange={(e) => {
+                setExpYears(e.target.value === "all" ? "all" : Number(e.target.value));
+                setCurrentPage(1);
+                setPageJumpInput("");
+              }}
+              className="w-full text-xs"
+            >
+              <option value="all">不限（看全部）</option>
+              <option value="0">0 年（无基层经历）</option>
+              <option value="2">2 年及以上</option>
+              <option value="3">3 年及以上</option>
+              <option value="5">5 年及以上</option>
+            </select>
+          </div>
+        </div>
+
+        {/* Major + Region Level quick bar */}
+        <div className="mt-4 flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-[11px] font-medium text-[var(--text-muted)]">专业关键词：</span>
+            <input
+              type="text"
+              value={major}
+              onChange={(e) => setMajor(e.target.value)}
+              placeholder="输入专业如 法学/计算机"
+              aria-label="专业关键词"
+              className="w-40 py-1.5 text-xs"
+            />
+            {MAJOR_PRESETS.map((preset) => {
+              const active = major === preset;
+              return (
+                <button
+                  key={preset}
+                  type="button"
+                  onClick={() => {
+                    const nextMajor = active ? "" : preset;
+                    setMajor(nextMajor);
+                    setDebouncedMajor(nextMajor);
+                    setCurrentPage(1);
+                    setPageJumpInput("");
+                  }}
+                  className={cn(
+                    "rounded-md border px-2 py-1 text-[11px] font-medium transition-colors",
+                    active
+                      ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
+                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
+                  )}
+                >
+                  {preset}
+                </button>
+              );
+            })}
+            {major && major !== "不限" && (
+              <label className="ml-1 inline-flex cursor-pointer items-center gap-1 text-[11px] text-[var(--text-muted)]">
+                <input
+                  type="checkbox"
+                  checked={includeUnlimitedMajor}
+                  onChange={(e) => {
+                    setIncludeUnlimitedMajor(e.target.checked);
+                    setCurrentPage(1);
+                    setPageJumpInput("");
+                  }}
+                />
+                含“专业不限”
+              </label>
+            )}
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-[11px] font-medium text-[var(--text-muted)]">层级：</span>
+            <button
+              type="button"
+              onClick={() => {
+                setRegionLevel("all");
+                setCurrentPage(1);
+                setPageJumpInput("");
+              }}
+              className={cn(
+                "rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                regionLevel === "all"
+                  ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]"
+              )}
+            >
+              全部
+            </button>
+            {REGION_LEVELS.map((lv) => (
+              <button
+                key={lv}
+                type="button"
+                onClick={() => {
+                  setRegionLevel(regionLevel === lv ? "all" : lv);
+                  setCurrentPage(1);
+                  setPageJumpInput("");
+                }}
+                className={cn(
+                  "rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors",
+                  regionLevel === lv
+                    ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
+                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]"
+                )}
+              >
+                {lv}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Tier filter tabs */}
+        <div className="mt-3 flex flex-wrap items-center gap-2">
+          {(
+            [
+              { key: "all", label: `全部定级 (${fmtCount(eligibleTotal)})` },
+              { key: "sprint", label: `🔥 冲刺岗 (${fmtCount(tierCounts.sprint)})` },
+              { key: "steady", label: `✅ 稳妥岗 (${fmtCount(tierCounts.steady)})` },
+              { key: "safe", label: `🛡️ 保底岗 (${fmtCount(tierCounts.safe)})` },
+              { key: "reach", label: `⚡ 强冲高门槛 (${fmtCount(tierCounts.reach)})` },
+            ] as const
+          ).map((tab) => (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => {
+                setTierFilter(tab.key);
+                setCurrentPage(1);
+                setPageJumpInput("");
+              }}
+              className={cn(
+                "rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors",
+                tierFilter === tab.key
+                  ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-contrast)]"
+                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
+              )}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </Card>
+  );
+
+  const filterCount = [keyword.trim(), major.trim(), batchFilter !== "all", regionLevel !== "all",
+    education !== "all", freshGrad !== "all", political !== "all", expYears !== "all", hideRedOcean,
+    latestSeason, onlyMultiYear, tierFilter !== "all"].filter(Boolean).length;
+
   return (
-    <div className="space-y-6">
-<div className="flex flex-wrap gap-4 p-3"><label><input type="checkbox" checked={latestSeason} onChange={e => { setLatestSeason(e.target.checked); setCurrentPage(1); }} /> 仅看 2026/2027 最新考季</label><label><input type="checkbox" checked={onlyMultiYear} onChange={e => { setOnlyMultiYear(e.target.checked); setCurrentPage(1); }} /> 仅看多年度真实对比岗</label></div>
-      <SectionTitle
+    <div className="mobile-touch space-y-3 md:space-y-6">
+      {mobile ? (
+        <div className="sticky top-[var(--mobile-top)] z-10 flex items-center gap-1.5 bg-[var(--bg-canvas)] py-2">
+          <div className="min-w-0 flex-1">
+            <div className="text-xs font-medium">估分 <strong className="font-mono text-xl text-[var(--accent-primary)]">{simTotalScore.toFixed(1)}</strong></div>
+            <div className="flex flex-wrap gap-x-2 text-[11px] font-medium tabular-nums" aria-busy={fetching}>
+              {tierCounts.reach > 0 && (
+                <span className="text-[var(--danger)]">强冲 {fmtCount(tierCounts.reach)}</span>
+              )}
+              <span className="text-[var(--warning)]">冲 {fmtCount(tierCounts.sprint)}</span>
+              <span className="text-[var(--accent-primary)]">稳 {fmtCount(tierCounts.steady)}</span>
+              <span className="text-[var(--success)]">保 {fmtCount(tierCounts.safe)}</span>
+            </div>
+          </div>
+          <Button variant="secondary" size="sm" aria-haspopup="dialog" onClick={() => setSheet("scores")}>调估分</Button>
+          <Button size="sm" aria-haspopup="dialog" onClick={() => setSheet("filters")}>
+            <Filter size={14} />筛选条件{filterCount > 0 && ` · ${filterCount}`}
+          </Button>
+        </div>
+      ) : (
+      <SectionTitle className="hidden md:flex"
         eyebrow="POST COMPASS · 万级智能选岗罗盘与分数线沙盘"
         title="选岗定级与进面线推演"
         description="基于本地 SQLite 多维索引引擎与你的真实行测估分，毫秒级检索全国国省考海量岗位，实时测算「冲 / 稳 / 保」三维定级并将目标进面线一键反写回作战总控舱。"
@@ -1182,7 +1871,26 @@ export function PostCompass() {
           </>
         }
       />
-
+      )}
+      {mobile && sheet && (
+        <MobileSheet title={sheet === "scores" ? "调整估分" : "筛选条件"} onClose={() => setSheet(null)}
+          footer={<Button className="w-full" onClick={() => { setSheet(null); window.scrollTo({ top: 0, behavior: "instant" }); }}>
+            {fetching ? "正在更新岗位…" : `查看 ${fmtCount(matchedTotal)} 个岗位`}
+          </Button>}>
+          {sheet === "scores" ? scores : <>
+            {filters}
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t pt-4">
+              <Button size="sm" variant="secondary" onClick={() => { setShowWebSearch(v => !v); setSheet(null); window.scrollTo({ top: 0, behavior: "instant" }); }}>
+                <Globe size={15} />{showWebSearch ? "收起联网查岗" : "联网查岗"}
+              </Button>
+              <Button size="sm" variant="secondary" onClick={() => { setShowImport(v => !v); setSheet(null); window.scrollTo({ top: 0, behavior: "instant" }); }}>
+                <Upload size={15} />{showImport ? "收起导入" : "导入职位表"}
+              </Button>
+              <Button size="sm" variant="ghost" disabled={fetching} onClick={handleManualRefresh}><RefreshCw size={15} />刷新</Button>
+            </div>
+          </>}
+        </MobileSheet>
+      )}
       {showWebSearch && (
         <LiveWebSearchPanel defaultMode="post" compact initialQuery={keyword} />
       )}
@@ -1191,7 +1899,7 @@ export function PostCompass() {
       {toast && (
         <div
           className={cn(
-            "flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs font-medium",
+            "max-md:fixed max-md:inset-x-3 max-md:bottom-[calc(var(--mobile-bottom)+12px)] max-md:z-40 max-md:shadow-[var(--shadow-float)] flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-xs font-medium",
             toast.type === "success"
               ? "border-[var(--success)]/40 bg-[var(--accent-soft)] text-[var(--text-primary)]"
               : "border-[var(--danger)]/40 bg-[var(--bg-surface)] text-[var(--danger)]"
@@ -1338,634 +2046,14 @@ export function PostCompass() {
         </Card>
       )}
 
-      {/* SCORE SANDBOX + CURRENT LOCKED TARGET */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-12">
-        <Card className="xl:col-span-8">
-          <div className="flex flex-wrap items-start justify-between gap-4">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <SlidersHorizontal className="size-4 text-[var(--accent-primary)]" />
-                <h2 className="text-sm font-semibold">模拟估分定级沙盘（双科 200 分制）</h2>
-                <Badge tone="neutral" className="font-mono">
-                  当前行测真实估分 {realXingceScore.toFixed(1)}
-                </Badge>
-              </div>
-              <p className="mt-1 text-xs text-[var(--text-secondary)]">
-                微调「行测估分」与「申论估分」模拟提分后的选岗格局，服务端索引毫秒级重算全国万级岗位冲 / 稳 / 保定级分布。
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <div className="inline-flex rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] p-0.5 text-[11px]">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBenchmarkMode("2025");
-                    setCurrentPage(1);
-                    setPageJumpInput("");
-                  }}
-                  className={cn(
-                    "rounded-md px-2.5 py-1 font-medium transition-colors",
-                    benchmarkMode === "2025"
-                      ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs"
-                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                  )}
-                >
-                  比对最新实录 / 参考线
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBenchmarkMode("avg3");
-                    setCurrentPage(1);
-                    setPageJumpInput("");
-                  }}
-                  className={cn(
-                    "rounded-md px-2.5 py-1 font-medium transition-colors",
-                    benchmarkMode === "avg3"
-                      ? "bg-[var(--bg-surface)] text-[var(--accent-primary)] shadow-xs"
-                      : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                  )}
-                >
-                  比对三年均分
-                </button>
-              </div>
-
-              {(Math.abs(simXingceScore - realXingceScore) > 0.05 ||
-                Math.abs(simShenlunScore - 68.0) > 0.05) && (
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    const resetTotal = Number((realXingceScore + 68.0).toFixed(1));
-                    setSimXingceScore(realXingceScore);
-                    setSimShenlunScore(68.0);
-                    setDebouncedScores({ simTotal: resetTotal, simXingce: realXingceScore });
-                    setCurrentPage(1);
-                    setPageJumpInput("");
-                  }}
-                  title="恢复当前真实估分"
-                >
-                  <RotateCcw className="size-3.5" />
-                  复位
-                </Button>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-12 md:items-center">
-            {/* Total display */}
-            <div className="flex items-baseline justify-between rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-4 py-3 md:col-span-4 md:flex-col md:items-start">
-              <span className="text-[11px] text-[var(--text-muted)]">模拟笔试双科总分</span>
-              <div className="mt-0.5 flex items-baseline gap-1.5">
-                <span className="font-mono text-3xl font-bold tracking-tight text-[var(--accent-primary)] tabular-nums">
-                  {simTotalScore.toFixed(1)}
-                </span>
-                <span className="text-xs text-[var(--text-muted)]">/ 200</span>
-              </div>
-              <span className="hidden text-[10px] text-[var(--text-muted)] md:inline">
-                行测 {simXingceScore.toFixed(1)} + 申论 {simShenlunScore.toFixed(1)}
-              </span>
-            </div>
-
-            {/* Dual sliders */}
-            <div className="space-y-3 md:col-span-8">
-              <div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[var(--text-secondary)]">行测估分滑块</span>
-                  <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
-                    {simXingceScore.toFixed(1)} 分
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min={45}
-                  max={90}
-                  step={0.5}
-                  value={simXingceScore}
-                  onChange={(e) => setSimXingceScore(Number(e.target.value))}
-                  aria-label="模拟行测估分滑块"
-                  className="mt-1 w-full cursor-pointer"
-                />
-              </div>
-
-              <div>
-                <div className="flex items-center justify-between text-xs">
-                  <span className="text-[var(--text-secondary)]">申论预估分滑块</span>
-                  <span className="font-mono font-semibold text-[var(--text-primary)] tabular-nums">
-                    {simShenlunScore.toFixed(1)} 分
-                  </span>
-                </div>
-                <input
-                  type="range"
-                  min={45}
-                  max={88}
-                  step={0.5}
-                  value={simShenlunScore}
-                  onChange={(e) => setSimShenlunScore(Number(e.target.value))}
-                  aria-label="模拟申论估分滑块"
-                  className="mt-1 w-full cursor-pointer"
-                />
-              </div>
-            </div>
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center gap-2 text-[11px]">
-            <Badge tone="warning">
-              🔥 冲刺岗：高出估分 3~7 分（{fmtCount(tierCounts.sprint)}）
-            </Badge>
-            <Badge tone="primary">
-              ✅ 稳妥岗：估分 ±3 分区间（{fmtCount(tierCounts.steady)}）
-            </Badge>
-            <Badge tone="success">
-              🛡️ 保底岗：低于估分 3 分以上（{fmtCount(tierCounts.safe)}）
-            </Badge>
-            <Badge tone="danger">
-              ⚠️ 高危红海：竞争比 ≥ 120:1（{fmtCount(tierCounts.redOcean)}）
-            </Badge>
-          </div>
-        </Card>
-
-        {/* Current locked target card */}
-        <Card className="flex flex-col justify-between xl:col-span-4">
-          <div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--text-secondary)]">
-                <Lock className="size-3.5 text-[var(--accent-primary)]" />
-                当前已锁定目标岗位
-              </span>
-              <Badge tone="primary" className="font-mono">
-                行测目标{" "}
-                {typeof profile?.targetScore === "number" && Number.isFinite(profile.targetScore)
-                  ? profile.targetScore.toFixed(1)
-                  : "76.0"}
-              </Badge>
-            </div>
-            <h3 className="mt-3 font-display text-lg font-semibold leading-snug text-[var(--text-primary)]">
-              {profile?.targetPostName || "尚未锁定具体岗位"}
-            </h3>
-            <p className="mt-1.5 text-xs leading-relaxed text-[var(--text-secondary)]">
-              锁定岗位后，系统将按「最新实录 / 参考线 + 1.5 安全边际」自动折算行测目标线，实时同步至主作战台与顶部导航栏。
-            </p>
-          </div>
-
-          <div className="mt-4 space-y-2 border-t border-[var(--border-subtle)] pt-3 text-xs">
-            <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-[var(--text-muted)]">
-                <Database className="size-3.5 text-[var(--accent-primary)]" />
-                全国真实职位库：
-                <strong className="font-mono text-sm text-[var(--text-primary)] tabular-nums">
-                  {fmtCount(totalCount)}
-                </strong>
-                岗
-              </span>
-              {queryMs !== null && (
-                <Badge tone="neutral" className="font-mono text-[10px]">
-                  <Zap className="size-2.5" />
-                  {queryMs.toFixed(1)}ms
-                </Badge>
-              )}
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-[var(--text-muted)]">
-                当前精准命中：
-                <strong className="ml-1 font-mono text-[var(--accent-primary)] tabular-nums">
-                  {fmtCount(matchedTotal)}
-                </strong>{" "}
-                岗
-              </span>
-              <Link
-                href="/"
-                className="inline-flex items-center gap-1 font-semibold text-[var(--accent-primary)] hover:underline"
-              >
-                查看作战进度
-                <ArrowUpRight className="size-3.5" />
-              </Link>
-            </div>
-          </div>
-        </Card>
-      </div>
-
-      {/* PERSONAL CONDITION QUICK FILTER CONSOLE */}
-      <Card>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <Filter className="size-4 text-[var(--accent-primary)]" />
-            <h2 className="text-sm font-semibold">个人条件极速筛选台</h2>
-            <Badge tone="primary" className="font-mono tabular-nums">
-              全国真实职位库：{fmtCount(totalCount)} 岗
-            </Badge>
-            <Badge tone="neutral" className="font-mono tabular-nums">
-              精准命中 {fmtCount(matchedTotal)} 岗
-            </Badge>
-            {fetching && !initialLoading && (
-              <span className="inline-flex items-center gap-1 text-[11px] text-[var(--accent-primary)]">
-                <RefreshCw className="size-3 animate-spin" />
-                极速检索中…
-              </span>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            <label className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs text-[var(--text-secondary)]">
-              <input
-                type="checkbox"
-                checked={hideRedOcean}
-                onChange={(e) => {
-                  setHideRedOcean(e.target.checked);
-                  setCurrentPage(1);
-                  setPageJumpInput("");
-                }}
-              />
-              排除高危红海 (≥120:1)
-            </label>
-
-            <select
-              value={sortBy}
-              onChange={(e) => {
-                setSortBy(e.target.value as SortKey);
-                setCurrentPage(1);
-                setPageJumpInput("");
-              }}
-              aria-label="岗位排序方式"
-              className="py-1.5 text-xs"
-            >
-              <option value="smart">智能推荐（稳妥优先）</option>
-              <option value="cutoff_asc">最新参考线：低 → 高</option>
-              <option value="cutoff_desc">最新参考线：高 → 低</option>
-              <option value="ratio_asc">竞争比：冷门优先</option>
-              <option value="quota_desc">招录人数：多 → 少</option>
-            </select>
-
-            <Button variant="ghost" size="sm" onClick={resetFilters}>
-              <RotateCcw className="size-3.5" />
-              重置
-            </Button>
-          </div>
-        </div>
-
-        {/* Server-Aggregated National Province & Guokao Capsules */}
-        <div className="mt-4 flex flex-wrap items-center gap-1.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-canvas)]/70 p-2.5">
-          <span className="mr-1 inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)]">
-            <Landmark className="size-3.5 text-[var(--accent-primary)]" />
-            招录省份/国考
-            {coveredProvinceCount > 0 && (
-              <span className="font-mono text-[10px] font-normal">
-                ({coveredProvinceCount}省市/国考)
-              </span>
-            )}
-            ：
-          </span>
-
-          <button
-            type="button"
-            onClick={() => {
-              setBatchFilter("all");
-              setCurrentPage(1);
-              setPageJumpInput("");
-            }}
-            className={cn(
-              "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
-              batchFilter === "all"
-                ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-contrast)] font-semibold shadow-xs"
-                : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-            )}
-          >
-            <span>全部</span>
-            <span
-              className={cn(
-                "font-mono text-[10px] tabular-nums",
-                batchFilter === "all" ? "opacity-90" : "text-[var(--text-muted)]"
-              )}
-            >
-              {fmtCount(totalCount)}
-            </span>
-          </button>
-
-          {primaryProvinceFacets.map((item) => {
-            const active = batchFilter === item.province;
-            return (
-              <button
-                key={item.province}
-                type="button"
-                onClick={() => {
-                  setBatchFilter(active ? "all" : item.province);
-                  setCurrentPage(1);
-                  setPageJumpInput("");
-                }}
-                className={cn(
-                  "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
-                  active
-                    ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-contrast)] font-semibold shadow-xs"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                )}
-              >
-                <span>{item.province}</span>
-                <span
-                  className={cn(
-                    "font-mono text-[10px] tabular-nums",
-                    active ? "opacity-90" : "text-[var(--text-muted)]"
-                  )}
-                >
-                  {fmtCount(item.count)}
-                </span>
-              </button>
-            );
-          })}
-
-          {extraProvinceFacets.length > 0 && (
-            <>
-              {showMoreProvinces &&
-                extraProvinceFacets.map((item) => {
-                  const active = batchFilter === item.province;
-                  return (
-                    <button
-                      key={item.province}
-                      type="button"
-                      onClick={() => {
-                        setBatchFilter(active ? "all" : item.province);
-                        setCurrentPage(1);
-                        setPageJumpInput("");
-                      }}
-                      className={cn(
-                        "inline-flex items-center gap-1 rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors",
-                        active
-                          ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-contrast)] font-semibold shadow-xs"
-                          : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:border-[var(--border-strong)] hover:text-[var(--text-primary)]"
-                      )}
-                    >
-                      <span>{item.province}</span>
-                      <span
-                        className={cn(
-                          "font-mono text-[10px] tabular-nums",
-                          active ? "opacity-90" : "text-[var(--text-muted)]"
-                        )}
-                      >
-                        {fmtCount(item.count)}
-                      </span>
-                    </button>
-                  );
-                })}
-              <button
-                type="button"
-                onClick={() => setShowMoreProvinces((v) => !v)}
-                className="rounded-full border border-dashed border-[var(--border-strong)] bg-transparent px-2.5 py-1 text-[11px] font-medium text-[var(--accent-primary)] transition-colors hover:bg-[var(--accent-soft)]"
-              >
-                {showMoreProvinces
-                  ? "收起省份"
-                  : `+ 展开更多省份 (${extraProvinceFacets.length})`}
-              </button>
-            </>
-          )}
-        </div>
-
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-          {/* Keyword / City */}
-          <div className="sm:col-span-2">
-            <label className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
-              关键词 / 城市 / 招录部门（250ms 实时索引）
-            </label>
-            <div className="relative">
-              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-[var(--text-muted)]" />
-              <input
-                type="text"
-                value={keyword}
-                onChange={(e) => setKeyword(e.target.value)}
-                placeholder="搜索部门、城市、岗位名称、专业或职位代码..."
-                className="w-full pl-9 pr-8 text-xs"
-              />
-              {keyword && (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setKeyword("");
-                    setDebouncedKeyword("");
-                    setCurrentPage(1);
-                    setPageJumpInput("");
-                  }}
-                  aria-label="清空搜索词"
-                  className="absolute top-1/2 right-2.5 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text-primary)]"
-                >
-                  <X className="size-3.5" />
-                </button>
-              )}
-            </div>
-          </div>
-
-          {/* Education */}
-          <div>
-            <label className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
-              我的学历（向下兼容）
-            </label>
-            <select
-              value={education}
-              onChange={(e) => {
-                setEducation(e.target.value as EducationFilter);
-                setCurrentPage(1);
-                setPageJumpInput("");
-              }}
-              className="w-full text-xs"
-            >
-              <option value="all">全部学历要求</option>
-              <option value="大专">大专（仅大专及以上）</option>
-              <option value="本科">本科（含本科/大专岗）</option>
-              <option value="硕士">硕士（全学历可报）</option>
-            </select>
-          </div>
-
-          {/* Fresh Grad */}
-          <div>
-            <label className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
-              应届生身份
-            </label>
-            <select
-              value={freshGrad}
-              onChange={(e) => {
-                setFreshGrad(e.target.value as FreshGradFilter);
-                setCurrentPage(1);
-                setPageJumpInput("");
-              }}
-              className="w-full text-xs"
-            >
-              <option value="all">全部岗位</option>
-              <option value="fresh_incl">应届生（全部可报）</option>
-              <option value="fresh_only">仅看应届生专属岗</option>
-              <option value="non_fresh">非应届（排除限应届）</option>
-            </select>
-          </div>
-
-          {/* Political Status */}
-          <div>
-            <label className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
-              政治面貌
-            </label>
-            <select
-              value={political}
-              onChange={(e) => {
-                setPolitical(e.target.value as PoliticalFilter);
-                setCurrentPage(1);
-                setPageJumpInput("");
-              }}
-              className="w-full text-xs"
-            >
-              <option value="all">全部</option>
-              <option value="non_party">群众/团员（排除限党员）</option>
-              <option value="party_all">中共党员（全部可报）</option>
-              <option value="party_only">仅看中共党员专属</option>
-            </select>
-          </div>
-
-          {/* Base experience */}
-          <div>
-            <label className="mb-1 block text-[11px] font-medium text-[var(--text-muted)]">
-              我的基层工作年限
-            </label>
-            <select
-              value={expYears === "all" ? "all" : String(expYears)}
-              onChange={(e) => {
-                setExpYears(e.target.value === "all" ? "all" : Number(e.target.value));
-                setCurrentPage(1);
-                setPageJumpInput("");
-              }}
-              className="w-full text-xs"
-            >
-              <option value="all">不限（看全部）</option>
-              <option value="0">0 年（无基层经历）</option>
-              <option value="2">2 年及以上</option>
-              <option value="3">3 年及以上</option>
-              <option value="5">5 年及以上</option>
-            </select>
-          </div>
-        </div>
-
-        {/* Major + Region Level quick bar */}
-        <div className="mt-4 flex flex-col gap-3 border-t border-[var(--border-subtle)] pt-4 lg:flex-row lg:items-center lg:justify-between">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-medium text-[var(--text-muted)]">专业关键词：</span>
-            <input
-              type="text"
-              value={major}
-              onChange={(e) => setMajor(e.target.value)}
-              placeholder="输入专业如 法学/计算机"
-              className="w-40 py-1.5 text-xs"
-            />
-            {MAJOR_PRESETS.map((preset) => {
-              const active = major === preset;
-              return (
-                <button
-                  key={preset}
-                  type="button"
-                  onClick={() => {
-                    const nextMajor = active ? "" : preset;
-                    setMajor(nextMajor);
-                    setDebouncedMajor(nextMajor);
-                    setCurrentPage(1);
-                    setPageJumpInput("");
-                  }}
-                  className={cn(
-                    "rounded-md border px-2 py-1 text-[11px] font-medium transition-colors",
-                    active
-                      ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
-                      : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:border-[var(--border-strong)]"
-                  )}
-                >
-                  {preset}
-                </button>
-              );
-            })}
-            {major && major !== "不限" && (
-              <label className="ml-1 inline-flex cursor-pointer items-center gap-1 text-[11px] text-[var(--text-muted)]">
-                <input
-                  type="checkbox"
-                  checked={includeUnlimitedMajor}
-                  onChange={(e) => {
-                    setIncludeUnlimitedMajor(e.target.checked);
-                    setCurrentPage(1);
-                    setPageJumpInput("");
-                  }}
-                />
-                含“专业不限”
-              </label>
-            )}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span className="text-[11px] font-medium text-[var(--text-muted)]">层级：</span>
-            <button
-              type="button"
-              onClick={() => {
-                setRegionLevel("all");
-                setCurrentPage(1);
-                setPageJumpInput("");
-              }}
-              className={cn(
-                "rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors",
-                regionLevel === "all"
-                  ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]"
-              )}
-            >
-              全部
-            </button>
-            {REGION_LEVELS.map((lv) => (
-              <button
-                key={lv}
-                type="button"
-                onClick={() => {
-                  setRegionLevel(regionLevel === lv ? "all" : lv);
-                  setCurrentPage(1);
-                  setPageJumpInput("");
-                }}
-                className={cn(
-                  "rounded-md border px-2.5 py-1 text-[11px] font-medium transition-colors",
-                  regionLevel === lv
-                    ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
-                    : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)]"
-                )}
-              >
-                {lv}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Tier filter tabs */}
-        <div className="mt-3 flex flex-wrap items-center gap-2">
-          {(
-            [
-              { key: "all", label: `全部定级 (${fmtCount(eligibleTotal)})` },
-              { key: "sprint", label: `🔥 冲刺岗 (${fmtCount(tierCounts.sprint)})` },
-              { key: "steady", label: `✅ 稳妥岗 (${fmtCount(tierCounts.steady)})` },
-              { key: "safe", label: `🛡️ 保底岗 (${fmtCount(tierCounts.safe)})` },
-              { key: "reach", label: `⚡ 强冲高门槛 (${fmtCount(tierCounts.reach)})` },
-            ] as const
-          ).map((tab) => (
-            <button
-              key={tab.key}
-              type="button"
-              onClick={() => {
-                setTierFilter(tab.key);
-                setCurrentPage(1);
-                setPageJumpInput("");
-              }}
-              className={cn(
-                "rounded-lg border px-3 py-1.5 text-xs font-semibold transition-colors",
-                tierFilter === tab.key
-                  ? "border-[var(--accent-primary)] bg-[var(--accent-primary)] text-[var(--accent-contrast)]"
-                  : "border-[var(--border-subtle)] bg-[var(--bg-surface)] text-[var(--text-secondary)] hover:bg-[var(--bg-elevated)]"
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </Card>
+      {!mobile && <div className="hidden space-y-6 md:block">{scores}{filters}</div>}
 
       {/* POST LIST */}
-      <div ref={listTopRef} className="scroll-mt-24 space-y-4">
+      <div ref={listTopRef} className="scroll-mt-[calc(var(--mobile-top)+84px)] space-y-3 md:scroll-mt-24 md:space-y-4">
         {!initialLoading && !error && matchedTotal > 0 && (
-          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)]/80 px-4 py-2 text-xs text-[var(--text-secondary)]">
-            <div className="flex flex-wrap items-center gap-2 font-mono tabular-nums">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--text-secondary)] md:rounded-xl md:border md:border-[var(--border-subtle)] md:bg-[var(--bg-surface)]/80 md:px-4 md:py-2">
+            <span className="md:hidden">{fmtCount(matchedTotal)} 岗 · {safePage}/{totalPages} 页</span>
+            <div className="hidden md:flex flex-wrap items-center gap-2 font-mono tabular-nums">
               <span>
                 当前展示第{" "}
                 <strong className="text-[var(--text-primary)]">
@@ -1987,7 +2075,7 @@ export function PostCompass() {
                   variant="ghost"
                   disabled={safePage <= 1 || fetching}
                   onClick={() => goToPage(safePage - 1)}
-                  className="!min-h-[26px] !px-2 !text-xs"
+                  className="md:!min-h-[26px] !px-2 !text-xs"
                 >
                   <ChevronLeft className="size-3.5" />
                   上一页
@@ -1997,7 +2085,7 @@ export function PostCompass() {
                   variant="ghost"
                   disabled={safePage >= totalPages || fetching}
                   onClick={() => goToPage(safePage + 1)}
-                  className="!min-h-[26px] !px-2 !text-xs"
+                  className="md:!min-h-[26px] !px-2 !text-xs"
                 >
                   下一页
                   <ChevronRight className="size-3.5" />
@@ -2033,7 +2121,7 @@ export function PostCompass() {
                   <Button variant="secondary" onClick={resetFilters}>
                     重置全部筛选
                   </Button>
-                  <Button onClick={() => setShowImport(true)}>导入 CSV 职位表</Button>
+                  <Button onClick={() => { setShowImport(true); if (mobile) window.scrollTo({ top: 0, behavior: "instant" }); }}>导入 CSV 职位表</Button>
                 </div>
               }
             />
@@ -2058,6 +2146,57 @@ export function PostCompass() {
                   Math.round(safeFiniteNumber(post.applicantCount2025, safeQuota * safeRatio, 0))
                 );
                 const safeExp = Math.max(0, Math.round(safeFiniteNumber(post.minExpYears, 0, 0)));
+
+                if (mobile) {
+                  const cuts = getRealCutoffs(post);
+                  const years = [cuts.y2026, cuts.y2025, cuts.y2024];
+                  const tierName = { sprint: "冲刺", steady: "稳妥", safe: "保底", reach: "强冲" }[meta.tier];
+                  return (
+                    <Card key={post.id} className={cn("space-y-3 !p-4", isLocked && "border-[var(--accent-primary)]")}>
+                      <div className="flex items-start gap-3">
+                        <div className="min-w-0 flex-1">
+                          <p className="text-xs leading-5 text-[var(--text-secondary)]">{post.department}</p>
+                          <h3 className="mt-0.5 text-base leading-6 font-semibold">{post.positionName}</h3>
+                        </div>
+                        <Badge tone={meta.tierTone} className="shrink-0 !rounded-lg !px-2.5 !py-1 !text-xs">{tierName}</Badge>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[var(--text-secondary)]">
+                        <span className="inline-flex items-center gap-1"><MapPin size={13} />{post.city}</span>
+                        <span>{post.education}</span><span>招 {safeQuota} 人</span>
+                        <span className={meta.isRedOcean ? "font-semibold text-[var(--danger)]" : ""}>竞争比 {safeRatio}:1</span>
+                      </div>
+                      <div className="grid grid-cols-3 divide-x rounded-xl bg-[var(--bg-canvas)] py-2.5 text-center">
+                        {years.map((value, i) => (
+                          <div key={i}>
+                            <p className="text-[11px] text-[var(--text-secondary)]">{2026 - i} 进面分</p>
+                            {value == null
+                              ? <span className="inline-block text-xs leading-6 text-[var(--text-secondary)]">未公开</span>
+                              : <strong className="font-mono text-base tabular-nums">{value.toFixed(1)}</strong>}
+                          </div>
+                        ))}
+                      </div>
+                      <details className="text-xs leading-6 text-[var(--text-secondary)]">
+                        <summary className="min-h-10 cursor-pointer py-2 font-medium">
+                          报考条件 · {post.freshGradOnly ? "仅应届" : "应往届均可"} · {safeExp ? `${safeExp} 年基层经历` : "不限基层年限"}
+                        </summary>
+                        <p>{post.examName} · {post.regionLevel} · {post.code}</p>
+                        <p>专业要求　{postMajors.join(" / ")}</p>
+                        <p>政治面貌　{post.politicalStatus}</p>
+                        <p>{cuts.provenanceLabel} · {benchmarkMode === "avg3" ? "均分" : "参考线"} {meta.benchmarkScore.toFixed(1)} 分</p>
+                        <p>2025 报考人数 {fmtCount(safeApplicants)} · 行测目标 {meta.safeXingceTarget.toFixed(1)} 分</p>
+                        {post.notes && <p>{post.notes}</p>}
+                      </details>
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-3">
+                        <span className="text-xs text-[var(--text-secondary)]">{meta.isDualScale ? "双科" : "行测"}目标 <strong className="font-mono text-base text-[var(--accent-primary)]">{meta.safeTotalTarget.toFixed(1)}</strong></span>
+                        <Button variant={isLocked ? "secondary" : "primary"} loading={isLocking}
+                          disabled={!!lockingId || fetching}
+                          onClick={() => void handleLockPost(post, meta.safeXingceTarget, meta.safeTotalTarget, meta.isDualScale)}>
+                          {isLocked ? <CheckCircle2 size={15} /> : <Target size={15} />}{isLocked ? "当前目标岗" : "设为目标岗"}
+                        </Button>
+                      </div>
+                    </Card>
+                  );
+                }
 
                 return (
                   <Card
@@ -2252,19 +2391,19 @@ export function PostCompass() {
                     </span>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-1.5">
+                  <div className="flex flex-wrap max-md:w-full max-md:justify-between items-center gap-1.5">
                     <Button
                       size="sm"
                       variant="outline"
                       disabled={safePage <= 1 || fetching}
                       onClick={() => goToPage(safePage - 1)}
-                      className="!min-h-[32px] !px-2.5 !text-xs"
+                      className="md:!min-h-[32px] !px-2.5 !text-xs"
                     >
                       <ChevronLeft className="size-3.5" />
                       上一页
                     </Button>
 
-                    {pageNumbers.map((item, idx) =>
+                    {mobile ? <span className="text-xs tabular-nums">{safePage} / {totalPages}</span> : pageNumbers.map((item, idx) =>
                       item === "ellipsis" ? (
                         <span
                           key={`ellipsis-${idx}`}
@@ -2296,7 +2435,7 @@ export function PostCompass() {
                       variant="outline"
                       disabled={safePage >= totalPages || fetching}
                       onClick={() => goToPage(safePage + 1)}
-                      className="!min-h-[32px] !px-2.5 !text-xs"
+                      className="md:!min-h-[32px] !px-2.5 !text-xs"
                     >
                       下一页
                       <ChevronRight className="size-3.5" />
@@ -2322,7 +2461,7 @@ export function PostCompass() {
                       onChange={(e) => setPageJumpInput(e.target.value)}
                       placeholder={String(safePage)}
                       aria-label="跳转页码"
-                      className="h-8 w-20 rounded-lg px-2 text-center font-mono text-xs"
+                      className="h-10 md:h-8 w-20 rounded-lg px-2 text-center font-mono text-xs"
                     />
                     <span>页</span>
                     <Button
@@ -2330,7 +2469,7 @@ export function PostCompass() {
                       size="sm"
                       variant="secondary"
                       disabled={!pageJumpInput.trim() || fetching}
-                      className="!min-h-[32px] !px-2.5 !text-xs"
+                      className="md:!min-h-[32px] !px-2.5 !text-xs"
                     >
                       直达
                     </Button>

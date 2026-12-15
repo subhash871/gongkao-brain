@@ -72,6 +72,9 @@ export function OnboardingWizard({ profile, onComplete }: { profile: UserProfile
   function previewTheme(next: "paper" | "dark") {
     setTheme(next); document.documentElement.dataset.theme = next;
     try { localStorage.setItem("gongkao-theme", next); } catch { /* Preview remains available. */ }
+    const color = next === "dark" ? "#0E1116" : "#F7F5F0";
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute("content", color);
   }
   async function submit(event: FormEvent) {
     event.preventDefault();
@@ -108,7 +111,7 @@ export function OnboardingWizard({ profile, onComplete }: { profile: UserProfile
           {step === 1 && <div className="onboarding-stack">
             <label className="onboarding-label">你的专属昵称<input autoComplete="nickname" autoFocus required maxLength={20} value={nickname} onChange={event => setNickname(event.target.value)} placeholder="希望我们怎么称呼你？" /></label>
             <div className="onboarding-welcome" aria-live="polite">你好，{nickname.trim() || "未来的你"}<span>每一道题，都在靠近上岸。</span></div>
-            <div className="onboarding-options" aria-label="选择外观">{(["paper", "dark"] as const).map(value => <button key={value} type="button" className="onboarding-option" aria-pressed={theme === value} onClick={() => previewTheme(value)}>{value === "paper" ? <Sun size={20} /> : <Moon size={20} />}<strong>{value === "paper" ? "护眼纸感" : "深夜作战"}</strong>{theme === value && <Check size={16} />}</button>)}</div>
+            <div className="grid grid-cols-2 gap-2.5 sm:gap-3" aria-label="选择外观">{(["paper", "dark"] as const).map(value => <button key={value} type="button" className="onboarding-option min-h-[54px] justify-center px-3 py-3 sm:min-h-[64px] sm:justify-start sm:px-4" aria-pressed={theme === value} onClick={() => previewTheme(value)}>{value === "paper" ? <Sun size={18} /> : <Moon size={18} />}<strong className="text-sm">{value === "paper" ? "护眼纸感" : "深夜作战"}</strong>{theme === value && <Check size={15} />}</button>)}</div>
           </div>}
           {step === 2 && <div className="onboarding-stack">
             <div className="onboarding-options">{exams.map(exam => <button type="button" key={exam.id} className="onboarding-option exam-option" aria-pressed={category === exam.id} onClick={() => { setCategory(exam.id); setDate(exam.date); }}><strong>{exam.name}</strong><small>{exam.note}</small></button>)}</div>

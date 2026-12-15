@@ -71,6 +71,7 @@ import {
   upsertMobileFsrsCard,
   upsertMobilePosts,
   upsertMobileQuestions,
+  upsertMobileShenlun,
 } from "./idb-store";
 
 const OPTION_KEYS: OptionKey[] = ["A", "B", "C", "D"];
@@ -648,6 +649,13 @@ export async function handleStandaloneApiRequest(
     if (srcFilter === "2026") list = list.filter((q) => (q.source || "").includes("2026"));
     else if (srcFilter === "2025") list = list.filter((q) => (q.source || "").includes("2025"));
     else if (srcFilter === "builtin") list = list.filter((q) => !q.isCustom);
+    else if (srcFilter === "github") {
+      list = list.filter(
+        (q) => /github|开源/i.test(q.source || "") || q.id.startsWith("gh-") || q.id.startsWith("zhenti-")
+      );
+    } else if (srcFilter === "mock") {
+      list = list.filter((q) => /模拟|预测|押题|冲刺/.test(q.source || ""));
+    }
 
     const linkedIds = (sp.get("linkedIds") || "")
       .split(",")
@@ -791,6 +799,7 @@ export async function handleStandaloneApiRequest(
         ok: true,
         attempt,
         fsrsCard,
+        fsrsEnrolled: Boolean(fsrsCard),
         analytics: computeAnalytics(mem.attempts, dueFsrsCount),
       });
     }
@@ -799,14 +808,19 @@ export async function handleStandaloneApiRequest(
       const attemptId = String(body.attemptId || body.id || "").trim();
       const rootCause = body.rootCause as RootCauseTag | undefined;
       const updated = await updateMobileAttemptRootCause(attemptId, rootCause);
+      let fsrsSynced = false;
       if (updated) {
         const card = mem.fsrsCards.find((c) => c.questionId === updated.questionId);
-        if (card) await upsertMobileFsrsCard({ ...card, rootCause });
+        if (card) {
+          await upsertMobileFsrsCard({ ...card, rootCause });
+          fsrsSynced = true;
+        }
       }
       const dueFsrsCount = mem.fsrsCards.filter((c) => isCardDue(c)).length;
       return jsonResp({
         ok: Boolean(updated),
         attempt: updated,
+        fsrsSynced,
         analytics: computeAnalytics(mem.attempts, dueFsrsCount),
       });
     }
@@ -856,32 +870,64 @@ export async function handleStandaloneApiRequest(
   // 5. /api/papers
   if (pathname === "/api/papers") {
     const allQ = getAllQuestions();
+    const normalizePaper = (p: MobilePaperSummary) => ({
+      ...p,
+      isMock: p.type === "mock",
+      actualQuestions: p.questionCount,
+      description: p.completenessLabel ?? p.source,
+    });
     const buildPresetMocks = (): MobilePaperSummary[] => [
       {
         id: "mock-2027-guokao-all",
-        name: "2027 国考全真标准模拟卷（智能组卷）",
+        name: "2027 国考副省级全真模拟卷（135 题）",
         province: "国考",
         year: 2027,
-        questionCount: Math.min(130, allQ.length),
+        questionCount: Math.min(135, allQ.length),
         durationMinutes: 120,
         type: "mock",
-        modules: { zhengzhi: 20, changshi: 15, yanyu: 30, shuliang: 15, panduan: 35, ziliao: 15 },
+        modules: { zhengzhi: 20, changshi: 15, yanyu: 30, shuliang: 15, panduan: 35, ziliao: 20 },
         source: "手机本机智能抽题引擎",
         isComplete: true,
-        completenessLabel: "本机智能全真模考",
+        completenessLabel: "对标国考副省级最新政治理论独立模块与标准配比",
+      },
+      {
+        id: "mock-2027-shengkao-120",
+        name: "2027 多省联考全真模拟卷（120 题）",
+        province: "联考",
+        year: 2027,
+        questionCount: Math.min(120, allQ.length),
+        durationMinutes: 120,
+        type: "mock",
+        modules: { zhengzhi: 15, changshi: 15, yanyu: 30, shuliang: 10, panduan: 30, ziliao: 20 },
+        source: "手机本机智能抽题引擎",
+        isComplete: true,
+        completenessLabel: "对标多省联考 120 题高频考点配比",
       },
       {
         id: "mock-2027-shengkao-quick",
-        name: "2027 省考高频冲刺 60 题速测卷",
-        province: "联考",
+        name: "2027 高频半程冲刺卷（65 题）",
+        province: "综合",
         year: 2027,
-        questionCount: Math.min(60, allQ.length),
+        questionCount: Math.min(65, allQ.length),
         durationMinutes: 60,
         type: "mock",
-        modules: { zhengzhi: 10, changshi: 5, yanyu: 15, shuliang: 10, panduan: 10, ziliao: 10 },
+        modules: { zhengzhi: 10, changshi: 5, yanyu: 15, shuliang: 5, panduan: 15, ziliao: 15 },
         source: "手机本机智能抽题引擎",
         isComplete: true,
-        completenessLabel: "本机 60 分钟速测",
+        completenessLabel: "60 分钟移动端碎片整卷实战速测",
+      },
+      {
+        id: "mock-2027-big3-75",
+        name: "言语 + 判断 + 资料 三巨头拉分卷（75 题）",
+        province: "专项",
+        year: 2027,
+        questionCount: Math.min(75, allQ.length),
+        durationMinutes: 75,
+        type: "mock",
+        modules: { yanyu: 25, panduan: 30, ziliao: 20 },
+        source: "手机本机智能抽题引擎",
+        isComplete: true,
+        completenessLabel: "聚焦行测三大核心提分板块高强度拉练",
       },
     ];
 
@@ -909,7 +955,7 @@ export async function handleStandaloneApiRequest(
         const real = mem.papers.find((p) => p.id === paperId);
         if (real) {
           const summary = realSummaries.find((s) => s.id === paperId)!;
-          return jsonResp({ ok: true, paper: summary, questions: real.questions });
+          return jsonResp({ ok: true, paper: normalizePaper(summary), questions: real.questions });
         }
         const mockMeta = buildPresetMocks().find((m) => m.id === paperId);
         if (mockMeta) {
@@ -918,7 +964,11 @@ export async function handleStandaloneApiRequest(
             const sub = shuffle(allQ.filter((q) => q.module === mKey)).slice(0, Number(cnt || 0));
             picked.push(...sub);
           }
-          return jsonResp({ ok: true, paper: { ...mockMeta, questionCount: picked.length }, questions: picked });
+          return jsonResp({
+            ok: true,
+            paper: normalizePaper({ ...mockMeta, questionCount: picked.length }),
+            questions: picked,
+          });
         }
         return jsonResp({ ok: false, error: `未找到试卷: ${paperId}` }, 404);
       }
@@ -929,7 +979,8 @@ export async function handleStandaloneApiRequest(
       const qStr = (sp.get("q") || "").trim().toLowerCase();
       const onlyComplete = sp.get("onlyComplete") === "1";
 
-      let list = [...realSummaries, ...buildPresetMocks()];
+      const presetMocks = buildPresetMocks();
+      let list = [...realSummaries, ...presetMocks];
       if (type === "real") list = list.filter((p) => p.type === "real");
       else if (type === "mock") list = list.filter((p) => p.type === "mock");
       if (province && province !== "all") list = list.filter((p) => p.province.includes(province));
@@ -939,9 +990,12 @@ export async function handleStandaloneApiRequest(
 
       return jsonResp({
         ok: true,
-        papers: list,
+        papers: list.map(normalizePaper),
         total: list.length,
-        facets: buildQuestionFacets(),
+        facets: {
+          ...buildQuestionFacets(),
+          mockPaperCount: presetMocks.length,
+        },
       });
     }
 
@@ -970,8 +1024,10 @@ export async function handleStandaloneApiRequest(
         type: "mock",
         modules: dist,
         source: "手机本机自定义组卷",
+        isComplete: true,
+        completenessLabel: "本机智能自定义组卷",
       };
-      return jsonResp({ ok: true, paper, questions: picked });
+      return jsonResp({ ok: true, paper: normalizePaper(paper), questions: picked });
     }
   }
 
@@ -1012,17 +1068,60 @@ export async function handleStandaloneApiRequest(
 
   if (pathname === "/api/drills/pool") {
     const dojo = (sp.get("dojo") || "speed_calc") as DrillRecord["drillType"];
-    const subFilter = sp.get("subFilter") || "all";
+    const subFilter = sp.get("subFilter") || "mixed";
     const limit = Math.max(1, Math.min(40, Number(sp.get("limit") || 12) || 12));
     const exclude = new Set((sp.get("excludeIds") || "").split(",").filter(Boolean));
     const allQ = getAllQuestions();
 
-    let pool = allQ.filter((q) => {
-      if (dojo === "speed_calc") return q.module === "ziliao" || q.module === "shuliang";
-      if (dojo === "word_pair") return q.module === "yanyu";
-      if (dojo === "politics_trap") return q.module === "zhengzhi" || q.module === "changshi";
-      return q.module === "panduan";
-    });
+    const matchesDrillSubFilter = (q: XingceQuestion): boolean => {
+      const hay = `${q.subType || ""} ${q.stem || ""} ${q.material || ""} ${q.analysis?.trigger5s || ""} ${q.analysis?.fastSolve || ""}`;
+      if (dojo === "speed_calc") {
+        if (q.module !== "ziliao") return false;
+        if (subFilter === "baihuafen" || subFilter === "zengzhangliang") {
+          return /增长量|百化分|减少量/.test(hay);
+        }
+        if (subFilter === "jiewei") {
+          return /基期|增长率|平均数|倍数|截位/.test(hay);
+        }
+        if (subFilter === "bizhongcha") {
+          return /比重/.test(hay);
+        }
+        return true;
+      }
+      if (dojo === "figure_flash") {
+        if (q.module !== "panduan") return false;
+        const isFig = /图形|图推/.test(q.subType || "");
+        const hasVisual = Boolean(q.svgGraphic || (q.stemImages && q.stemImages.length > 0));
+        return isFig && hasVisual;
+      }
+      if (dojo === "word_pair") {
+        if (q.module !== "yanyu") return false;
+        const isCloze = (q.subType || "").includes("逻辑填空") || (q.subType || "").includes("选词");
+        if (!isCloze) return false;
+        if (subFilter === "chengyu") return /成语/.test(hay);
+        return true;
+      }
+      // politics_trap
+      if (q.module !== "zhengzhi") return false;
+      if (subFilter === "mazhe") {
+        return /马哲|哲学|辩证|唯物|矛盾|实践/.test(hay);
+      }
+      if (subFilter === "policy") {
+        return /政策|经济|二十届|全会|新质生产力|高质量发展|现代/.test(hay);
+      }
+      return true;
+    };
+
+    let pool = allQ.filter(matchesDrillSubFilter);
+    // Graceful fallback if specific visual or subFilter pool is empty in starter offline pack
+    if (pool.length === 0) {
+      pool = allQ.filter((q) => {
+        if (dojo === "speed_calc") return q.module === "ziliao" || q.module === "shuliang";
+        if (dojo === "word_pair") return q.module === "yanyu";
+        if (dojo === "politics_trap") return q.module === "zhengzhi";
+        return q.module === "panduan";
+      });
+    }
     const unseen = pool.filter((q) => !exclude.has(q.id));
     const picked = shuffle(unseen.length >= limit ? unseen : pool).slice(0, limit);
     return jsonResp({
@@ -1071,7 +1170,83 @@ export async function handleStandaloneApiRequest(
       const caseId = String(body.caseId || "").trim();
       const sc = getAllShenlun().find((c) => c.id === caseId);
       if (!sc) return jsonResp({ ok: false, error: `未找到申论案卷: ${caseId}` }, 404);
-      const draft = String(body.draft || "").trim();
+
+      let draft = String(body.draft || "").trim();
+      let recognizedText: string | undefined;
+
+      if (body.mode === "ocr_image") {
+        const imageBase64 = String(body.imageBase64 || "").trim();
+        if (!imageBase64) {
+          return jsonResp({ ok: false, error: "请先拍照或上传手写答题纸图片" }, 400);
+        }
+        const aiCfg = mem.profile.aiConfig;
+        if (!aiCfg.enabled || !aiCfg.apiKey?.trim() || !aiCfg.baseUrl?.trim()) {
+          return jsonResp(
+            {
+              ok: false,
+              error:
+                "手写答题纸 OCR 识图需要多模态视觉大模型支持。请前往「作战与 AI 设置」开启并配置支持视觉识图的模型（如 gpt-4o-mini / Qwen-VL），或先切换「作答」文本模式直接输入批改。",
+            },
+            422
+          );
+        }
+        try {
+          const endpoint = `${aiCfg.baseUrl.replace(/\/+$/, "")}/chat/completions`;
+          const ocrRes = await origFetch(endpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${aiCfg.apiKey.trim()}`,
+            },
+            body: JSON.stringify({
+              model: aiCfg.model || "gpt-4o-mini",
+              temperature: 0.1,
+              max_tokens: 1800,
+              messages: [
+                {
+                  role: "user",
+                  content: [
+                    {
+                      type: "text",
+                      text: "请逐字准确转录这张申论手写答题纸中的中文作答全文，仅输出转录正文，不要添加解释或点评。",
+                    },
+                    {
+                      type: "image_url",
+                      image_url: { url: imageBase64 },
+                    },
+                  ],
+                },
+              ],
+            }),
+          });
+          if (!ocrRes.ok) {
+            return jsonResp(
+              {
+                ok: false,
+                error: `视觉模型识图失败（HTTP ${ocrRes.status}），请确认所选模型支持图像输入或改用文本作答。`,
+              },
+              422
+            );
+          }
+          const ocrJson = (await ocrRes.json()) as {
+            choices?: { message?: { content?: string } }[];
+          };
+          recognizedText = String(ocrJson.choices?.[0]?.message?.content || "").trim();
+          if (!recognizedText) {
+            return jsonResp(
+              { ok: false, error: "未能从图片中识别出有效中文作答，请确保光线清晰或改用文本输入。" },
+              422
+            );
+          }
+          draft = recognizedText;
+        } catch {
+          return jsonResp(
+            { ok: false, error: "识图接口连接失败，请检查网络与视觉模型配置，或改用文本输入批改。" },
+            422
+          );
+        }
+      }
+
       if (!draft) return jsonResp({ ok: false, error: "请先输入作答内容" }, 400);
       const grade = await gradeShenlunWithAiFallback(sc, draft, mem.profile.aiConfig);
       const id = uid("sl-sub");
@@ -1082,7 +1257,7 @@ export async function handleStandaloneApiRequest(
         grade,
         createdAt: new Date().toISOString(),
       });
-      return jsonResp({ ok: true, id, grade });
+      return jsonResp({ ok: true, id, submissionId: id, grade, recognizedText });
     }
   }
 
@@ -1103,6 +1278,7 @@ export async function handleStandaloneApiRequest(
       const expYears = expRaw !== null && expRaw !== "" ? Number(expRaw) : null;
       const hideRedOcean = sp.get("hideRedOcean") === "1";
       const tier = sp.get("tier") || "all";
+      const benchmark = sp.get("benchmark") === "avg3" ? "avg3" : "2025";
       const simTotal = Number(sp.get("simTotal") || 132) || 132;
       const simXingce = Number(sp.get("simXingce") || 68) || 68;
       const sortBy = sp.get("sortBy") || "smart";
@@ -1112,12 +1288,31 @@ export async function handleStandaloneApiRequest(
       const pageSize = Math.max(1, Math.min(100, Number(sp.get("pageSize") || 24) || 24));
       const summaryOnly = sp.get("summaryOnly") === "1";
 
-      const classify = (p: PostItem): "sprint" | "steady" | "safe" | "reach" => {
+      const getBenchmarkCutoff = (p: PostItem): number => {
         const rc = getRealCutoffs(p);
-        const cut = rc.y2026 ?? rc.y2025 ?? rc.y2024 ?? p.interviewCutoff2025 ?? 0;
+        const recorded = [rc.y2024, rc.y2025, rc.y2026].filter(
+          (v): v is number => typeof v === "number" && Number.isFinite(v) && v > 0
+        );
+        const latest = rc.y2026 ?? rc.y2025 ?? rc.y2024 ?? p.interviewCutoff2025 ?? 0;
+        if (benchmark === "avg3") {
+          if (recorded.length > 0) {
+            return Number((recorded.reduce((s, v) => s + v, 0) / recorded.length).toFixed(1));
+          }
+          const fallbackVals = [p.interviewCutoff2025, p.interviewCutoff2024, p.interviewCutoff2023].filter(
+            (v): v is number => typeof v === "number" && v > 0
+          );
+          if (fallbackVals.length > 0) {
+            return Number((fallbackVals.reduce((s, v) => s + v, 0) / fallbackVals.length).toFixed(1));
+          }
+        }
+        return latest;
+      };
+
+      const classify = (p: PostItem): "sprint" | "steady" | "safe" | "reach" => {
+        const cut = getBenchmarkCutoff(p);
         if (!cut || cut <= 0) return "steady";
         const score = cut > 100 ? simTotal : simXingce;
-        const diff = cut - score;
+        const diff = Number((cut - score).toFixed(1));
         if (diff <= -3.05) return "safe";
         if (diff <= 3.05) return "steady";
         if (diff <= 7.05) return "sprint";
@@ -1145,11 +1340,16 @@ export async function handleStandaloneApiRequest(
         }
         if (regionLevel && regionLevel !== "all" && p.regionLevel !== regionLevel) return false;
         if (education && education !== "all") {
-          if (education === "大专及以上" && p.education !== "大专及以上") return false;
-          if (education === "本科及以上" && p.education === "硕士及以上") return false;
+          if ((education === "大专" || education === "大专及以上") && p.education !== "大专及以上") {
+            return false;
+          }
+          if ((education === "本科" || education === "本科及以上") && p.education === "硕士及以上") {
+            return false;
+          }
         }
-        if (freshGrad === "only" && !p.freshGradOnly) return false;
-        if (freshGrad === "exclude" && p.freshGradOnly) return false;
+        if ((freshGrad === "fresh_only" || freshGrad === "only") && !p.freshGradOnly) return false;
+        if ((freshGrad === "non_fresh" || freshGrad === "exclude") && p.freshGradOnly) return false;
+        if (political === "party_only" && p.politicalStatus !== "中共党员") return false;
         if (political === "non_party" && p.politicalStatus === "中共党员") return false;
         if (expYears !== null && Number.isFinite(expYears) && p.minExpYears > expYears) return false;
         if (hideRedOcean && p.competitionRatio >= 120) return false;
@@ -1237,16 +1437,22 @@ export async function handleStandaloneApiRequest(
     const body = await readJsonBody();
     const qId = String(body.questionId || "").trim();
     const q = getAllQuestions().find((x) => x.id === qId) ?? BUILTIN_XINGCE_QUESTIONS[0];
-    const userPrompt = String(body.message || body.prompt || "请给我讲一下这题的秒杀思路").trim();
+    const userPrompt = String(
+      body.userMessage ?? body.message ?? body.prompt ?? "请给我讲一下这题的切入思路"
+    ).trim();
+    const mode: "socratic" | "direct" = body.mode === "direct" ? "direct" : "socratic";
+    const ctx = (body.attemptContext || {}) as { submitted?: boolean; selected?: string };
+    const allowAnswerReveal = mode === "direct" || Boolean(ctx.submitted);
     const aiCfg = mem.profile.aiConfig;
+
     if (aiCfg.enabled && aiCfg.apiKey?.trim() && aiCfg.baseUrl?.trim()) {
+      const systemContent = allowAnswerReveal
+        ? `你是考公智脑行测私教（直出解析模式）。请紧扣用户提问作答。\n题干：${q.stem}\n正确答案：${q.answer}\n起手式：${q.analysis.trigger5s}\n速解：${q.analysis.fastSolve}`
+        : `你是考公智脑苏格拉底行测私教。严禁直接透露正确答案字母或直接给结论！请针对用户困惑，分步启发引导思考切入点。\n题干：${q.stem}\n起手式线索：${q.analysis.trigger5s}`;
       const aiRes = await callOpenAiCompatible(
         aiCfg,
         [
-          {
-            role: "system",
-            content: `你是考公智脑行测私教。题干：${q.stem}\n正确答案：${q.answer}\n起手式：${q.analysis.trigger5s}\n速解：${q.analysis.fastSolve}`,
-          },
+          { role: "system", content: systemContent },
           { role: "user", content: userPrompt },
         ],
         { maxTokens: 900, temperature: 0.35 }
@@ -1255,7 +1461,23 @@ export async function handleStandaloneApiRequest(
         return jsonResp({ ok: true, reply: aiRes.content, usedAi: true });
       }
     }
-    const reply = [
+
+    if (!allowAnswerReveal) {
+      const kwHint =
+        q.analysis.triggerKeywords.length > 0
+          ? `重点盯住这几个题眼词：「${q.analysis.triggerKeywords.slice(0, 4).join(" / ")}」`
+          : "先锁定题干设问方式与时间/主体限定词";
+      const socraticReply = [
+        `收到你的提问：「${userPrompt.slice(0, 60)}」（当前为苏格拉底防剧透模式，暂不直接报答案）`,
+        `【第一步 · 5 秒起手定位】${q.analysis.trigger5s}`,
+        `【第二步 · 关键线索】${kwHint}。试着用排除法先划掉 1–2 个与题干主语或范围不符的干扰项，再告诉我你纠结哪两个选项？`,
+        `（提示：提交答案后，或切换至「直接精讲」模式，我会立刻展开完整破题步骤与逐项排雷。）`,
+      ].join("\n\n");
+      return jsonResp({ ok: true, reply: socraticReply, usedAi: false });
+    }
+
+    const directReply = [
+      `针对你的问题「${userPrompt.slice(0, 60)}」，核心破题路径如下：`,
       `【5秒起手式】${q.analysis.trigger5s}`,
       `【极速通道】${q.analysis.fastSolve}`,
       q.officialAnalysis ? `【完整解析】${q.officialAnalysis}` : "",
@@ -1263,7 +1485,7 @@ export async function handleStandaloneApiRequest(
     ]
       .filter(Boolean)
       .join("\n\n");
-    return jsonResp({ ok: true, reply, usedAi: false });
+    return jsonResp({ ok: true, reply: directReply, usedAi: false });
   }
 
   // 11. /api/import
@@ -1494,98 +1716,473 @@ export async function handleStandaloneApiRequest(
     }
   }
 
-  // 13. /api/web-search (instant local IndexedDB hits + official portals)
+  // 13. /api/web-search (real multi-engine mobile web search + scored local IndexedDB hits + 1-tap import)
   if (pathname === "/api/web-search") {
-    const mode = sp.get("mode") || "question";
-    const qStr = (sp.get("q") || "").trim().toLowerCase();
-    const localHits: unknown[] = [];
+    const t0 = performance.now();
+    const body = method === "POST" ? await readJsonBody() : {};
+    const action = typeof body.action === "string" ? body.action : "";
 
-    if (mode === "post") {
-      for (const p of getAllPosts()) {
-        if (localHits.length >= 20) break;
-        const hay = `${p.examName} ${p.department} ${p.positionName} ${p.city} ${(p.majors || []).join(" ")}`.toLowerCase();
-        if (!qStr || hay.includes(qStr)) {
-          localHits.push({ kind: "post", ...p, score: 90 });
-        }
+    // 13a. Direct Shenlun import into mobile IndexedDB
+    if (method === "POST" && action === "import_shenlun") {
+      const rawCase = (body.shenlunCase || {}) as Record<string, unknown>;
+      const title = String(rawCase.title || "").trim();
+      const prompt = String(rawCase.prompt || "").trim();
+      if (!title || !prompt) {
+        return jsonResp({ ok: false, error: "请填写申论真题标题与作答题干" }, 400);
       }
-    } else if (mode === "shenlun") {
-      for (const c of getAllShenlun()) {
-        if (localHits.length >= 15) break;
-        if (!qStr || `${c.title} ${c.source} ${c.prompt}`.toLowerCase().includes(qStr)) {
-          localHits.push({ kind: "shenlun", ...c, score: 90 });
-        }
-      }
-    } else {
-      for (const q of getAllQuestions()) {
-        if (localHits.length >= 20) break;
-        if (!qStr || `${q.stem} ${q.subType} ${q.source}`.toLowerCase().includes(qStr)) {
-          localHits.push({
-            kind: "question",
-            id: q.id,
-            module: q.module,
-            moduleLabel: XINGCE_MODULE_META[q.module].label,
-            subType: q.subType,
-            source: q.source,
-            stem: q.stem,
-            options: q.options,
-            answer: q.answer,
-            difficulty: q.difficulty,
-            trigger5s: q.analysis.trigger5s,
-            score: 90,
-          });
-        }
-      }
+      const qType = (["gaikuo", "duice", "yingyong", "zuowen"].includes(String(rawCase.questionType))
+        ? rawCase.questionType
+        : "gaikuo") as ShenlunCase["questionType"];
+      const qTypeLabel: Record<ShenlunCase["questionType"], string> = {
+        gaikuo: "归纳概括",
+        duice: "提出对策",
+        yingyong: "贯彻执行",
+        zuowen: "大作文",
+      };
+      const rawMat = String(rawCase.materialText || "").trim();
+      const paragraphs = rawMat
+        .split(/\n{2,}/)
+        .map((p) => p.trim())
+        .filter(Boolean)
+        .map((text, idx) => ({ id: `p${idx + 1}`, text }));
+      const newCase: ShenlunCase = {
+        id: uid("mob-sl"),
+        title,
+        source: String(rawCase.source || "手机联网导入申论真题").trim(),
+        questionType: qType,
+        questionTypeLabel: qTypeLabel[qType],
+        wordLimit: Math.max(100, Math.min(2000, Number(rawCase.wordLimit) || 300)),
+        maxScore: Math.max(10, Math.min(100, Number(rawCase.maxScore) || 20)),
+        prompt,
+        requirements: ["紧扣给定资料", "条理清晰、分点作答", "字数符合题目要求"],
+        materials: [
+          {
+            id: "m1",
+            label: "给定资料 1",
+            paragraphs:
+              paragraphs.length > 0
+                ? paragraphs
+                : [{ id: "p1", text: rawMat || "（联网导入真题，可随时补充完整给定资料）" }],
+          },
+        ],
+        rubricPoints: [
+          {
+            id: "r1",
+            title: "核心踩分要点",
+            normPhrase: "紧扣给定资料提炼主旨与可行对策",
+            keywords: title.slice(0, 12).split("").filter((c) => /[\u4e00-\u9fa5]/.test(c)).slice(0, 4),
+            weight: Math.max(4, Math.round((Number(rawCase.maxScore) || 20) * 0.4)),
+            sourceParagraphId: "p1",
+            sourceQuote: (paragraphs[0]?.text || title).slice(0, 40),
+          },
+        ],
+        translationPairs: [],
+        demoDraft: String(rawCase.demoDraft || "").trim(),
+      };
+      await upsertMobileShenlun([newCase]);
+      return jsonResp({ ok: true, importedCount: 1, caseItem: newCase });
     }
 
-    const qEnc = encodeURIComponent(sp.get("q") || "2027国家公务员考试");
+    // 13b. Deep extract single web item
+    if (method === "POST" && action === "extract_item") {
+      const item = (body.item || {}) as Record<string, unknown>;
+      const targetUrl = String(item.url || "").trim();
+      const snippet = String(item.snippet || "").trim();
+      const title = String(item.title || "").trim();
+      let pageFetched = false;
+      let pageExcerpt = `${title}\n${snippet}`;
+      if (targetUrl.startsWith("http")) {
+        try {
+          const ctrl = new AbortController();
+          const timer = window.setTimeout(() => ctrl.abort(), 5000);
+          const r = await origFetch(targetUrl, { signal: ctrl.signal });
+          window.clearTimeout(timer);
+          if (r.ok) {
+            const html = await r.text();
+            const cleaned = html
+              .replace(/<script[\s\S]*?<\/script>/gi, " ")
+              .replace(/<style[\s\S]*?<\/style>/gi, " ")
+              .replace(/<[^>]+>/g, " ")
+              .replace(/\s+/g, " ")
+              .trim();
+            if (cleaned.length > 80) {
+              pageFetched = true;
+              pageExcerpt = cleaned.slice(0, 2200);
+            }
+          }
+        } catch {
+          // Cross-origin or offline fallback
+        }
+      }
+      return jsonResp({
+        ok: true,
+        pageFetched,
+        pageExcerpt,
+        extraction: {
+          attempted: true,
+          usedAi: false,
+          message: pageFetched
+            ? "已抓取网页正文摘要，请核对下方表单后一键入库。"
+            : "受限于网页防盗链或跨域保护，已自动填充摘要草稿，可点击「打开原文」补全后入库。",
+        },
+      });
+    }
+
+    // 13c. Hybrid live web search + local IndexedDB recall
+    const rawMode = String(body.mode || sp.get("mode") || "question");
+    const mode: "question" | "shenlun" | "post" =
+      rawMode === "post" || rawMode === "shenlun" ? rawMode : "question";
+    const rawQuery = String(body.query ?? sp.get("q") ?? "").trim();
+    const tokens = rawQuery
+      .toLowerCase()
+      .split(/[\s,，、/+]+/)
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0)
+      .slice(0, 8);
+
+    const scoreText = (hay: string): number => {
+      if (tokens.length === 0) return 50;
+      const lower = hay.toLowerCase();
+      let hits = 0;
+      for (const tk of tokens) {
+        if (lower.includes(tk)) hits++;
+      }
+      if (hits === 0) return 0;
+      return Math.round((hits / tokens.length) * 85 + (lower.includes(rawQuery.toLowerCase()) ? 15 : 0));
+    };
+
+    const localStart = performance.now();
+    const localMatches: unknown[] = [];
+    let localTotalMatched = 0;
+    let localBankTotal = 0;
+
+    if (mode === "post") {
+      const posts = getAllPosts();
+      localBankTotal = posts.length;
+      const scored: { score: number; item: PostItem }[] = [];
+      for (const p of posts) {
+        const hay = `${p.examName} ${p.department} ${p.positionName} ${p.city} ${p.code} ${(p.majors || []).join(" ")} ${p.notes || ""}`;
+        const sc = scoreText(hay);
+        if (sc > 0) {
+          localTotalMatched++;
+          if (scored.length < 24 || sc > scored[scored.length - 1].score) {
+            scored.push({ score: sc, item: p });
+            scored.sort((a, b) => b.score - a.score);
+            if (scored.length > 24) scored.pop();
+          }
+        }
+      }
+      for (const { score, item: p } of scored) {
+        localMatches.push({
+          kind: "post",
+          id: p.id,
+          examName: p.examName,
+          department: p.department,
+          positionName: p.positionName,
+          code: p.code,
+          city: p.city,
+          regionLevel: p.regionLevel,
+          quota: p.quota,
+          education: p.education,
+          majors: p.majors || [],
+          freshGradOnly: p.freshGradOnly,
+          politicalStatus: p.politicalStatus,
+          minExpYears: p.minExpYears,
+          competitionRatio: p.competitionRatio,
+          interviewCutoff2025: p.interviewCutoff2025,
+          interviewCutoff2024: p.interviewCutoff2024,
+          interviewCutoff2023: p.interviewCutoff2023,
+          notes: p.notes || "",
+          score,
+        });
+      }
+    } else if (mode === "shenlun") {
+      const cases = getAllShenlun();
+      localBankTotal = cases.length;
+      const scored: { score: number; item: ShenlunCase }[] = [];
+      for (const c of cases) {
+        const hay = `${c.title} ${c.source} ${c.questionTypeLabel} ${c.prompt}`;
+        const sc = scoreText(hay);
+        if (sc > 0) {
+          localTotalMatched++;
+          scored.push({ score: sc, item: c });
+        }
+      }
+      scored.sort((a, b) => b.score - a.score);
+      for (const { score, item: c } of scored.slice(0, 18)) {
+        localMatches.push({
+          kind: "shenlun",
+          id: c.id,
+          title: c.title,
+          source: c.source,
+          questionType: c.questionType,
+          questionTypeLabel: c.questionTypeLabel,
+          wordLimit: c.wordLimit,
+          maxScore: c.maxScore,
+          prompt: c.prompt,
+          requirements: c.requirements || [],
+          rubricCount: (c.rubricPoints || []).length,
+          score,
+        });
+      }
+    } else {
+      const qs = getAllQuestions();
+      localBankTotal = qs.length;
+      const scored: { score: number; item: XingceQuestion }[] = [];
+      for (const q of qs) {
+        const hay = `${q.stem} ${q.subType} ${q.source} ${q.material || ""} ${XINGCE_MODULE_META[q.module]?.label || ""}`;
+        const sc = scoreText(hay);
+        if (sc > 0) {
+          localTotalMatched++;
+          if (scored.length < 24 || sc > scored[scored.length - 1].score) {
+            scored.push({ score: sc, item: q });
+            scored.sort((a, b) => b.score - a.score);
+            if (scored.length > 24) scored.pop();
+          }
+        }
+      }
+      for (const { score, item: q } of scored) {
+        localMatches.push({
+          kind: "question",
+          id: q.id,
+          module: q.module,
+          moduleLabel: XINGCE_MODULE_META[q.module].label,
+          subType: q.subType,
+          source: q.source,
+          stem: q.stem,
+          options: q.options,
+          answer: q.answer,
+          difficulty: q.difficulty,
+          trigger5s: q.analysis.trigger5s,
+          score,
+        });
+      }
+    }
+    const localMs = Math.max(1, Math.round(performance.now() - localStart));
+
+    const modeSuffix =
+      mode === "post" ? "公务员 职位表 进面分数线" : mode === "shenlun" ? "申论 真题 解析" : "行测 真题 解析";
+    const enhancedQuery = rawQuery ? `${rawQuery} ${modeSuffix}` : `2026 国家公务员考试 ${modeSuffix}`;
+
+    const webResults: {
+      id: string;
+      title: string;
+      url: string;
+      domain: string;
+      snippet: string;
+      engine: "so360" | "bing_cn" | "duckduckgo" | "github_open";
+      engineLabel: string;
+      isOfficial: boolean;
+      relevanceScore: number;
+    }[] = [];
+
+    const engineStatus: {
+      engine: "so360" | "bing_cn" | "duckduckgo" | "github_open" | "local_sqlite";
+      label: string;
+      status: "ok" | "limited" | "timeout" | "error" | "empty";
+      count: number;
+      durationMs: number;
+      message?: string;
+    }[] = [
+      {
+        engine: "local_sqlite",
+        label: "手机离线库",
+        status: localMatches.length > 0 ? "ok" : "empty",
+        count: localMatches.length,
+        durationMs: localMs,
+      },
+    ];
+
+    // Live web fetch helper with timeout (CapacitorHttp bypasses CORS on Android/iOS native)
+    const decodeXml = (s: string) =>
+      s
+        .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, "$1")
+        .replace(/&amp;/g, "&")
+        .replace(/&lt;/g, "<")
+        .replace(/&gt;/g, ">")
+        .replace(/&quot;/g, '"')
+        .replace(/&#39;/g, "'")
+        .replace(/<[^>]+>/g, "")
+        .trim();
+
+    const isNativeCap = Boolean(
+      typeof window !== "undefined" &&
+        (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()
+    );
+
+    const bingTask = (async () => {
+      const b0 = performance.now();
+      if (!isNativeCap) {
+        engineStatus.push({
+          engine: "bing_cn",
+          label: "Bing CN 公网",
+          status: "limited",
+          count: 0,
+          durationMs: 0,
+          message: "静态浏览器受 CORS 限制；原生 Android/iOS 安装包直连实时抓取，当前请点下方官方直达入口",
+        });
+        return [];
+      }
+      const ctrl = new AbortController();
+      const tm = window.setTimeout(() => ctrl.abort(), 5500);
+      try {
+        const rssUrl = `https://cn.bing.com/search?format=rss&q=${encodeURIComponent(enhancedQuery)}`;
+        const r = await origFetch(rssUrl, { signal: ctrl.signal });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const xml = await r.text();
+        const items: typeof webResults = [];
+        const re = /<item>([\s\S]*?)<\/item>/gi;
+        let m: RegExpExecArray | null;
+        while ((m = re.exec(xml)) !== null && items.length < 10) {
+          const blk = m[1];
+          const title = decodeXml(blk.match(/<title>([\s\S]*?)<\/title>/i)?.[1] || "");
+          const link = decodeXml(blk.match(/<link>([\s\S]*?)<\/link>/i)?.[1] || "");
+          const desc = decodeXml(blk.match(/<description>([\s\S]*?)<\/description>/i)?.[1] || "");
+          if (!title || !link.startsWith("http")) continue;
+          let domain = "cn.bing.com";
+          try {
+            domain = new URL(link).hostname.replace(/^www\./, "");
+          } catch {
+            // keep fallback
+          }
+          items.push({
+            id: `bing_${items.length}_${Date.now().toString(36)}`,
+            title,
+            url: link,
+            domain,
+            snippet: desc || title,
+            engine: "bing_cn",
+            engineLabel: "Bing CN 实时",
+            isOfficial: /\.gov\.cn$|scs\.gov\.cn|pta\.com|rsks/i.test(domain),
+            relevanceScore: Math.max(72, 96 - items.length * 2),
+          });
+        }
+        engineStatus.push({
+          engine: "bing_cn",
+          label: "Bing CN 公网",
+          status: items.length > 0 ? "ok" : "empty",
+          count: items.length,
+          durationMs: Math.round(performance.now() - b0),
+        });
+        return items;
+      } catch (err) {
+        const isTimeout = err instanceof Error && err.name === "AbortError";
+        engineStatus.push({
+          engine: "bing_cn",
+          label: "Bing CN 公网",
+          status: isTimeout ? "timeout" : "limited",
+          count: 0,
+          durationMs: Math.round(performance.now() - b0),
+          message: isTimeout ? "Bing 公网响应超时" : "当前网络离线或受限",
+        });
+        return [];
+      } finally {
+        window.clearTimeout(tm);
+      }
+    })();
+
+    const githubTask = (async () => {
+      const g0 = performance.now();
+      const ctrl = new AbortController();
+      const tm = window.setTimeout(() => ctrl.abort(), 5500);
+      try {
+        const ghQ = `${rawQuery || "公务员"} ${mode === "post" ? "职位表 进面" : "行测 申论 真题"}`;
+        const ghUrl = `https://api.github.com/search/repositories?q=${encodeURIComponent(ghQ)}&sort=stars&per_page=6`;
+        const r = await origFetch(ghUrl, {
+          signal: ctrl.signal,
+          headers: { Accept: "application/vnd.github+json" },
+        });
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const data = (await r.json()) as {
+          items?: {
+            id: number;
+            full_name: string;
+            html_url: string;
+            description?: string;
+            stargazers_count?: number;
+          }[];
+        };
+        const items: typeof webResults = (data.items || []).slice(0, 6).map((repo, idx) => ({
+          id: `gh_${repo.id}`,
+          title: `${repo.full_name}（★ ${repo.stargazers_count ?? 0}）`,
+          url: repo.html_url,
+          domain: "github.com",
+          snippet: repo.description || "GitHub 公考开源真题/职位表数据仓库，点击查看最新历年公开资料。",
+          engine: "github_open",
+          engineLabel: "GitHub 开源库",
+          isOfficial: false,
+          relevanceScore: Math.max(70, 90 - idx * 3),
+        }));
+        engineStatus.push({
+          engine: "github_open",
+          label: "GitHub 开源",
+          status: items.length > 0 ? "ok" : "empty",
+          count: items.length,
+          durationMs: Math.round(performance.now() - g0),
+        });
+        return items;
+      } catch (err) {
+        const isTimeout = err instanceof Error && err.name === "AbortError";
+        engineStatus.push({
+          engine: "github_open",
+          label: "GitHub 开源",
+          status: isTimeout ? "timeout" : "limited",
+          count: 0,
+          durationMs: Math.round(performance.now() - g0),
+          message: isTimeout ? "GitHub 检索超时" : "当前离线或访问受限",
+        });
+        return [];
+      } finally {
+        window.clearTimeout(tm);
+      }
+    })();
+
+    const [bingItems, ghItems] = await Promise.all([bingTask, githubTask]);
+    webResults.push(...bingItems, ...ghItems);
+
+    const qEnc = encodeURIComponent(enhancedQuery);
+    const portalCatalog = [
+      { id: "scs", keys: ["国考", "国家", "税务", "海关"], title: "国家公务员局考录专题", subtitle: "国考官方职位表与进面公告", url: "http://bm.scs.gov.cn/", tag: "国考官方" },
+      { id: "bing-direct", keys: [], title: `必应实时搜索「${(rawQuery || "公务员真题与职位表").slice(0, 18)}」`, subtitle: "一键唤起必应中文公网实时检索", url: `https://cn.bing.com/search?q=${qEnc}`, tag: "外链直达" },
+      { id: "so360-direct", keys: [], title: `360 检索「${(rawQuery || "国考省考进面分").slice(0, 18)}」`, subtitle: "国内免代理直连搜索历年公告", url: `https://www.so.com/s?q=${qEnc}`, tag: "国内直达" },
+      { id: "bj", keys: ["北京", "京考"], title: "北京市人事考试通用平台", subtitle: "京考招录公告、职位表与进面名单", url: "https://rsj.beijing.gov.cn/ywsite/bjpta/", tag: "北京" },
+      { id: "sh", keys: ["上海", "沪考"], title: "上海市公务员局考录专题", subtitle: "沪考公告、职位简章与调剂", url: "https://www.shacs.gov.cn/", tag: "上海" },
+      { id: "gd", keys: ["广东", "粤考", "深圳"], title: "广东省公务员考录管理系统", subtitle: "广东省考及深圳公考职位表与合格线", url: "https://ggfw.hrss.gd.gov.cn/gwyks/", tag: "广东" },
+      { id: "js", keys: ["江苏", "苏考"], title: "江苏省人事考试网", subtitle: "江苏省考 A/B/C 类公告与职位表", url: "https://www.so.com/s?q=site%3Ajshrss.jiangsu.gov.cn+%E5%85%AC%E5%8A%A1%E5%91%98", tag: "江苏" },
+      { id: "zj", keys: ["浙江", "浙考"], title: "浙江省公务员考试录用网", subtitle: "浙江省考职位查询与历年进面分", url: "https://www.so.com/s?q=site%3Azjks.gov.cn+%E5%85%AC%E5%8A%A1%E5%91%98", tag: "浙江" },
+      { id: "sd", keys: ["山东", "鲁考"], title: "灯塔-党建在线 · 山东公考", subtitle: "山东省考职位表与面试名单", url: "https://www.dtdjzx.gov.cn/", tag: "山东" },
+      { id: "sc", keys: ["四川", "川考"], title: "四川省人事考试专栏", subtitle: "四川上下半年省考招录公告", url: "https://www.scpta.com.cn/", tag: "四川" },
+      { id: "hn", keys: ["河南", "豫考"], title: "河南省人事考试中心", subtitle: "河南省考职位表与进面信息", url: "http://www.hnrsks.com/", tag: "河南" },
+    ];
+    const officialPortals = portalCatalog
+      .map((p) => ({
+        id: p.id,
+        title: p.title,
+        subtitle: p.subtitle,
+        url: p.url,
+        tag: p.tag,
+        highlighted:
+          p.id === "scs" ||
+          p.id === "bing-direct" ||
+          p.keys.some((k) => rawQuery.includes(k)),
+      }))
+      .sort((a, b) => Number(b.highlighted) - Number(a.highlighted))
+      .slice(0, 8);
+
     return jsonResp({
       ok: true,
       mode,
-      query: sp.get("q") || "",
-      localHits,
-      webResults: [
-        {
-          id: "portal-scs",
-          title: "国家公务员局 · 中央机关及其直属机构考试录用公务员专题",
-          url: "http://bm.scs.gov.cn/",
-          domain: "bm.scs.gov.cn",
-          snippet: "官方权威招考公告、职位表下载与笔试成绩/进面名单发布入口。",
-          engine: "bing_cn",
-          engineLabel: "官方直达",
-          isOfficial: true,
-          relevanceScore: 99,
-        },
-        {
-          id: "portal-bing",
-          title: `必应搜索「${sp.get("q") || "公务员真题与职位表"}」实时公网结果`,
-          url: `https://cn.bing.com/search?q=${qEnc}`,
-          domain: "cn.bing.com",
-          snippet: "点击在系统浏览器查看最新实时全网真题解析与招考公告。",
-          engine: "bing_cn",
-          engineLabel: "Bing CN",
-          isOfficial: false,
-          relevanceScore: 88,
-        },
-      ],
-      engineStatus: [
-        {
-          engine: "local_sqlite",
-          label: "手机离线库",
-          status: "ok",
-          count: localHits.length,
-          durationMs: 4,
-        },
-      ],
-      officialPortals: [
-        {
-          id: "scs",
-          title: "国家公务员局考录专题",
-          subtitle: "国考官方职位表与进面公告",
-          url: "http://bm.scs.gov.cn/",
-          tag: "官方",
-          highlighted: true,
-        },
-      ],
+      query: rawQuery,
+      enhancedQuery,
+      tokens,
+      totalDurationMs: Math.round(performance.now() - t0),
+      localMatches,
+      localTotalMatched,
+      localBankTotal,
+      webResults,
+      engineStatus,
+      officialPortals,
+      aiConfigured: Boolean(mem.profile.aiConfig.enabled && mem.profile.aiConfig.apiKey),
       stats: {
         totalQuestions: getAllQuestions().length,
         totalPosts: getAllPosts().length,

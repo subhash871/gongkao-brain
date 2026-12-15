@@ -80,6 +80,35 @@ function buildOfflineMobilePapers(questions) {
   return papers;
 }
 
+function mirrorStaticRscPayloads(dir) {
+  let mirrored = 0;
+  function walk(currentDir) {
+    const entries = fs.readdirSync(currentDir, { withFileTypes: true });
+    for (const entry of entries) {
+      if (!entry.isDirectory()) continue;
+      const fullPath = path.join(currentDir, entry.name);
+      if (entry.name.startsWith("__next.")) {
+        // Next.js 16 static export emits `<route>/__next.<route>/__PAGE__.txt`
+        // while client router prefetches `<route>/__next.<route>.__PAGE__.txt`.
+        const inner = fs.readdirSync(fullPath, { withFileTypes: true });
+        for (const child of inner) {
+          if (child.isFile() && child.name.endsWith(".txt")) {
+            const aliasPath = path.join(currentDir, `${entry.name}.${child.name}`);
+            if (!fs.existsSync(aliasPath)) {
+              fs.copyFileSync(path.join(fullPath, child.name), aliasPath);
+              mirrored++;
+            }
+          }
+        }
+      } else if (entry.name !== "_next" && entry.name !== "mobile-pack") {
+        walk(fullPath);
+      }
+    }
+  }
+  walk(dir);
+  return mirrored;
+}
+
 function restoreStashes() {
   if (fs.existsSync(API_STASH) && !fs.existsSync(API_DIR)) {
     fs.renameSync(API_STASH, API_DIR);
@@ -140,6 +169,8 @@ function main() {
     throw new Error("Next.js static export did not produce out/ directory");
   }
 
+  const rscMirrored = mirrorStaticRscPayloads(OUT_DIR);
+
   // Bundle offline mobile data packs inside out/mobile-pack/
   const packDir = path.join(OUT_DIR, "mobile-pack");
   fs.mkdirSync(packDir, { recursive: true });
@@ -182,7 +213,7 @@ function main() {
 
   const sec = ((Date.now() - t0) / 1000).toFixed(1);
   console.log(
-    `[build:mobile] ✓ 独立离线手机端静态包已生成至 out/（耗时 ${sec}s）：` +
+    `[build:mobile] ✓ 独立离线手机端静态包已生成至 out/（耗时 ${sec}s，RSC 零404镜像 ${rscMirrored} 个）：` +
       `行测 ${qCount} 题 · 真题套卷 ${paperCount} 套 · 申论 ${slCount} 篇 · 真实岗位 ${postCount} 岗 · 云端原卷目录 ${catalogCount} 套`
   );
 }

@@ -554,7 +554,7 @@ export function PacingSimulator() {
       )}
 
       {/* Top 4 Telemetry StatTiles */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         <StatTile
           label="实时预期行测总分"
           value={`${simulation.expectedScore.toFixed(1)}`}
@@ -807,24 +807,24 @@ export function PacingSimulator() {
                   {/* Row Header: Order Buttons + Title + Time Window + Fatigue Badge */}
                   <div className="flex flex-wrap items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex flex-col gap-0.5">
+                      <div className="flex flex-row gap-1.5 sm:flex-col sm:gap-1">
                         <button
                           type="button"
                           disabled={idx === 0}
                           onClick={() => handleMove(idx, -1)}
                           aria-label={`上移${meta.label}`}
-                          className="flex size-5 items-center justify-center rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:opacity-30"
+                          className="flex size-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:opacity-30 sm:size-7"
                         >
-                          <ArrowUp className="size-3" />
+                          <ArrowUp className="size-4 sm:size-3.5" />
                         </button>
                         <button
                           type="button"
                           disabled={idx === sortedPlan.length - 1}
                           onClick={() => handleMove(idx, 1)}
                           aria-label={`下移${meta.label}`}
-                          className="flex size-5 items-center justify-center rounded border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:opacity-30"
+                          className="flex size-9 items-center justify-center rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] transition-colors hover:border-[var(--accent-primary)] hover:text-[var(--accent-primary)] disabled:opacity-30 sm:size-7"
                         >
-                          <ArrowDown className="size-3" />
+                          <ArrowDown className="size-4 sm:size-3.5" />
                         </button>
                       </div>
 

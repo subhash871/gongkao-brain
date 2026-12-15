@@ -1486,7 +1486,9 @@ export function MicroDrillsGym() {
   // Global keyboard shortcuts (1-4 / A-D instant answer, Enter next; never hijacks form inputs)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
+      if (e.defaultPrevented || e.isComposing) return;
       if (e.metaKey || e.ctrlKey || e.altKey) return;
+      if (document.querySelector("dialog[open]")) return;
       const targetEl = e.target as HTMLElement | null;
       const tag = targetEl?.tagName;
       if (
@@ -1841,7 +1843,7 @@ export function MicroDrillsGym() {
       />
 
       {/* Top 4 Dojo Switcher Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 xl:grid-cols-4">
         {DOJO_META.map((dojo) => {
           const Icon = dojo.icon;
           const active = activeDojo === dojo.id;
@@ -1852,36 +1854,36 @@ export function MicroDrillsGym() {
               type="button"
               onClick={() => handleSwitchDojo(dojo.id)}
               className={cn(
-                "group relative flex flex-col justify-between rounded-2xl border p-5 text-left transition-all",
+                "group relative flex flex-col justify-between rounded-2xl border p-3.5 text-left transition-all active:scale-[0.99] sm:p-5",
                 active
                   ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] shadow-sm"
                   : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
               )}
             >
               <div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center justify-between gap-1.5">
                   <span
                     className={cn(
-                      "flex size-10 items-center justify-center rounded-xl border",
+                      "flex size-8 items-center justify-center rounded-xl border sm:size-10",
                       active
                         ? "border-[color-mix(in_srgb,var(--accent-primary)_30%,transparent)] bg-[var(--bg-surface)] text-[var(--accent-primary)]"
                         : "border-[var(--border-subtle)] bg-[var(--bg-elevated)] text-[var(--text-secondary)] group-hover:text-[var(--accent-primary)]"
                     )}
                   >
-                    <Icon className="size-5" />
+                    <Icon className="size-4 sm:size-5" />
                   </span>
-                  <Badge tone={active ? "primary" : "neutral"}>{dojo.tag}</Badge>
+                  <Badge tone={active ? "primary" : "neutral"} className="text-[10px] sm:text-[11px]">{dojo.tag}</Badge>
                 </div>
 
-                <h2 className="mt-3.5 text-base font-semibold tracking-tight text-[var(--text-primary)]">
+                <h2 className="mt-2.5 text-sm font-semibold tracking-tight text-[var(--text-primary)] sm:mt-3.5 sm:text-base">
                   {dojo.title}
                 </h2>
-                <p className="mt-1 text-xs leading-relaxed text-[var(--text-secondary)]">
+                <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[var(--text-secondary)] sm:text-xs">
                   {dojo.subtitle}
                 </p>
               </div>
 
-              <div className="mt-4 border-t border-[var(--border-subtle)] pt-3">
+              <div className="mt-2.5 border-t border-[var(--border-subtle)] pt-2 sm:mt-4 sm:pt-3">
                 {best ? (
                   <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11px]">
                     <span className="text-[var(--text-primary)]">
@@ -1938,7 +1940,7 @@ export function MicroDrillsGym() {
                   aria-selected={sourceMode === "bank"}
                   onClick={() => handleSwitchSourceMode("bank")}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all",
+                    "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all",
                     sourceMode === "bank"
                       ? "bg-[var(--accent-primary)] text-[var(--accent-contrast)] shadow-xs"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -1958,7 +1960,7 @@ export function MicroDrillsGym() {
                   aria-selected={sourceMode === "classic"}
                   onClick={() => handleSwitchSourceMode("classic")}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all",
+                    "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all",
                     sourceMode === "classic"
                       ? "bg-[var(--accent-primary)] text-[var(--accent-contrast)] shadow-xs"
                       : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -1998,7 +2000,7 @@ export function MicroDrillsGym() {
                           onClick={() => handleSwitchFigureLimit(opt.value)}
                           title={opt.hint}
                           className={cn(
-                            "rounded-lg px-2.5 py-1 text-xs font-medium transition-colors",
+                            "min-h-[36px] rounded-lg px-3 py-1.5 text-xs font-medium transition-colors",
                             active
                               ? "bg-[var(--accent-primary)] text-[var(--accent-contrast)]"
                               : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -2025,7 +2027,7 @@ export function MicroDrillsGym() {
                     type="button"
                     onClick={() => handleSwitchSpeedCategory(cat.id)}
                     className={cn(
-                      "rounded-lg border px-3 py-1 text-xs font-medium transition-colors",
+                      "min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
                       speedCategory === cat.id
                         ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
                         : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -2048,7 +2050,7 @@ export function MicroDrillsGym() {
                     type="button"
                     onClick={() => handleSwitchWordFilter(f.id)}
                     className={cn(
-                      "rounded-lg border px-3 py-1 text-xs font-medium transition-colors",
+                      "min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
                       wordFilter === f.id
                         ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
                         : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -2071,7 +2073,7 @@ export function MicroDrillsGym() {
                     type="button"
                     onClick={() => handleSwitchPoliticsFilter(f.id)}
                     className={cn(
-                      "rounded-lg border px-3 py-1 text-xs font-medium transition-colors",
+                      "min-h-[36px] rounded-lg border px-3 py-1.5 text-xs font-medium transition-colors",
                       politicsFilter === f.id
                         ? "border-[var(--accent-primary)] bg-[var(--accent-soft)] text-[var(--accent-primary)]"
                         : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
@@ -2666,9 +2668,9 @@ export function MicroDrillsGym() {
                               className={cn(
                                 "mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-lg border font-mono text-sm font-bold",
                                 isAnswered && isRight
-                                  ? "border-[var(--success)] bg-[var(--success)] text-white"
+                                  ? "border-[var(--success)] bg-[var(--success)] text-[var(--bg-surface)]"
                                   : isAnswered && isPicked
-                                  ? "border-[var(--danger)] bg-[var(--danger)] text-white"
+                                  ? "border-[var(--danger)] bg-[var(--danger)] text-[var(--bg-surface)]"
                                   : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)]"
                               )}
                             >
@@ -3020,9 +3022,9 @@ export function MicroDrillsGym() {
                                 className={cn(
                                   "flex size-8 items-center justify-center rounded-lg border font-mono text-sm font-bold",
                                   isAnswered && isRight
-                                    ? "border-[var(--success)] bg-[var(--success)] text-white"
+                                    ? "border-[var(--success)] bg-[var(--success)] text-[var(--bg-surface)]"
                                     : isAnswered && isPicked
-                                    ? "border-[var(--danger)] bg-[var(--danger)] text-white"
+                                    ? "border-[var(--danger)] bg-[var(--danger)] text-[var(--bg-surface)]"
                                     : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)]"
                                 )}
                               >
@@ -3297,9 +3299,9 @@ export function MicroDrillsGym() {
                                 className={cn(
                                   "flex size-9 items-center justify-center rounded-xl border font-mono text-sm font-bold",
                                   isAnswered && isRight
-                                    ? "border-[var(--success)] bg-[var(--success)] text-white"
+                                    ? "border-[var(--success)] bg-[var(--success)] text-[var(--bg-surface)]"
                                     : isAnswered && isPicked
-                                    ? "border-[var(--danger)] bg-[var(--danger)] text-white"
+                                    ? "border-[var(--danger)] bg-[var(--danger)] text-[var(--bg-surface)]"
                                     : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)]"
                                 )}
                               >
@@ -3470,9 +3472,9 @@ export function MicroDrillsGym() {
                                 className={cn(
                                   "flex size-8 shrink-0 items-center justify-center rounded-lg border font-mono text-sm font-bold",
                                   isAnswered && isRight
-                                    ? "border-[var(--success)] bg-[var(--success)] text-white"
+                                    ? "border-[var(--success)] bg-[var(--success)] text-[var(--bg-surface)]"
                                     : isAnswered && isPicked
-                                    ? "border-[var(--danger)] bg-[var(--danger)] text-white"
+                                    ? "border-[var(--danger)] bg-[var(--danger)] text-[var(--bg-surface)]"
                                     : "border-[var(--border-subtle)] bg-[var(--bg-canvas)] text-[var(--text-primary)]"
                                 )}
                               >
@@ -3693,9 +3695,9 @@ export function MicroDrillsGym() {
                 type="button"
                 onClick={() => setReviewFilter("wrong")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                  "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
                   effectiveReviewTab === "wrong"
-                    ? "bg-[var(--danger)] text-white"
+                    ? "bg-[var(--danger)] text-[var(--bg-surface)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                 )}
               >
@@ -3706,7 +3708,7 @@ export function MicroDrillsGym() {
                 type="button"
                 onClick={() => setReviewFilter("all")}
                 className={cn(
-                  "inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                  "inline-flex min-h-[38px] items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
                   effectiveReviewTab === "all"
                     ? "bg-[var(--accent-primary)] text-[var(--accent-contrast)]"
                     : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
