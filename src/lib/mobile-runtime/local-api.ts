@@ -53,6 +53,7 @@ interface MobilePaperSummary {
   completenessLabel?: string;
 }
 import { parsePostTableInBrowser, syncMegaPostsInBrowser } from "./browser-archives";
+import { syncMegaXingceInBrowser, type XingceSyncScope } from "./browser-xingce-sync";
 import {
   addMobileAttempt,
   addMobileDrillRecord,
@@ -345,7 +346,7 @@ function buildDataSyncStatus() {
     dbPath: "手机本机 IndexedDB (独立离线引擎)",
     dbSizeMb: Number((estBytes / 1048576).toFixed(1)),
     bundledStarterAvailable: true,
-    canRunXingceScripts: false,
+    canRunXingceScripts: true,
     task: { ...syncTask, logs: [...syncTask.logs] },
   };
 }
@@ -1418,31 +1419,36 @@ export async function handleStandaloneApiRequest(
         }
         const mode = (body.mode || "all") as MobileSyncTask["mode"];
         const githubMirror = typeof body.githubMirror === "string" ? body.githubMirror.trim() : "";
+        const rawScope = String(body.xingceScope || "full");
+        const xingceScope: XingceSyncScope =
+          rawScope === "recent" || rawScope === "all" ? rawScope : "full";
         syncAbort = new AbortController();
         syncTask.state = "running";
         syncTask.mode = mode;
-        syncTask.progress = 5;
+        syncTask.progress = 3;
         syncTask.stage = "正在启动手机独立离线配置引擎...";
         syncTask.startedAt = new Date().toISOString();
         syncTask.finishedAt = null;
         syncTask.error = null;
         syncTask.logs = [];
-        pushSyncLog(`启动手机本机配置任务：${mode}`);
+        pushSyncLog(`启动手机本机配置任务：${mode}（行测范围：${xingceScope}）`);
 
         void (async () => {
           try {
             if (mode === "starter" || mode === "all") {
-              syncTask.progress = 15;
+              syncTask.progress = 8;
               syncTask.stage = "正在加载内置离线真题与 260 篇申论包...";
               await hydrateBundledOfflinePacks(origFetch, pushSyncLog);
             }
             if (mode === "mega_posts" || mode === "all") {
+              const basePct = mode === "all" ? 10 : 5;
+              const spanPct = mode === "all" ? 32 : 95;
               await syncMegaPostsInBrowser(
                 origFetch,
                 {
                   log: pushSyncLog,
                   progress: (pct, stage) => {
-                    syncTask.progress = pct;
+                    syncTask.progress = Math.min(99, basePct + Math.round((pct / 100) * spanPct));
                     syncTask.stage = stage;
                   },
                   signal: syncAbort!.signal,
@@ -1450,11 +1456,27 @@ export async function handleStandaloneApiRequest(
                 { githubMirror }
               );
             }
+            if (mode === "mega_xingce" || mode === "all") {
+              const basePct = mode === "all" ? 44 : 5;
+              const spanPct = mode === "all" ? 55 : 95;
+              await syncMegaXingceInBrowser(
+                origFetch,
+                {
+                  log: pushSyncLog,
+                  progress: (pct, stage) => {
+                    syncTask.progress = Math.min(99, basePct + Math.round((pct / 100) * spanPct));
+                    syncTask.stage = stage;
+                  },
+                  signal: syncAbort!.signal,
+                },
+                { githubMirror, scope: xingceScope }
+              );
+            }
             syncTask.state = "done";
             syncTask.progress = 100;
-            syncTask.stage = "🎉 手机本机题库与岗位库已配置完成！";
+            syncTask.stage = "🎉 手机本机全量题库与岗位库已满血配置完成！";
             syncTask.finishedAt = new Date().toISOString();
-            pushSyncLog("🎉 配置全部完成，断网也能畅快刷题与选岗！");
+            pushSyncLog("🎉 配置全部完成，现在彻底断网也能畅刷数万真题、完整原卷与 15 万岗位！");
           } catch (err) {
             const msg = err instanceof Error ? err.message : String(err);
             syncTask.state = "error";

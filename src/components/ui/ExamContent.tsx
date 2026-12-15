@@ -2,13 +2,22 @@
 
 import type { XingceQuestion } from "@/types/domain";
 
+function isAllowedImageUrl(p: string): boolean {
+  if (typeof p !== "string") return false;
+  if (p.split("/").includes("..")) return false;
+  if (/^\/exam-assets\/[a-zA-Z0-9_\-/.]+\.(?:png|jpe?g|webp|gif)$/i.test(p)) return true;
+  if (
+    /^https:\/\/(?:raw\.githubusercontent\.com\/ProfessorZhi\/gwy-zhenti\/|gh-proxy\.org\/https:\/\/raw\.githubusercontent\.com\/ProfessorZhi\/gwy-zhenti\/)[a-zA-Z0-9_\-/.%]+\.(?:png|jpe?g|webp|gif)$/i.test(
+      p
+    )
+  ) {
+    return true;
+  }
+  return false;
+}
+
 export function ExamImages({ paths, label = "试题图片" }: { paths?: string[]; label?: string }) {
-  const safe = (Array.isArray(paths) ? paths : []).filter(
-    (p) =>
-      typeof p === "string" &&
-      /^\/exam-assets\/[a-zA-Z0-9_\-/.]+\.(?:png|jpe?g|webp|gif)$/i.test(p) &&
-      !p.split("/").includes("..")
-  );
+  const safe = (Array.isArray(paths) ? paths : []).filter(isAllowedImageUrl);
   if (safe.length === 0) return null;
   return (
     <span className="block space-y-3">
@@ -23,6 +32,12 @@ export function ExamImages({ paths, label = "试题图片" }: { paths?: string[]
             if (!img.dataset.apiFallback && src.startsWith("/exam-assets/")) {
               img.dataset.apiFallback = "1";
               img.src = `/api${src}`;
+            } else if (
+              !img.dataset.rawFallback &&
+              src.startsWith("https://gh-proxy.org/https://raw.githubusercontent.com/")
+            ) {
+              img.dataset.rawFallback = "1";
+              img.src = src.replace("https://gh-proxy.org/", "");
             }
           }}
           className="max-h-[720px] max-w-full rounded-lg bg-white object-contain"

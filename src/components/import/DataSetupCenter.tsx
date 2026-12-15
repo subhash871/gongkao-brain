@@ -143,6 +143,7 @@ export function DataSetupCenter({ onDataChanged }: { onDataChanged?: () => void 
   const [loading, setLoading] = useState(true);
   const [mirrorPreset, setMirrorPreset] = useState<"cn_ghproxy" | "direct" | "custom">("cn_ghproxy");
   const [customMirror, setCustomMirror] = useState("https://ghfast.top");
+  const [xingceScope, setXingceScope] = useState<"recent" | "full" | "all">("full");
   const [actionError, setActionError] = useState<string | null>(null);
   const [showLogs, setShowLogs] = useState(false);
 
@@ -215,6 +216,7 @@ export function DataSetupCenter({ onDataChanged }: { onDataChanged?: () => void 
           mode,
           githubMirror: activeMirror,
           npmRegistry: "https://registry.npmmirror.com",
+          xingceScope,
         }),
       });
       const json = (await res.json()) as { ok?: boolean; error?: string };
@@ -509,6 +511,51 @@ export function DataSetupCenter({ onDataChanged }: { onDataChanged?: () => void 
                 placeholder="例如：https://ghfast.top 或 https://gh-proxy.org"
                 className="w-full font-mono text-xs"
               />
+            </div>
+          )}
+
+          {status?.isStandaloneMobile && (
+            <div className="mt-3">
+              <div className="mb-1.5 text-xs font-semibold text-[var(--text-primary)]">
+                第二步：选择手机本机离线行测大题库同步档位（同步后永久离线可刷）
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
+                {(
+                  [
+                    {
+                      id: "recent" as const,
+                      title: "极速三年（2024–2026）",
+                      sub: "115 套原卷 · ~1.3 万真题 · 约 15 秒",
+                    },
+                    {
+                      id: "full" as const,
+                      title: "满血七年（2020–2026 · 推荐）",
+                      sub: "296 套原卷 · ~3 万真题 · 约 35 秒",
+                    },
+                    {
+                      id: "all" as const,
+                      title: "终极九年（2018–2026 全量）",
+                      sub: "406 套原卷 · ~4 万真题 · 约 50 秒",
+                    },
+                  ]
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    disabled={isRunning}
+                    onClick={() => setXingceScope(opt.id)}
+                    className={cn(
+                      "rounded-lg border px-3 py-2 text-left transition-all",
+                      xingceScope === opt.id
+                        ? "border-[var(--accent-primary)] bg-[var(--accent-soft)]/60"
+                        : "border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-[var(--border-strong)]"
+                    )}
+                  >
+                    <div className="text-xs font-semibold text-[var(--text-primary)]">{opt.title}</div>
+                    <div className="mt-0.5 text-[11px] text-[var(--text-muted)]">{opt.sub}</div>
+                  </button>
+                ))}
+              </div>
             </div>
           )}
 

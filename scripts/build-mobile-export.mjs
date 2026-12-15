@@ -147,11 +147,19 @@ function main() {
   const qSrc = path.join(OPEN_BANK_DIR, "github-questions.json");
   const slSrc = path.join(OPEN_BANK_DIR, "github-shenlun-cases.json");
   const pSrc = path.join(OPEN_BANK_DIR, "real-posts.json");
+  const catSrc = path.join(OPEN_BANK_DIR, "gwy-zhenti-catalog.json");
 
   let qCount = 0;
   let paperCount = 0;
   let slCount = 0;
   let postCount = 0;
+  let catalogCount = 0;
+
+  if (fs.existsSync(catSrc)) {
+    const cat = JSON.parse(fs.readFileSync(catSrc, "utf8"));
+    catalogCount = Array.isArray(cat) ? cat.length : 0;
+    fs.copyFileSync(catSrc, path.join(packDir, "gwy-catalog.json"));
+  }
 
   if (fs.existsSync(qSrc)) {
     const questions = JSON.parse(fs.readFileSync(qSrc, "utf8"));
@@ -175,7 +183,7 @@ function main() {
   const sec = ((Date.now() - t0) / 1000).toFixed(1);
   console.log(
     `[build:mobile] ✓ 独立离线手机端静态包已生成至 out/（耗时 ${sec}s）：` +
-      `行测 ${qCount} 题 · 真题套卷 ${paperCount} 套 · 申论 ${slCount} 篇 · 真实岗位 ${postCount} 岗`
+      `行测 ${qCount} 题 · 真题套卷 ${paperCount} 套 · 申论 ${slCount} 篇 · 真实岗位 ${postCount} 岗 · 云端原卷目录 ${catalogCount} 套`
   );
 }
 
