@@ -1,0 +1,735 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1B3B6F" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <title>考公智脑 · 移动端连接</title>
+    <style>
+      :root {
+        --bg: #f7f5f0;
+        --surface: #ffffff;
+        --surface-muted: #f0ece3;
+        --border: rgba(27, 59, 111, 0.14);
+        --text: #14213d;
+        --text-secondary: #4a5975;
+        --text-muted: #76849e;
+        --primary: #1b3b6f;
+        --primary-hover: #142e57;
+        --accent: #0f5c5c;
+        --success: #0d7a5f;
+        --success-bg: rgba(13, 122, 95, 0.1);
+        --danger: #b91c1c;
+        --danger-bg: rgba(185, 28, 28, 0.09);
+        --shadow: 0 12px 32px rgba(20, 33, 61, 0.08);
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c1424;
+          --surface: #142038;
+          --surface-muted: #1b2b4a;
+          --border: rgba(148, 179, 224, 0.18);
+          --text: #f1f5f9;
+          --text-secondary: #cbd5e1;
+          --text-muted: #8fa3bf;
+          --primary: #3b82f6;
+          --primary-hover: #2563eb;
+          --accent: #2dd4bf;
+          --success: #34d399;
+          --success-bg: rgba(52, 211, 153, 0.14);
+          --danger: #f87171;
+          --danger-bg: rgba(248, 113, 113, 0.14);
+          --shadow: 0 14px 36px rgba(0, 0, 0, 0.36);
+        }
+      }
+
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        min-height: 100%;
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB",
+          "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body {
+        padding-top: max(20px, env(safe-area-inset-top));
+        padding-bottom: max(24px, env(safe-area-inset-bottom));
+        padding-left: max(16px, env(safe-area-inset-left));
+        padding-right: max(16px, env(safe-area-inset-right));
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: 440px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 4px 2px;
+      }
+
+      .logo {
+        width: 54px;
+        height: 54px;
+        border-radius: 15px;
+        flex-shrink: 0;
+        box-shadow: 0 8px 20px rgba(27, 59, 111, 0.28);
+      }
+
+      .brand h1 {
+        margin: 0;
+        font-size: 21px;
+        font-weight: 700;
+        letter-spacing: 0.01em;
+      }
+
+      .brand p {
+        margin: 4px 0 0;
+        font-size: 13px;
+        color: var(--text-secondary);
+      }
+
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 20px;
+        padding: 20px;
+        box-shadow: var(--shadow);
+      }
+
+      .autoconnect {
+        display: none;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 12px;
+        padding: 28px 20px;
+      }
+
+      .autoconnect.show {
+        display: flex;
+      }
+
+      .spinner {
+        width: 34px;
+        height: 34px;
+        border-radius: 50%;
+        border: 3px solid var(--border);
+        border-top-color: var(--primary);
+        animation: spin 0.8s linear infinite;
+      }
+
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      .autoconnect-url {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 13px;
+        color: var(--text-secondary);
+        background: var(--surface-muted);
+        padding: 6px 12px;
+        border-radius: 999px;
+        max-width: 100%;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+
+      label {
+        display: block;
+        font-size: 13px;
+        font-weight: 600;
+        margin-bottom: 8px;
+        color: var(--text);
+      }
+
+      .input-row {
+        display: flex;
+        gap: 8px;
+      }
+
+      input[type="url"],
+      input[type="text"] {
+        width: 100%;
+        height: 46px;
+        border-radius: 12px;
+        border: 1.5px solid var(--border);
+        background: var(--bg);
+        color: var(--text);
+        padding: 0 14px;
+        font-size: 15px;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        outline: none;
+        transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      }
+
+      input:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(27, 59, 111, 0.16);
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        margin-top: 10px;
+      }
+
+      .chip {
+        appearance: none;
+        border: 1px solid var(--border);
+        background: var(--surface-muted);
+        color: var(--text-secondary);
+        font-size: 12px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: transform 0.12s ease, border-color 0.15s ease;
+      }
+
+      .chip:active {
+        transform: scale(0.97);
+      }
+
+      .status {
+        display: none;
+        margin-top: 12px;
+        padding: 10px 12px;
+        border-radius: 12px;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .status.show {
+        display: block;
+      }
+
+      .status.ok {
+        background: var(--success-bg);
+        color: var(--success);
+      }
+
+      .status.err {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+
+      .status.info {
+        background: var(--surface-muted);
+        color: var(--text-secondary);
+      }
+
+      .actions {
+        margin-top: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .btn {
+        appearance: none;
+        width: 100%;
+        height: 46px;
+        border-radius: 13px;
+        border: 0;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: opacity 0.15s ease, transform 0.12s ease, background 0.15s ease;
+      }
+
+      .btn:active {
+        transform: scale(0.985);
+      }
+
+      .btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .btn-primary {
+        background: var(--primary);
+        color: #ffffff;
+      }
+
+      .btn-secondary {
+        background: var(--surface-muted);
+        color: var(--text);
+        border: 1px solid var(--border);
+        height: 42px;
+        font-size: 13.5px;
+      }
+
+      .btn-link {
+        background: transparent;
+        color: var(--text-muted);
+        height: 36px;
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .guide-title {
+        margin: 0 0 12px;
+        font-size: 14px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .steps {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .steps li {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--text-secondary);
+      }
+
+      .step-num {
+        width: 22px;
+        height: 22px;
+        border-radius: 999px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 700;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        margin-top: 1px;
+      }
+
+      code {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        font-size: 12px;
+        background: var(--surface-muted);
+        padding: 2px 6px;
+        border-radius: 6px;
+        color: var(--text);
+      }
+
+      .history-block {
+        display: none;
+        margin-top: 14px;
+        padding-top: 12px;
+        border-top: 1px solid var(--border);
+      }
+
+      .history-block.show {
+        display: block;
+      }
+
+      .history-label {
+        font-size: 12px;
+        color: var(--text-muted);
+        margin-bottom: 8px;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="wrap">
+      <header class="brand">
+        <svg
+          class="logo"
+          viewBox="0 0 64 64"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          aria-hidden="true"
+        >
+          <defs>
+            <linearGradient id="gkBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#0B1C3D" />
+              <stop offset="55%" stop-color="#1B3B6F" />
+              <stop offset="100%" stop-color="#11587A" />
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="16" fill="url(#gkBg)" />
+          <circle cx="32" cy="32" r="21" stroke="#98DAEC" stroke-opacity="0.4" stroke-width="1.6" />
+          <path
+            d="M29.5 19C21.2 17 16.4 24.5 18.4 31.8C16.6 39.2 21.5 46.5 29.5 44.8"
+            stroke="#F5F8FC"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          />
+          <path
+            d="M34.5 19C42.8 17 47.6 24.5 45.6 31.8C47.4 39.2 42.5 46.5 34.5 44.8"
+            stroke="#F5F8FC"
+            stroke-width="2.4"
+            stroke-linecap="round"
+          />
+          <path d="M32 24.5L33.9 30.1L39.5 32L33.9 33.9L32 39.5L30.1 33.9L24.5 32L30.1 30.1L32 24.5Z" fill="#FCF9F2" />
+          <circle cx="32" cy="32" r="1.8" fill="#FBBF24" />
+          <circle cx="48" cy="19" r="2.6" fill="#FBBF24" />
+          <circle cx="17" cy="45.5" r="2.2" fill="#60A5FA" />
+        </svg>
+        <div>
+          <h1>考公智脑 · 上岸作战舱</h1>
+          <p>移动端原生连接入口 · 支持局域网与云端部署</p>
+        </div>
+      </header>
+
+      <!-- 二次打开自动直连卡片 -->
+      <section id="autoConnectCard" class="card autoconnect" aria-live="polite">
+        <div class="spinner" aria-hidden="true"></div>
+        <div style="font-size: 16px; font-weight: 700">正在高速连接考公智脑…</div>
+        <div id="autoConnectUrl" class="autoconnect-url"></div>
+        <div id="autoConnectHint" style="font-size: 12.5px; color: var(--text-muted)">
+          校验服务连通性后将自动进入作战舱
+        </div>
+        <button id="cancelAutoBtn" type="button" class="btn btn-secondary" style="margin-top: 6px">
+          切换服务地址
+        </button>
+      </section>
+
+      <!-- 首次连接与地址管理卡片 -->
+      <section id="setupCard" class="card">
+        <label for="serverInput">考公智脑服务端地址</label>
+        <div class="input-row">
+          <input
+            id="serverInput"
+            type="url"
+            inputmode="url"
+            autocomplete="url"
+            autocapitalize="off"
+            spellcheck="false"
+            placeholder="http://192.168.1.100:3000"
+          />
+        </div>
+
+        <div class="chips" aria-label="快捷地址模板">
+          <button type="button" class="chip" data-fill="http://192.168.1.100:3000">
+            局域网示例 :3000
+          </button>
+          <button type="button" class="chip" data-fill="http://10.0.2.2:3000">
+            Android 模拟器本机
+          </button>
+          <button type="button" class="chip" data-fill="https://">
+            云端 HTTPS 地址
+          </button>
+        </div>
+
+        <div id="statusBox" class="status" role="status"></div>
+
+        <div class="actions">
+          <button id="connectBtn" type="button" class="btn btn-primary">
+            测试连通性并进入
+          </button>
+          <button id="directBtn" type="button" class="btn btn-secondary">
+            保存地址并直接打开
+          </button>
+        </div>
+
+        <div id="historyBlock" class="history-block">
+          <div class="history-label">最近连接记录（点击一键切换）</div>
+          <div id="historyChips" class="chips" style="margin-top: 0"></div>
+        </div>
+      </section>
+
+      <!-- 局域网联机三步指引 -->
+      <section id="guideCard" class="card">
+        <h2 class="guide-title">局域网联机三步指引</h2>
+        <ol class="steps">
+          <li>
+            <span class="step-num">1</span>
+            <span>
+              在电脑端启动考公智脑（Windows 双击 <code>启动考公智脑.bat</code>，macOS 双击
+              <code>启动考公智脑_macOS.command</code>）。
+            </span>
+          </li>
+          <li>
+            <span class="step-num">2</span>
+            <span>确保手机与电脑连接在<strong>同一个 Wi-Fi 局域网</strong>内（或填写已部署的公网 HTTPS 域名）。</span>
+          </li>
+          <li>
+            <span class="step-num">3</span>
+            <span>
+              填入电脑的局域网地址（例如 <code>http://192.168.1.100:3000</code>），点击「测试连通性并进入」，下次打开将自动毫秒直连。
+            </span>
+          </li>
+        </ol>
+      </section>
+    </main>
+
+    <script>
+      (function () {
+        var STORAGE_KEY = "gongkao_mobile_server_url";
+        var HISTORY_KEY = "gongkao_mobile_server_history";
+
+        var autoCard = document.getElementById("autoConnectCard");
+        var autoUrlEl = document.getElementById("autoConnectUrl");
+        var autoHintEl = document.getElementById("autoConnectHint");
+        var cancelAutoBtn = document.getElementById("cancelAutoBtn");
+
+        var setupCard = document.getElementById("setupCard");
+        var guideCard = document.getElementById("guideCard");
+        var serverInput = document.getElementById("serverInput");
+        var statusBox = document.getElementById("statusBox");
+        var connectBtn = document.getElementById("connectBtn");
+        var directBtn = document.getElementById("directBtn");
+        var historyBlock = document.getElementById("historyBlock");
+        var historyChips = document.getElementById("historyChips");
+
+        var autoAborted = false;
+
+        function normalizeUrl(raw) {
+          var v = (raw || "").trim();
+          if (!v) return "";
+          if (!/^https?:\/\//i.test(v)) {
+            v = "http://" + v;
+          }
+          try {
+            var parsed = new URL(v);
+            return parsed.origin + parsed.pathname.replace(/\/+$/, "");
+          } catch (e) {
+            return "";
+          }
+        }
+
+        function setStatus(type, msg) {
+          statusBox.className = "status show " + type;
+          statusBox.textContent = msg;
+        }
+
+        function clearStatus() {
+          statusBox.className = "status";
+          statusBox.textContent = "";
+        }
+
+        function loadHistory() {
+          try {
+            var raw = localStorage.getItem(HISTORY_KEY);
+            var arr = raw ? JSON.parse(raw) : [];
+            return Array.isArray(arr) ? arr.slice(0, 5) : [];
+          } catch (e) {
+            return [];
+          }
+        }
+
+        function saveUrl(url) {
+          try {
+            localStorage.setItem(STORAGE_KEY, url);
+            var list = loadHistory().filter(function (item) {
+              return item !== url;
+            });
+            list.unshift(url);
+            localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 5)));
+          } catch (e) {}
+        }
+
+        function renderHistory() {
+          var list = loadHistory();
+          historyChips.innerHTML = "";
+          if (list.length === 0) {
+            historyBlock.classList.remove("show");
+            return;
+          }
+          historyBlock.classList.add("show");
+          list.forEach(function (url) {
+            var btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "chip";
+            btn.textContent = url.replace(/^https?:\/\//, "");
+            btn.addEventListener("click", function () {
+              serverInput.value = url;
+              testAndEnter(url);
+            });
+            historyChips.appendChild(btn);
+          });
+        }
+
+        function probeServer(baseUrl, timeoutMs) {
+          var start = Date.now();
+          var controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+          var timer = setTimeout(function () {
+            if (controller) controller.abort();
+          }, timeoutMs || 4500);
+
+          // 优先探测 /api/profile；若跨域头受限则自动回退到 no-cors 探测，避免误报
+          return fetch(baseUrl + "/api/profile", {
+            method: "GET",
+            mode: "cors",
+            cache: "no-store",
+            signal: controller ? controller.signal : undefined,
+          })
+            .then(function (res) {
+              clearTimeout(timer);
+              if (res.ok || res.status < 500) {
+                return { ok: true, ms: Date.now() - start };
+              }
+              throw new Error("HTTP " + res.status);
+            })
+            .catch(function (err) {
+              if (err && err.name === "AbortError") {
+                clearTimeout(timer);
+                return { ok: false, reason: "连接超时，请检查 IP 地址、端口与同一 Wi-Fi" };
+              }
+              return fetch(baseUrl + "/manifest.webmanifest", {
+                method: "GET",
+                mode: "no-cors",
+                cache: "no-store",
+                signal: controller ? controller.signal : undefined,
+              })
+                .then(function () {
+                  clearTimeout(timer);
+                  return { ok: true, ms: Date.now() - start };
+                })
+                .catch(function () {
+                  clearTimeout(timer);
+                  return {
+                    ok: false,
+                    reason: "无法访问该地址，请确认电脑端服务已启动且未开启防火墙拦截 3000 端口",
+                  };
+                });
+            });
+        }
+
+        function showSetupMode(prefillUrl, notice) {
+          autoCard.classList.remove("show");
+          setupCard.classList.remove("hidden");
+          guideCard.classList.remove("hidden");
+          if (prefillUrl) serverInput.value = prefillUrl;
+          if (notice) setStatus("err", notice);
+          renderHistory();
+        }
+
+        function testAndEnter(raw) {
+          var normalized = normalizeUrl(raw);
+          if (!normalized) {
+            setStatus("err", "请输入有效的服务地址，例如 http://192.168.1.100:3000");
+            serverInput.focus();
+            return;
+          }
+
+          connectBtn.disabled = true;
+          directBtn.disabled = true;
+          setStatus("info", "正在检测服务连通性：" + normalized + " …");
+
+          probeServer(normalized, 5000).then(function (result) {
+            connectBtn.disabled = false;
+            directBtn.disabled = false;
+            if (result.ok) {
+              saveUrl(normalized);
+              setStatus("ok", "连接成功（延迟 " + result.ms + " ms），正在进入考公智脑…");
+              setTimeout(function () {
+                window.location.replace(normalized);
+              }, 260);
+            } else {
+              setStatus("err", result.reason);
+            }
+          });
+        }
+
+        connectBtn.addEventListener("click", function () {
+          testAndEnter(serverInput.value);
+        });
+
+        directBtn.addEventListener("click", function () {
+          var normalized = normalizeUrl(serverInput.value);
+          if (!normalized) {
+            setStatus("err", "请输入有效的服务地址，例如 http://192.168.1.100:3000");
+            return;
+          }
+          saveUrl(normalized);
+          window.location.replace(normalized);
+        });
+
+        serverInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            testAndEnter(serverInput.value);
+          } else {
+            clearStatus();
+          }
+        });
+
+        document.querySelectorAll("[data-fill]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            serverInput.value = btn.getAttribute("data-fill") || "";
+            serverInput.focus();
+            clearStatus();
+          });
+        });
+
+        cancelAutoBtn.addEventListener("click", function () {
+          autoAborted = true;
+          var saved = "";
+          try {
+            saved = localStorage.getItem(STORAGE_KEY) || "";
+          } catch (e) {}
+          showSetupMode(saved, "");
+        });
+
+        // 启动逻辑：若已保存服务地址且未带 ?reset=1，则自动高速探测并直连
+        var params = new URLSearchParams(window.location.search);
+        var forceReset = params.get("reset") === "1";
+        var savedUrl = "";
+        try {
+          savedUrl = localStorage.getItem(STORAGE_KEY) || "";
+        } catch (e) {}
+
+        if (savedUrl && !forceReset) {
+          setupCard.classList.add("hidden");
+          guideCard.classList.add("hidden");
+          autoCard.classList.add("show");
+          autoUrlEl.textContent = savedUrl;
+
+          probeServer(savedUrl, 4200).then(function (result) {
+            if (autoAborted) return;
+            if (result.ok) {
+              autoHintEl.textContent = "已连通（" + result.ms + " ms），正在载入…";
+              window.location.replace(savedUrl);
+            } else {
+              showSetupMode(
+                savedUrl,
+                "上次保存的地址暂时无法连通：" + result.reason + "。可确认服务已启动后重试或更换地址。"
+              );
+            }
+          });
+        } else {
+          showSetupMode(savedUrl, "");
+        }
+      })();
+    </script>
+  </body>
+</html>

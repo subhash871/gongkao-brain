@@ -1,0 +1,4656 @@
+{
+  "generatedAt": "2026-12-15T14:40:47.524Z",
+  "minYear": 2020,
+  "sourceRepo": {
+    "repo": "ProfessorZhi/gwy-zhenti",
+    "url": "https://github.com/ProfessorZhi/gwy-zhenti",
+    "license": "Non-Commercial Study & Research Only"
+  },
+  "summary": {
+    "totalCompletePapersTableRows": 236,
+    "exact100PercentCompletePapers": 215,
+    "honestSupplementPapers": 21,
+    "totalQuestionsInCompletePapers": 27859,
+    "localizedImageFiles": 4154,
+    "localizedImageSizeMb": 160.04,
+    "provincesCovered": 32,
+    "byYear": {
+      "2020": 36,
+      "2021": 39,
+      "2022": 32,
+      "2023": 34,
+      "2024": 30,
+      "2025": 33,
+      "2026": 32
+    },
+    "byProvince": {
+      "国考": 19,
+      "浙江": 17,
+      "四川": 9,
+      "河南": 7,
+      "湖北": 12,
+      "湖南": 6,
+      "安徽": 7,
+      "辽宁": 7,
+      "天津": 7,
+      "福建": 7,
+      "河北": 6,
+      "陕西": 7,
+      "重庆": 13,
+      "江西": 9,
+      "山西": 8,
+      "黑龙江": 8,
+      "吉林": 5,
+      "贵州": 7,
+      "江苏": 15,
+      "深圳": 5,
+      "内蒙古": 5,
+      "甘肃": 6,
+      "海南": 6,
+      "新疆": 5,
+      "山东": 5,
+      "广西": 5,
+      "青海": 5,
+      "广东": 7,
+      "宁夏": 3,
+      "云南": 3,
+      "上海": 3,
+      "北京": 2
+    }
+  },
+  "customQuestionsPurification": {
+    "initialCount": 37486,
+    "removedOrphans": 0,
+    "deleteReasons": {},
+    "deleteSamples": [],
+    "backfilledOfficial": 0,
+    "enrichedFromPaperOfficial": 0,
+    "upgradedInlineTables": 0,
+    "injected2024To2026ImageQuestions": 1060,
+    "finalCount": 37486
+  },
+  "verificationAudit": {
+    "completePapers": {
+      "totalPapers": 236,
+      "exactComplete100Papers": 215,
+      "supplementPapers": 21,
+      "totalQuestions": 27859,
+      "questionsWithImages": 5405,
+      "questionsWithMaterialTable": 1675,
+      "questionsWithMaterialText": 3046,
+      "brokenImagePaths": 0,
+      "emptyOfficialAnalysis": 0,
+      "emptyFastSolve": 0,
+      "missingMaterialRefs": 0,
+      "rawMarkdownImageLeaks": 0,
+      "nonContinuousCompletePapers": 0,
+      "sampleDefects": []
+    },
+    "customQuestions": {
+      "totalQuestions": 37486,
+      "questionsWithImages": 1060,
+      "questionsWithMaterialTable": 289,
+      "brokenImagePaths": 0,
+      "emptyOfficialAnalysis": 0,
+      "emptyFastSolve": 0,
+      "missingMaterialRefs": 0,
+      "rawMarkdownImageLeaks": 0,
+      "sampleDefects": []
+    },
+    "diskAssets": {
+      "uniqueReferencedPaths": 4154,
+      "verifiedOnDisk": 4154,
+      "missingOnDisk": 0,
+      "totalFilesInPublicExamAssets": 4154,
+      "totalSizeMb": 160.04
+    }
+  },
+  "complete100PaperList": [
+    {
+      "id": "guokao-2026-fushengji",
+      "name": "2026年国考《行测》（副省级）",
+      "province": "国考",
+      "examYear": 2026,
+      "examType": "国考副省级",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 20,
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guokao-2026-dishiji",
+      "name": "2026年国考《行测》（地市级）",
+      "province": "国考",
+      "examYear": 2026,
+      "examType": "国考地市级",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 20,
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guokao-2026-xingzhengzhifa",
+      "name": "2026年国考《行测》（行政执法）",
+      "province": "国考",
+      "examYear": 2026,
+      "examType": "国考行政执法",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 20,
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "zhejiang-2026-a",
+      "name": "2026年浙江省考《行测》（A类）",
+      "province": "浙江",
+      "examYear": 2026,
+      "examType": "浙江省考A类",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 25,
+        "shuliang": 20,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "zhejiang-2026-b",
+      "name": "2026年浙江省考《行测》（B类）",
+      "province": "浙江",
+      "examYear": 2026,
+      "examType": "浙江省考B类",
+      "actualQuestions": 115,
+      "expectedQuestions": 115,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 25,
+        "shuliang": 20,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "zhejiang-2026-c",
+      "name": "2026年浙江省考《行测》（C类）",
+      "province": "浙江",
+      "examYear": 2026,
+      "examType": "浙江省考C类",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 25,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "sichuan-2026-xuandiao",
+      "name": "2026年四川省考《行测》（选调生）",
+      "province": "四川",
+      "examYear": 2026,
+      "examType": "四川省考选调生",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 25,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "henan-2026-tongkao",
+      "name": "2026年河南省考《行测》",
+      "province": "河南",
+      "examYear": 2026,
+      "examType": "河南省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "yanyu": 30,
+        "shuliang": 15,
+        "panduan": 30,
+        "zhengzhi": 15,
+        "changshi": 15,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "hubei-2026-tongkao",
+      "name": "2026年湖北省考《行测》",
+      "province": "湖北",
+      "examYear": 2026,
+      "examType": "湖北省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 10,
+        "yanyu": 30,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "hunan-2026-tongkao",
+      "name": "2026年湖南省考《行测》",
+      "province": "湖南",
+      "examYear": 2026,
+      "examType": "湖南省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "anhui-2026-tongkao",
+      "name": "2026年安徽省考《行测》",
+      "province": "安徽",
+      "examYear": 2026,
+      "examType": "安徽省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 15,
+        "shuliang": 15,
+        "yanyu": 25,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "liaoning-2026-tongkao",
+      "name": "2026年辽宁省考《行测》",
+      "province": "辽宁",
+      "examYear": 2026,
+      "examType": "辽宁省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "tianjin-2026-tongkao",
+      "name": "2026年天津省考《行测》",
+      "province": "天津",
+      "examYear": 2026,
+      "examType": "天津省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 10,
+        "yanyu": 25,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "fujian-2026-tongkao",
+      "name": "2026年福建省考《行测》",
+      "province": "福建",
+      "examYear": 2026,
+      "examType": "福建省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 20,
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "hebei-2026-tongkao",
+      "name": "2026年河北省考《行测》",
+      "province": "河北",
+      "examYear": 2026,
+      "examType": "河北省考统考",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 20,
+        "changshi": 10,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shaanxi-2026-tongkao",
+      "name": "2026年陕西省考《行测》",
+      "province": "陕西",
+      "examYear": 2026,
+      "examType": "陕西省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 10,
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "chongqing-2026-tongkao",
+      "name": "2026年重庆省考《行测》",
+      "province": "重庆",
+      "examYear": 2026,
+      "examType": "重庆省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 10,
+        "yanyu": 30,
+        "shuliang": 15,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "jiangxi-2026-tongkao",
+      "name": "2026年江西省考《行测》",
+      "province": "江西",
+      "examYear": 2026,
+      "examType": "江西省考统考",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 20,
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shanxi-2026-tongkao",
+      "name": "2026年山西省考《行测》",
+      "province": "山西",
+      "examYear": 2026,
+      "examType": "山西省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 20,
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "heilongjiang-2026-tongkao",
+      "name": "2026年黑龙江省考《行测》",
+      "province": "黑龙江",
+      "examYear": 2026,
+      "examType": "黑龙江省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 15,
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "jilin-2026-tongkao",
+      "name": "2026年吉林省考《行测》",
+      "province": "吉林",
+      "examYear": 2026,
+      "examType": "吉林省考统考",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 15,
+        "yanyu": 25,
+        "shuliang": 10,
+        "panduan": 25,
+        "ziliao": 10
+      }
+    },
+    {
+      "id": "guizhou-2026-tongkao",
+      "name": "2026年贵州省考《行测》",
+      "province": "贵州",
+      "examYear": 2026,
+      "examType": "贵州省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 26,
+        "shuliang": 14,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guokao-2025-fushengji",
+      "name": "2025年国考《行测》（副省级）",
+      "province": "国考",
+      "examYear": 2025,
+      "examType": "国考副省级",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 20,
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guokao-2025-dishiji",
+      "name": "2025年国考《行测》（地市级）",
+      "province": "国考",
+      "examYear": 2025,
+      "examType": "国考地市级",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 20,
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guokao-2025-xingzhengzhifa",
+      "name": "2025年国考《行测》（行政执法）",
+      "province": "国考",
+      "examYear": 2025,
+      "examType": "国考行政执法",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 20,
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "zhejiang-2025-a",
+      "name": "2025年浙江省考《行测》（A类）",
+      "province": "浙江",
+      "examYear": 2025,
+      "examType": "浙江省考A类",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "zhejiang-2025-b",
+      "name": "2025年浙江省考《行测》（B类）",
+      "province": "浙江",
+      "examYear": 2025,
+      "examType": "浙江省考B类",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "zhejiang-2025-c",
+      "name": "2025年浙江省考《行测》（C类）",
+      "province": "浙江",
+      "examYear": 2025,
+      "examType": "浙江省考C类",
+      "actualQuestions": 115,
+      "expectedQuestions": 115,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 30,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "jiangsu-2025-a",
+      "name": "2025年江苏省考《行测》（A类）",
+      "province": "江苏",
+      "examYear": 2025,
+      "examType": "江苏省考A类",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 45,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "jiangsu-2025-b",
+      "name": "2025年江苏省考《行测》（B类）",
+      "province": "江苏",
+      "examYear": 2025,
+      "examType": "江苏省考B类",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 45,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shenzhen-2025-tongkao",
+      "name": "2025年深圳市考《行测》",
+      "province": "深圳",
+      "examYear": 2025,
+      "examType": "深圳市考统考",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 15,
+        "panduan": 20,
+        "shuliang": 10,
+        "yanyu": 25,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "sichuan-2025-xuandiao",
+      "name": "2025年四川省考《行测》（选调生）",
+      "province": "四川",
+      "examYear": 2025,
+      "examType": "四川省考选调生",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 25,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "henan-2025-tongkao",
+      "name": "2025年河南省考《行测》",
+      "province": "河南",
+      "examYear": 2025,
+      "examType": "河南省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "yanyu": 30,
+        "shuliang": 15,
+        "panduan": 30,
+        "zhengzhi": 15,
+        "changshi": 15,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "hubei-2025-xuandiao",
+      "name": "2025年湖北省考《行测》（选调生）",
+      "province": "湖北",
+      "examYear": 2025,
+      "examType": "湖北省考选调生",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 25,
+        "yanyu": 20,
+        "shuliang": 20,
+        "panduan": 40,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "anhui-2025-tongkao",
+      "name": "2025年安徽省考《行测》",
+      "province": "安徽",
+      "examYear": 2025,
+      "examType": "安徽省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 15,
+        "shuliang": 15,
+        "yanyu": 25,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "liaoning-2025-tongkao",
+      "name": "2025年辽宁省考《行测》",
+      "province": "辽宁",
+      "examYear": 2025,
+      "examType": "辽宁省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "tianjin-2025-tongkao",
+      "name": "2025年天津省考《行测》",
+      "province": "天津",
+      "examYear": 2025,
+      "examType": "天津省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "shuliang": 15,
+        "yanyu": 25,
+        "changshi": 25,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "fujian-2025-tongkao",
+      "name": "2025年福建省考《行测》",
+      "province": "福建",
+      "examYear": 2025,
+      "examType": "福建省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 20,
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "hebei-2025-tongkao",
+      "name": "2025年河北省考《行测》",
+      "province": "河北",
+      "examYear": 2025,
+      "examType": "河北省考统考",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 20,
+        "changshi": 10,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "chongqing-2025-tongkao",
+      "name": "2025年重庆省考《行测》",
+      "province": "重庆",
+      "examYear": 2025,
+      "examType": "重庆省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 10,
+        "yanyu": 30,
+        "shuliang": 15,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "chongqing-2025-xuandiao",
+      "name": "2025年重庆省考《行测》（选调生）",
+      "province": "重庆",
+      "examYear": 2025,
+      "examType": "重庆省考选调生",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 20,
+        "shuliang": 20,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "jiangxi-2025-tongkao",
+      "name": "2025年江西省考《行测》",
+      "province": "江西",
+      "examYear": 2025,
+      "examType": "江西省考统考",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 20,
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shanxi-2025-tongkao",
+      "name": "2025年山西省考《行测》",
+      "province": "山西",
+      "examYear": 2025,
+      "examType": "山西省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 15,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "guizhou-2025-tongkao",
+      "name": "2025年贵州省考《行测》",
+      "province": "贵州",
+      "examYear": 2025,
+      "examType": "贵州省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 26,
+        "shuliang": 14,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "neimenggu-2025-tongkao",
+      "name": "2025年内蒙古省考《行测》",
+      "province": "内蒙古",
+      "examYear": 2025,
+      "examType": "内蒙古省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 15,
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "gansu-2025-tongkao",
+      "name": "2025年甘肃省考《行测》",
+      "province": "甘肃",
+      "examYear": 2025,
+      "examType": "甘肃省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "hainan-2025-tongkao",
+      "name": "2025年海南省考《行测》",
+      "province": "海南",
+      "examYear": 2025,
+      "examType": "海南省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 15,
+        "yanyu": 25,
+        "shuliang": 15,
+        "panduan": 25,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "xinjiang-bingtuan-2025-bingtuan",
+      "name": "2025年新疆省考《行测》（兵团）",
+      "province": "新疆",
+      "examYear": 2025,
+      "examType": "新疆省考兵团",
+      "actualQuestions": 115,
+      "expectedQuestions": 115,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guokao-2024-fushengji",
+      "name": "2024年国考《行测》（副省级）",
+      "province": "国考",
+      "examYear": 2024,
+      "examType": "国考副省级",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 40,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guokao-2024-dishiji",
+      "name": "2024年国考《行测》（地市级）",
+      "province": "国考",
+      "examYear": 2024,
+      "examType": "国考地市级",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guokao-2024-xingzhengzhifa",
+      "name": "2024年国考《行测》（行政执法）",
+      "province": "国考",
+      "examYear": 2024,
+      "examType": "国考行政执法",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "zhejiang-2024-a",
+      "name": "2024年浙江省考《行测》（A类）",
+      "province": "浙江",
+      "examYear": 2024,
+      "examType": "浙江省考A类",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "zhejiang-2024-b",
+      "name": "2024年浙江省考《行测》（B类）",
+      "province": "浙江",
+      "examYear": 2024,
+      "examType": "浙江省考B类",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "zhejiang-2024-c",
+      "name": "2024年浙江省考《行测》（C类）",
+      "province": "浙江",
+      "examYear": 2024,
+      "examType": "浙江省考C类",
+      "actualQuestions": 115,
+      "expectedQuestions": 115,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "jiangsu-2024-b",
+      "name": "2024年江苏省考《行测》（B类）",
+      "province": "江苏",
+      "examYear": 2024,
+      "examType": "江苏省考B类",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 25,
+        "shuliang": 20,
+        "panduan": 50,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shenzhen-2024-tongkao",
+      "name": "2024年深圳市考《行测》",
+      "province": "深圳",
+      "examYear": 2024,
+      "examType": "深圳市考统考",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "changshi": 25,
+        "panduan": 20,
+        "shuliang": 15,
+        "yanyu": 25,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "shandong-2024-tongkao",
+      "name": "2024年山东省考《行测》",
+      "province": "山东",
+      "examYear": 2024,
+      "examType": "山东省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "sichuan-2024-tongkao",
+      "name": "2024年四川省考《行测》",
+      "province": "四川",
+      "examYear": 2024,
+      "examType": "四川省考统考",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "henan-2024-tongkao",
+      "name": "2024年河南省考《行测》",
+      "province": "河南",
+      "examYear": 2024,
+      "examType": "河南省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "yanyu": 30,
+        "shuliang": 15,
+        "panduan": 40,
+        "changshi": 20,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "hubei-2024-tongkao",
+      "name": "2024年湖北省考《行测》",
+      "province": "湖北",
+      "examYear": 2024,
+      "examType": "湖北省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "hubei-2024-xuandiao",
+      "name": "2024年湖北省考《行测》（选调生）",
+      "province": "湖北",
+      "examYear": 2024,
+      "examType": "湖北省考选调生",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 40,
+        "yanyu": 12,
+        "shuliang": 10,
+        "panduan": 23,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "anhui-2024-tongkao",
+      "name": "2024年安徽省考《行测》",
+      "province": "安徽",
+      "examYear": 2024,
+      "examType": "安徽省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "shuliang": 15,
+        "yanyu": 25,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "liaoning-2024-tongkao",
+      "name": "2024年辽宁省考《行测》",
+      "province": "辽宁",
+      "examYear": 2024,
+      "examType": "辽宁省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "tianjin-2024-tongkao",
+      "name": "2024年天津省考《行测》",
+      "province": "天津",
+      "examYear": 2024,
+      "examType": "天津省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "shuliang": 15,
+        "yanyu": 25,
+        "changshi": 25,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "fujian-2024-tongkao",
+      "name": "2024年福建省考《行测》",
+      "province": "福建",
+      "examYear": 2024,
+      "examType": "福建省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "hebei-2024-tongkao",
+      "name": "2024年河北省考《行测》",
+      "province": "河北",
+      "examYear": 2024,
+      "examType": "河北省考统考",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shaanxi-2024-tongkao",
+      "name": "2024年陕西省考《行测》",
+      "province": "陕西",
+      "examYear": 2024,
+      "examType": "陕西省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "panduan": 30,
+        "shuliang": 10,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "chongqing-2024-tongkao",
+      "name": "2024年重庆省考《行测》",
+      "province": "重庆",
+      "examYear": 2024,
+      "examType": "重庆省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "chongqing-2024-xuandiao",
+      "name": "2024年重庆省考《行测》（选调生）",
+      "province": "重庆",
+      "examYear": 2024,
+      "examType": "重庆省考选调生",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 25,
+        "shuliang": 15,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "jiangxi-2024-tongkao",
+      "name": "2024年江西省考《行测》",
+      "province": "江西",
+      "examYear": 2024,
+      "examType": "江西省考统考",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 25,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shanxi-2024-tongkao",
+      "name": "2024年山西省考《行测》",
+      "province": "山西",
+      "examYear": 2024,
+      "examType": "山西省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "shanxi-2024-xianji",
+      "name": "2024年山西省考《行测》（县级卷）",
+      "province": "山西",
+      "examYear": 2024,
+      "examType": "山西省考县级卷",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 15,
+        "changshi": 20
+      }
+    },
+    {
+      "id": "heilongjiang-2024-tongkao",
+      "name": "2024年黑龙江省考《行测》",
+      "province": "黑龙江",
+      "examYear": 2024,
+      "examType": "黑龙江省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "guizhou-2024-tongkao",
+      "name": "2024年贵州省考《行测》",
+      "province": "贵州",
+      "examYear": 2024,
+      "examType": "贵州省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 32,
+        "shuliang": 13,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guangxi-2024-tongkao",
+      "name": "2024年广西省考《行测》",
+      "province": "广西",
+      "examYear": 2024,
+      "examType": "广西省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 10,
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "qinghai-2024-tongkao",
+      "name": "2024年青海省考《行测》",
+      "province": "青海",
+      "examYear": 2024,
+      "examType": "青海省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "guokao-2023-fushengji",
+      "name": "2023年国考《行测》（副省级）",
+      "province": "国考",
+      "examYear": 2023,
+      "examType": "国考副省级",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 40,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guokao-2023-dishiji",
+      "name": "2023年国考《行测》（地市级）",
+      "province": "国考",
+      "examYear": 2023,
+      "examType": "国考地市级",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guokao-2023-xingzhengzhifa",
+      "name": "2023年国考《行测》（行政执法）",
+      "province": "国考",
+      "examYear": 2023,
+      "examType": "国考行政执法",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "zhejiang-2023-a",
+      "name": "2023年浙江省考《行测》（A类）",
+      "province": "浙江",
+      "examYear": 2023,
+      "examType": "浙江省考A类",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "zhejiang-2023-b",
+      "name": "2023年浙江省考《行测》（B类）",
+      "province": "浙江",
+      "examYear": 2023,
+      "examType": "浙江省考B类",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 35,
+        "ziliao": 15,
+        "changshi": 20
+      }
+    },
+    {
+      "id": "zhejiang-2023-c",
+      "name": "2023年浙江省考《行测》（C类）",
+      "province": "浙江",
+      "examYear": 2023,
+      "examType": "浙江省考C类",
+      "actualQuestions": 115,
+      "expectedQuestions": 115,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "ziliao": 15,
+        "changshi": 20,
+        "shuliang": 15,
+        "yanyu": 30,
+        "panduan": 35
+      }
+    },
+    {
+      "id": "jiangsu-2023-a",
+      "name": "2023年江苏省考《行测》（A类）",
+      "province": "江苏",
+      "examYear": 2023,
+      "examType": "江苏省考A类",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 50,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "jiangsu-2023-b",
+      "name": "2023年江苏省考《行测》（B类）",
+      "province": "江苏",
+      "examYear": 2023,
+      "examType": "江苏省考B类",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 25,
+        "shuliang": 20,
+        "panduan": 50,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guangdong-2023-xiangzhen",
+      "name": "2023年广东省考《行测》（乡镇卷）",
+      "province": "广东",
+      "examYear": 2023,
+      "examType": "广东省考乡镇卷",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "yanyu": 10,
+        "changshi": 20,
+        "shuliang": 15,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "shenzhen-2023-tongkao",
+      "name": "2023年深圳市考《行测》",
+      "province": "深圳",
+      "examYear": 2023,
+      "examType": "深圳市考统考",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "changshi": 25,
+        "panduan": 20,
+        "shuliang": 15,
+        "yanyu": 25,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "shandong-2023-tongkao",
+      "name": "2023年山东省考《行测》",
+      "province": "山东",
+      "examYear": 2023,
+      "examType": "山东省考统考",
+      "actualQuestions": 90,
+      "expectedQuestions": 90,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "changshi": 10,
+        "yanyu": 25,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "sichuan-2023-tongkao",
+      "name": "2023年四川省考《行测》",
+      "province": "四川",
+      "examYear": 2023,
+      "examType": "四川省考统考",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "henan-2023-tongkao",
+      "name": "2023年河南省考《行测》",
+      "province": "河南",
+      "examYear": 2023,
+      "examType": "河南省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 40,
+        "changshi": 20,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "hubei-2023-tongkao",
+      "name": "2023年湖北省考《行测》",
+      "province": "湖北",
+      "examYear": 2023,
+      "examType": "湖北省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "hubei-2023-xuandiao",
+      "name": "2023年湖北省考《行测》（选调生）",
+      "province": "湖北",
+      "examYear": 2023,
+      "examType": "湖北省考选调生",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 48,
+        "yanyu": 12,
+        "shuliang": 10,
+        "panduan": 20,
+        "ziliao": 10
+      }
+    },
+    {
+      "id": "hunan-2023-tongkao",
+      "name": "2023年湖南省考《行测》",
+      "province": "湖南",
+      "examYear": 2023,
+      "examType": "湖南省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "anhui-2023-tongkao",
+      "name": "2023年安徽省考《行测》",
+      "province": "安徽",
+      "examYear": 2023,
+      "examType": "安徽省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "shuliang": 15,
+        "yanyu": 25,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "liaoning-2023-tongkao",
+      "name": "2023年辽宁省考《行测》",
+      "province": "辽宁",
+      "examYear": 2023,
+      "examType": "辽宁省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "tianjin-2023-tongkao",
+      "name": "2023年天津省考《行测》",
+      "province": "天津",
+      "examYear": 2023,
+      "examType": "天津省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "shuliang": 10,
+        "yanyu": 35,
+        "changshi": 20,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "fujian-2023-tongkao",
+      "name": "2023年福建省考《行测》",
+      "province": "福建",
+      "examYear": 2023,
+      "examType": "福建省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "hebei-2023-tongkao",
+      "name": "2023年河北省考《行测》",
+      "province": "河北",
+      "examYear": 2023,
+      "examType": "河北省考统考",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shaanxi-2023-tongkao",
+      "name": "2023年陕西省考《行测》",
+      "province": "陕西",
+      "examYear": 2023,
+      "examType": "陕西省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "panduan": 30,
+        "shuliang": 10,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "chongqing-2023-tongkao",
+      "name": "2023年重庆省考《行测》",
+      "province": "重庆",
+      "examYear": 2023,
+      "examType": "重庆省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "chongqing-2023-xuandiao",
+      "name": "2023年重庆省考《行测》（选调生）",
+      "province": "重庆",
+      "examYear": 2023,
+      "examType": "重庆省考选调生",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 10
+      }
+    },
+    {
+      "id": "jiangxi-2023-tongkao",
+      "name": "2023年江西省考《行测》",
+      "province": "江西",
+      "examYear": 2023,
+      "examType": "江西省考统考",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 25,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shanxi-2023-tongkao",
+      "name": "2023年山西省考《行测》",
+      "province": "山西",
+      "examYear": 2023,
+      "examType": "山西省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "heilongjiang-2023-tongkao",
+      "name": "2023年黑龙江省考《行测》",
+      "province": "黑龙江",
+      "examYear": 2023,
+      "examType": "黑龙江省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "jilin-2023-tongkao",
+      "name": "2023年吉林省考《行测》",
+      "province": "吉林",
+      "examYear": 2023,
+      "examType": "吉林省考统考",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 10
+      }
+    },
+    {
+      "id": "guizhou-2023-tongkao",
+      "name": "2023年贵州省考《行测》",
+      "province": "贵州",
+      "examYear": 2023,
+      "examType": "贵州省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 36,
+        "shuliang": 12,
+        "panduan": 32,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "guangxi-2023-tongkao",
+      "name": "2023年广西省考《行测》",
+      "province": "广西",
+      "examYear": 2023,
+      "examType": "广西省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 10,
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "gansu-2023-tongkao",
+      "name": "2023年甘肃省考《行测》",
+      "province": "甘肃",
+      "examYear": 2023,
+      "examType": "甘肃省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "qinghai-2023-tongkao",
+      "name": "2023年青海省考《行测》",
+      "province": "青海",
+      "examYear": 2023,
+      "examType": "青海省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "ningxia-2023-tongkao",
+      "name": "2023年宁夏省考《行测》",
+      "province": "宁夏",
+      "examYear": 2023,
+      "examType": "宁夏省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "hainan-2023-tongkao",
+      "name": "2023年海南省考《行测》",
+      "province": "海南",
+      "examYear": 2023,
+      "examType": "海南省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 25,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "guokao-2022-fushengji",
+      "name": "2022年国考《行测》（副省级）",
+      "province": "国考",
+      "examYear": 2022,
+      "examType": "国考副省级",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 40,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guokao-2022-dishiji",
+      "name": "2022年国考《行测》（地市级）",
+      "province": "国考",
+      "examYear": 2022,
+      "examType": "国考地市级",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guokao-2022-xingzhengzhifa",
+      "name": "2022年国考《行测》（行政执法）",
+      "province": "国考",
+      "examYear": 2022,
+      "examType": "国考行政执法",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "zhejiang-2022-a",
+      "name": "2022年浙江省考《行测》（A类）",
+      "province": "浙江",
+      "examYear": 2022,
+      "examType": "浙江省考A类",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "zhejiang-2022-c",
+      "name": "2022年浙江省考《行测》（C类）",
+      "province": "浙江",
+      "examYear": 2022,
+      "examType": "浙江省考C类",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "shuliang": 20,
+        "changshi": 15,
+        "yanyu": 30,
+        "ziliao": 15,
+        "panduan": 40
+      }
+    },
+    {
+      "id": "jiangsu-2022-a",
+      "name": "2022年江苏省考《行测》（A类）",
+      "province": "江苏",
+      "examYear": 2022,
+      "examType": "江苏省考A类",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 50,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "jiangsu-2022-b",
+      "name": "2022年江苏省考《行测》（B类）",
+      "province": "江苏",
+      "examYear": 2022,
+      "examType": "江苏省考B类",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 25,
+        "shuliang": 20,
+        "panduan": 50,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "jiangsu-2022-c",
+      "name": "2022年江苏省考《行测》（C类）",
+      "province": "江苏",
+      "examYear": 2022,
+      "examType": "江苏省考C类",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 45,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guangdong-2022-xiangzhen",
+      "name": "2022年广东省考《行测》（乡镇卷）",
+      "province": "广东",
+      "examYear": 2022,
+      "examType": "广东省考乡镇卷",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "yanyu": 10,
+        "changshi": 20,
+        "shuliang": 15,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "shenzhen-2022-tongkao",
+      "name": "2022年深圳市考《行测》",
+      "province": "深圳",
+      "examYear": 2022,
+      "examType": "深圳市考统考",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "changshi": 25,
+        "panduan": 20,
+        "shuliang": 15,
+        "yanyu": 25,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "sichuan-2022-tongkao",
+      "name": "2022年四川省考《行测》",
+      "province": "四川",
+      "examYear": 2022,
+      "examType": "四川省考统考",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "sichuan-2022-xiabannian",
+      "name": "2022年四川省考《行测》（下半年）",
+      "province": "四川",
+      "examYear": 2022,
+      "examType": "四川省考下半年",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 10,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "henan-2022-tongkao",
+      "name": "2022年河南省考《行测》",
+      "province": "河南",
+      "examYear": 2022,
+      "examType": "河南省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 40,
+        "changshi": 20,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "hubei-2022-tongkao",
+      "name": "2022年湖北省考《行测》",
+      "province": "湖北",
+      "examYear": 2022,
+      "examType": "湖北省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "hubei-2022-xuandiao",
+      "name": "2022年湖北省考《行测》（选调生）",
+      "province": "湖北",
+      "examYear": 2022,
+      "examType": "湖北省考选调生",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 48,
+        "yanyu": 12,
+        "shuliang": 10,
+        "panduan": 20,
+        "ziliao": 10
+      }
+    },
+    {
+      "id": "hunan-2022-tongkao",
+      "name": "2022年湖南省考《行测》",
+      "province": "湖南",
+      "examYear": 2022,
+      "examType": "湖南省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "anhui-2022-tongkao",
+      "name": "2022年安徽省考《行测》",
+      "province": "安徽",
+      "examYear": 2022,
+      "examType": "安徽省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "shuliang": 15,
+        "yanyu": 25,
+        "changshi": 20,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "liaoning-2022-tongkao",
+      "name": "2022年辽宁省考《行测》",
+      "province": "辽宁",
+      "examYear": 2022,
+      "examType": "辽宁省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "tianjin-2022-tongkao",
+      "name": "2022年天津省考《行测》",
+      "province": "天津",
+      "examYear": 2022,
+      "examType": "天津省考统考",
+      "actualQuestions": 90,
+      "expectedQuestions": 90,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "shuliang": 10,
+        "yanyu": 25,
+        "changshi": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "fujian-2022-tongkao",
+      "name": "2022年福建省考《行测》",
+      "province": "福建",
+      "examYear": 2022,
+      "examType": "福建省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "shaanxi-2022-tongkao",
+      "name": "2022年陕西省考《行测》",
+      "province": "陕西",
+      "examYear": 2022,
+      "examType": "陕西省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "panduan": 30,
+        "shuliang": 10,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "chongqing-2022-tongkao",
+      "name": "2022年重庆省考《行测》",
+      "province": "重庆",
+      "examYear": 2022,
+      "examType": "重庆省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "chongqing-2022-xuandiao",
+      "name": "2022年重庆省考《行测》（选调生）",
+      "province": "重庆",
+      "examYear": 2022,
+      "examType": "重庆省考选调生",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 10
+      }
+    },
+    {
+      "id": "jiangxi-2022-tongkao",
+      "name": "2022年江西省考《行测》",
+      "province": "江西",
+      "examYear": 2022,
+      "examType": "江西省考统考",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 25,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shanxi-2022-tongkao",
+      "name": "2022年山西省考《行测》",
+      "province": "山西",
+      "examYear": 2022,
+      "examType": "山西省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "heilongjiang-2022-tongkao",
+      "name": "2022年黑龙江省考《行测》",
+      "province": "黑龙江",
+      "examYear": 2022,
+      "examType": "黑龙江省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "jilin-2022-tongkao",
+      "name": "2022年吉林省考《行测》",
+      "province": "吉林",
+      "examYear": 2022,
+      "examType": "吉林省考统考",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 10
+      }
+    },
+    {
+      "id": "guizhou-2022-tongkao",
+      "name": "2022年贵州省考《行测》",
+      "province": "贵州",
+      "examYear": 2022,
+      "examType": "贵州省考统考",
+      "actualQuestions": 115,
+      "expectedQuestions": 115,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 38,
+        "shuliang": 12,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "neimenggu-2022-tongkao",
+      "name": "2022年内蒙古省考《行测》",
+      "province": "内蒙古",
+      "examYear": 2022,
+      "examType": "内蒙古省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "gansu-2022-tongkao",
+      "name": "2022年甘肃省考《行测》",
+      "province": "甘肃",
+      "examYear": 2022,
+      "examType": "甘肃省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "hainan-2022-tongkao",
+      "name": "2022年海南省考《行测》",
+      "province": "海南",
+      "examYear": 2022,
+      "examType": "海南省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "guokao-2021-fushengji",
+      "name": "2021年国考《行测》（副省级）",
+      "province": "国考",
+      "examYear": 2021,
+      "examType": "国考副省级",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 40,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guokao-2021-dishiji",
+      "name": "2021年国考《行测》（地市级）",
+      "province": "国考",
+      "examYear": 2021,
+      "examType": "国考地市级",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "zhejiang-2021-a",
+      "name": "2021年浙江省考《行测》（A类）",
+      "province": "浙江",
+      "examYear": 2021,
+      "examType": "浙江省考A类",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 25,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "zhejiang-2021-b",
+      "name": "2021年浙江省考《行测》（B类）",
+      "province": "浙江",
+      "examYear": 2021,
+      "examType": "浙江省考B类",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "shuliang": 25,
+        "yanyu": 30,
+        "ziliao": 15,
+        "panduan": 35
+      }
+    },
+    {
+      "id": "zhejiang-2021-c",
+      "name": "2021年浙江省考《行测》（C类）",
+      "province": "浙江",
+      "examYear": 2021,
+      "examType": "浙江省考C类",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "jiangsu-2021-a",
+      "name": "2021年江苏省考《行测》（A类）",
+      "province": "江苏",
+      "examYear": 2021,
+      "examType": "江苏省考A类",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 50,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "jiangsu-2021-b",
+      "name": "2021年江苏省考《行测》（B类）",
+      "province": "江苏",
+      "examYear": 2021,
+      "examType": "江苏省考B类",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 50,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "jiangsu-2021-c",
+      "name": "2021年江苏省考《行测》（C类）",
+      "province": "江苏",
+      "examYear": 2021,
+      "examType": "江苏省考C类",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 45,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guangdong-2021-xianji",
+      "name": "2021年广东省考《行测》（县级卷）",
+      "province": "广东",
+      "examYear": 2021,
+      "examType": "广东省考县级卷",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "yanyu": 10,
+        "changshi": 15,
+        "shuliang": 15,
+        "panduan": 45,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "guangdong-2021-xuandiao-zonghe",
+      "name": "2021年广东省考《行测》（选调生-综合行政能力）",
+      "province": "广东",
+      "examYear": 2021,
+      "examType": "广东省考选调生-综合行政能力",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "changshi": 40,
+        "yanyu": 35,
+        "panduan": 10,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "shandong-2021-tongkao",
+      "name": "2021年山东省考《行测》",
+      "province": "山东",
+      "examYear": 2021,
+      "examType": "山东省考统考",
+      "actualQuestions": 90,
+      "expectedQuestions": 90,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "changshi": 10,
+        "yanyu": 25,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "sichuan-2021-xiabannian",
+      "name": "2021年四川省考《行测》（下半年）",
+      "province": "四川",
+      "examYear": 2021,
+      "examType": "四川省考下半年",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "henan-2021-tongkao",
+      "name": "2021年河南省考《行测》",
+      "province": "河南",
+      "examYear": 2021,
+      "examType": "河南省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "yanyu": 30,
+        "changshi": 20,
+        "shuliang": 15,
+        "ziliao": 20,
+        "panduan": 35
+      }
+    },
+    {
+      "id": "hubei-2021-tongkao",
+      "name": "2021年湖北省考《行测》",
+      "province": "湖北",
+      "examYear": 2021,
+      "examType": "湖北省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "hubei-2021-xuandiao",
+      "name": "2021年湖北省考《行测》（选调生）",
+      "province": "湖北",
+      "examYear": 2021,
+      "examType": "湖北省考选调生",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 56,
+        "yanyu": 10,
+        "shuliang": 8,
+        "panduan": 16,
+        "ziliao": 10
+      }
+    },
+    {
+      "id": "hunan-2021-tongkao",
+      "name": "2021年湖南省考《行测》",
+      "province": "湖南",
+      "examYear": 2021,
+      "examType": "湖南省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "anhui-2021-tongkao",
+      "name": "2021年安徽省考《行测》",
+      "province": "安徽",
+      "examYear": 2021,
+      "examType": "安徽省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "shuliang": 15,
+        "yanyu": 25,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "liaoning-2021-tongkao",
+      "name": "2021年辽宁省考《行测》",
+      "province": "辽宁",
+      "examYear": 2021,
+      "examType": "辽宁省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "tianjin-2021-tongkao",
+      "name": "2021年天津省考《行测》",
+      "province": "天津",
+      "examYear": 2021,
+      "examType": "天津省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "shuliang": 10,
+        "yanyu": 35,
+        "changshi": 20,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "fujian-2021-tongkao",
+      "name": "2021年福建省考《行测》",
+      "province": "福建",
+      "examYear": 2021,
+      "examType": "福建省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "hebei-2021-tongkao",
+      "name": "2021年河北省考《行测》",
+      "province": "河北",
+      "examYear": 2021,
+      "examType": "河北省考统考",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shaanxi-2021-tongkao",
+      "name": "2021年陕西省考《行测》",
+      "province": "陕西",
+      "examYear": 2021,
+      "examType": "陕西省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "panduan": 30,
+        "shuliang": 10,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "chongqing-2021-tongkao",
+      "name": "2021年重庆省考《行测》",
+      "province": "重庆",
+      "examYear": 2021,
+      "examType": "重庆省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "shuliang": 10,
+        "yanyu": 40,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "chongqing-2021-xuandiao",
+      "name": "2021年重庆省考《行测》（选调生）",
+      "province": "重庆",
+      "examYear": 2021,
+      "examType": "重庆省考选调生",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 15,
+        "panduan": 30,
+        "ziliao": 10
+      }
+    },
+    {
+      "id": "jiangxi-2021-tongkao",
+      "name": "2021年江西省考《行测》",
+      "province": "江西",
+      "examYear": 2021,
+      "examType": "江西省考统考",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 25,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shanxi-2021-tongkao",
+      "name": "2021年山西省考《行测》",
+      "province": "山西",
+      "examYear": 2021,
+      "examType": "山西省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "heilongjiang-2021-gongjianfa",
+      "name": "2021年黑龙江省考《行测》（公检法）",
+      "province": "黑龙江",
+      "examYear": 2021,
+      "examType": "黑龙江省考公检法",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "heilongjiang-2021-tongkao",
+      "name": "2021年黑龙江省考《行测》",
+      "province": "黑龙江",
+      "examYear": 2021,
+      "examType": "黑龙江省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "jilin-2021-tongkao",
+      "name": "2021年吉林省考《行测》",
+      "province": "吉林",
+      "examYear": 2021,
+      "examType": "吉林省考统考",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 10
+      }
+    },
+    {
+      "id": "yunnan-2021-tongkao",
+      "name": "2021年云南省考《行测》",
+      "province": "云南",
+      "examYear": 2021,
+      "examType": "云南省考统考",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 25,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "guizhou-2021-tongkao",
+      "name": "2021年贵州省考《行测》",
+      "province": "贵州",
+      "examYear": 2021,
+      "examType": "贵州省考统考",
+      "actualQuestions": 115,
+      "expectedQuestions": 115,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 38,
+        "shuliang": 12,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guangxi-2021-tongkao",
+      "name": "2021年广西省考《行测》",
+      "province": "广西",
+      "examYear": 2021,
+      "examType": "广西省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 10,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 10
+      }
+    },
+    {
+      "id": "neimenggu-2021-tongkao",
+      "name": "2021年内蒙古省考《行测》",
+      "province": "内蒙古",
+      "examYear": 2021,
+      "examType": "内蒙古省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "gansu-2021-tongkao",
+      "name": "2021年甘肃省考《行测》",
+      "province": "甘肃",
+      "examYear": 2021,
+      "examType": "甘肃省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "qinghai-2021-tongkao",
+      "name": "2021年青海省考《行测》",
+      "province": "青海",
+      "examYear": 2021,
+      "examType": "青海省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "hainan-2021-tongkao",
+      "name": "2021年海南省考《行测》",
+      "province": "海南",
+      "examYear": 2021,
+      "examType": "海南省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "xinjiang-bingtuan-2021-bingtuan",
+      "name": "2021年新疆省考《行测》（兵团）",
+      "province": "新疆",
+      "examYear": 2021,
+      "examType": "新疆省考兵团",
+      "actualQuestions": 115,
+      "expectedQuestions": 115,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "xinjiang-bingtuan-2021-bingtuan-xingzhengzhifa",
+      "name": "2021年新疆省考《行测》（兵团-行政执法）",
+      "province": "新疆",
+      "examYear": 2021,
+      "examType": "新疆省考兵团-行政执法",
+      "actualQuestions": 115,
+      "expectedQuestions": 115,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guokao-2020-fushengji",
+      "name": "2020年国考《行测》（副省级）",
+      "province": "国考",
+      "examYear": 2020,
+      "examType": "国考副省级",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 40,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guokao-2020-dishiji",
+      "name": "2020年国考《行测》（地市级）",
+      "province": "国考",
+      "examYear": 2020,
+      "examType": "国考地市级",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "jiangsu-2020-a",
+      "name": "2020年江苏省考《行测》（A类）",
+      "province": "江苏",
+      "examYear": 2020,
+      "examType": "江苏省考A类",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 50,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "jiangsu-2020-b",
+      "name": "2020年江苏省考《行测》（B类）",
+      "province": "江苏",
+      "examYear": 2020,
+      "examType": "江苏省考B类",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 50,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "jiangsu-2020-c",
+      "name": "2020年江苏省考《行测》（C类）",
+      "province": "江苏",
+      "examYear": 2020,
+      "examType": "江苏省考C类",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 45,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guangdong-2020-xuandiao-zonghe",
+      "name": "2020年广东省考《行测》（选调生-综合行政能力）",
+      "province": "广东",
+      "examYear": 2020,
+      "examType": "广东省考选调生-综合行政能力",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "changshi": 40,
+        "yanyu": 35,
+        "panduan": 10,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "shenzhen-2020-xc1",
+      "name": "2020年深圳市考《行测》（行测1）",
+      "province": "深圳",
+      "examYear": 2020,
+      "examType": "深圳市考行测1",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "changshi": 20,
+        "panduan": 20,
+        "shuliang": 15,
+        "yanyu": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "shandong-2020-tongkao",
+      "name": "2020年山东省考《行测》",
+      "province": "山东",
+      "examYear": 2020,
+      "examType": "山东省考统考",
+      "actualQuestions": 90,
+      "expectedQuestions": 90,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "changshi": 10,
+        "yanyu": 25,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "sichuan-2020-tongkao",
+      "name": "2020年四川省考《行测》",
+      "province": "四川",
+      "examYear": 2020,
+      "examType": "四川省考统考",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "sichuan-2020-xiabannian",
+      "name": "2020年四川省考《行测》（下半年）",
+      "province": "四川",
+      "examYear": 2020,
+      "examType": "四川省考下半年",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 10,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "henan-2020-tongkao",
+      "name": "2020年河南省考《行测》",
+      "province": "河南",
+      "examYear": 2020,
+      "examType": "河南省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 40,
+        "changshi": 15,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "hubei-2020-tongkao",
+      "name": "2020年湖北省考《行测》",
+      "province": "湖北",
+      "examYear": 2020,
+      "examType": "湖北省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "hunan-2020-tongkao",
+      "name": "2020年湖南省考《行测》",
+      "province": "湖南",
+      "examYear": 2020,
+      "examType": "湖南省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "anhui-2020-tongkao",
+      "name": "2020年安徽省考《行测》",
+      "province": "安徽",
+      "examYear": 2020,
+      "examType": "安徽省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "shuliang": 15,
+        "yanyu": 25,
+        "changshi": 20,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "liaoning-2020-tongkao",
+      "name": "2020年辽宁省考《行测》",
+      "province": "辽宁",
+      "examYear": 2020,
+      "examType": "辽宁省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "tianjin-2020-tongkao",
+      "name": "2020年天津省考《行测》",
+      "province": "天津",
+      "examYear": 2020,
+      "examType": "天津省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "shuliang": 10,
+        "yanyu": 35,
+        "changshi": 20,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "fujian-2020-tongkao",
+      "name": "2020年福建省考《行测》",
+      "province": "福建",
+      "examYear": 2020,
+      "examType": "福建省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "hebei-2020-tongkao",
+      "name": "2020年河北省考《行测》",
+      "province": "河北",
+      "examYear": 2020,
+      "examType": "河北省考统考",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shaanxi-2020-tongkao",
+      "name": "2020年陕西省考《行测》",
+      "province": "陕西",
+      "examYear": 2020,
+      "examType": "陕西省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "chongqing-2020-tongkao",
+      "name": "2020年重庆省考《行测》",
+      "province": "重庆",
+      "examYear": 2020,
+      "examType": "重庆省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "chongqing-2020-xuandiao",
+      "name": "2020年重庆省考《行测》（选调生）",
+      "province": "重庆",
+      "examYear": 2020,
+      "examType": "重庆省考选调生",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 15,
+        "panduan": 30,
+        "ziliao": 10
+      }
+    },
+    {
+      "id": "jiangxi-2020-tongkao",
+      "name": "2020年江西省考《行测》",
+      "province": "江西",
+      "examYear": 2020,
+      "examType": "江西省考统考",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 25,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "jiangxi-2020-xianji",
+      "name": "2020年江西省考《行测》（县级卷）",
+      "province": "江西",
+      "examYear": 2020,
+      "examType": "江西省考县级卷",
+      "actualQuestions": 130,
+      "expectedQuestions": 130,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 25,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "jiangxi-2020-xiangzhen",
+      "name": "2020年江西省考《行测》（乡镇卷）",
+      "province": "江西",
+      "examYear": 2020,
+      "examType": "江西省考乡镇卷",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 25,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "shanxi-2020-tongkao",
+      "name": "2020年山西省考《行测》",
+      "province": "山西",
+      "examYear": 2020,
+      "examType": "山西省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15,
+        "changshi": 20
+      }
+    },
+    {
+      "id": "heilongjiang-2020-tongkao",
+      "name": "2020年黑龙江省考《行测》",
+      "province": "黑龙江",
+      "examYear": 2020,
+      "examType": "黑龙江省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 125,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "jilin-2020-tongkao",
+      "name": "2020年吉林省考《行测》",
+      "province": "吉林",
+      "examYear": 2020,
+      "examType": "吉林省考统考",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 10
+      }
+    },
+    {
+      "id": "yunnan-2020-tongkao",
+      "name": "2020年云南省考《行测》",
+      "province": "云南",
+      "examYear": 2020,
+      "examType": "云南省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "guizhou-2020-tongkao",
+      "name": "2020年贵州省考《行测》",
+      "province": "贵州",
+      "examYear": 2020,
+      "examType": "贵州省考统考",
+      "actualQuestions": 115,
+      "expectedQuestions": 115,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "guangxi-2020-tongkao",
+      "name": "2020年广西省考《行测》",
+      "province": "广西",
+      "examYear": 2020,
+      "examType": "广西省考统考",
+      "actualQuestions": 100,
+      "expectedQuestions": 100,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 10,
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 10
+      }
+    },
+    {
+      "id": "neimenggu-2020-gongan",
+      "name": "2020年内蒙古省考《行测》（公安）",
+      "province": "内蒙古",
+      "examYear": 2020,
+      "examType": "内蒙古省考公安",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "gansu-2020-tongkao",
+      "name": "2020年甘肃省考《行测》",
+      "province": "甘肃",
+      "examYear": 2020,
+      "examType": "甘肃省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 20,
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "qinghai-2020-a",
+      "name": "2020年青海省考《行测》（A类）",
+      "province": "青海",
+      "examYear": 2020,
+      "examType": "青海省考A类",
+      "actualQuestions": 135,
+      "expectedQuestions": 135,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 25,
+        "yanyu": 40,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "ningxia-2020-tongkao",
+      "name": "2020年宁夏省考《行测》",
+      "province": "宁夏",
+      "examYear": 2020,
+      "examType": "宁夏省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "hainan-2020-tongkao",
+      "name": "2020年海南省考《行测》",
+      "province": "海南",
+      "examYear": 2020,
+      "examType": "海南省考统考",
+      "actualQuestions": 110,
+      "expectedQuestions": 110,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 25,
+        "yanyu": 40,
+        "shuliang": 10,
+        "panduan": 25,
+        "ziliao": 10
+      }
+    },
+    {
+      "id": "xinjiang-2020-tongkao",
+      "name": "2020年新疆省考《行测》",
+      "province": "新疆",
+      "examYear": 2020,
+      "examType": "新疆省考统考",
+      "actualQuestions": 120,
+      "expectedQuestions": 120,
+      "isComplete": true,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 25,
+        "yanyu": 25,
+        "shuliang": 20,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    }
+  ],
+  "honestSupplementPaperList": [
+    {
+      "id": "guangdong-2026-tongkao",
+      "name": "2026年广东省考《行测》",
+      "province": "广东",
+      "examYear": 2026,
+      "examType": "广东省考统考",
+      "actualQuestions": 84,
+      "expectedQuestions": 90,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "zhengzhi": 4,
+        "changshi": 5,
+        "yanyu": 15,
+        "shuliang": 15,
+        "panduan": 25,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shanghai-2026-tongkao",
+      "name": "2026年上海省考《行测》",
+      "province": "上海",
+      "examYear": 2026,
+      "examType": "上海省考统考",
+      "actualQuestions": 115,
+      "expectedQuestions": 130,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "yanyu": 25,
+        "panduan": 25,
+        "changshi": 20,
+        "shuliang": 10,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "yunnan-2026-tongkao",
+      "name": "2026年云南省考《行测》",
+      "province": "云南",
+      "examYear": 2026,
+      "examType": "云南省考统考",
+      "actualQuestions": 109,
+      "expectedQuestions": 110,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 30,
+        "shuliang": 10,
+        "panduan": 34,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "guangxi-2026-tongkao",
+      "name": "2026年广西省考《行测》",
+      "province": "广西",
+      "examYear": 2026,
+      "examType": "广西省考统考",
+      "actualQuestions": 105,
+      "expectedQuestions": 110,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 28,
+        "shuliang": 10,
+        "panduan": 29,
+        "ziliao": 18
+      }
+    },
+    {
+      "id": "neimenggu-2026-tongkao",
+      "name": "2026年内蒙古省考《行测》",
+      "province": "内蒙古",
+      "examYear": 2026,
+      "examType": "内蒙古省考统考",
+      "actualQuestions": 121,
+      "expectedQuestions": 125,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 13,
+        "yanyu": 35,
+        "shuliang": 10,
+        "panduan": 33,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "gansu-2026-tongkao",
+      "name": "2026年甘肃省考《行测》",
+      "province": "甘肃",
+      "examYear": 2026,
+      "examType": "甘肃省考统考",
+      "actualQuestions": 118,
+      "expectedQuestions": 120,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 34,
+        "shuliang": 15,
+        "panduan": 34,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "qinghai-2026-tongkao",
+      "name": "2026年青海省考《行测》",
+      "province": "青海",
+      "examYear": 2026,
+      "examType": "青海省考统考",
+      "actualQuestions": 118,
+      "expectedQuestions": 120,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 10,
+        "yanyu": 30,
+        "shuliang": 15,
+        "panduan": 33,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "ningxia-2026-tongkao",
+      "name": "2026年宁夏省考《行测》",
+      "province": "宁夏",
+      "examYear": 2026,
+      "examType": "宁夏省考统考",
+      "actualQuestions": 118,
+      "expectedQuestions": 120,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 17,
+        "yanyu": 22,
+        "shuliang": 13,
+        "panduan": 31,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "hainan-2026-tongkao",
+      "name": "2026年海南省考《行测》",
+      "province": "海南",
+      "examYear": 2026,
+      "examType": "海南省考统考",
+      "actualQuestions": 105,
+      "expectedQuestions": 110,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 14,
+        "yanyu": 23,
+        "shuliang": 15,
+        "panduan": 24,
+        "ziliao": 14
+      }
+    },
+    {
+      "id": "xinjiang-2026-tongkao",
+      "name": "2026年新疆省考《行测》",
+      "province": "新疆",
+      "examYear": 2026,
+      "examType": "新疆省考统考",
+      "actualQuestions": 109,
+      "expectedQuestions": 115,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 9,
+        "changshi": 10,
+        "yanyu": 25,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "guangdong-2025-tongkao",
+      "name": "2025年广东省考《行测》",
+      "province": "广东",
+      "examYear": 2025,
+      "examType": "广东省考统考",
+      "actualQuestions": 84,
+      "expectedQuestions": 90,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 90,
+      "modules": {
+        "zhengzhi": 4,
+        "changshi": 5,
+        "yanyu": 15,
+        "shuliang": 15,
+        "panduan": 25,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shandong-2025-tongkao",
+      "name": "2025年山东省考《行测》",
+      "province": "山东",
+      "examYear": 2025,
+      "examType": "山东省考统考",
+      "actualQuestions": 113,
+      "expectedQuestions": 120,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 10,
+        "changshi": 10,
+        "yanyu": 29,
+        "shuliang": 10,
+        "panduan": 34,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shanghai-2025-a",
+      "name": "2025年上海省考《行测》（A类）",
+      "province": "上海",
+      "examYear": 2025,
+      "examType": "上海省考A类",
+      "actualQuestions": 122,
+      "expectedQuestions": 130,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 20,
+        "changshi": 22,
+        "yanyu": 25,
+        "panduan": 30,
+        "shuliang": 13,
+        "ziliao": 12
+      }
+    },
+    {
+      "id": "shanghai-2025-b",
+      "name": "2025年上海省考《行测》（B类）",
+      "province": "上海",
+      "examYear": 2025,
+      "examType": "上海省考B类",
+      "actualQuestions": 122,
+      "expectedQuestions": 130,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 20,
+        "changshi": 22,
+        "yanyu": 25,
+        "panduan": 30,
+        "shuliang": 13,
+        "ziliao": 12
+      }
+    },
+    {
+      "id": "hubei-2025-tongkao",
+      "name": "2025年湖北省考《行测》",
+      "province": "湖北",
+      "examYear": 2025,
+      "examType": "湖北省考统考",
+      "actualQuestions": 123,
+      "expectedQuestions": 125,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 13,
+        "changshi": 10,
+        "yanyu": 30,
+        "shuliang": 15,
+        "panduan": 35,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "shaanxi-2025-tongkao",
+      "name": "2025年陕西省考《行测》",
+      "province": "陕西",
+      "examYear": 2025,
+      "examType": "陕西省考统考",
+      "actualQuestions": 119,
+      "expectedQuestions": 120,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 10,
+        "yanyu": 34,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "heilongjiang-2025-tongkao",
+      "name": "2025年黑龙江省考《行测》",
+      "province": "黑龙江",
+      "examYear": 2025,
+      "examType": "黑龙江省考统考",
+      "actualQuestions": 119,
+      "expectedQuestions": 120,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "zhengzhi": 15,
+        "changshi": 15,
+        "yanyu": 34,
+        "shuliang": 10,
+        "panduan": 30,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "jiangsu-2024-a",
+      "name": "2024年江苏省考《行测》（A类）",
+      "province": "江苏",
+      "examYear": 2024,
+      "examType": "江苏省考A类",
+      "actualQuestions": 131,
+      "expectedQuestions": 135,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 30,
+        "shuliang": 20,
+        "panduan": 46,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "hunan-2024-tongkao",
+      "name": "2024年湖南省考《行测》",
+      "province": "湖南",
+      "examYear": 2024,
+      "examType": "湖南省考统考",
+      "actualQuestions": 119,
+      "expectedQuestions": 120,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 15,
+        "yanyu": 39,
+        "shuliang": 10,
+        "panduan": 40,
+        "ziliao": 15
+      }
+    },
+    {
+      "id": "beijing-2022-tongkao",
+      "name": "2022年北京省考《行测》",
+      "province": "北京",
+      "examYear": 2022,
+      "examType": "北京省考统考",
+      "actualQuestions": 125,
+      "expectedQuestions": 135,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 25,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    },
+    {
+      "id": "beijing-2021-qujiyishang",
+      "name": "2021年北京省考《行测》（区级及以上）",
+      "province": "北京",
+      "examYear": 2021,
+      "examType": "北京省考区级及以上",
+      "actualQuestions": 125,
+      "expectedQuestions": 135,
+      "isComplete": false,
+      "hasImages": true,
+      "durationMinutes": 120,
+      "modules": {
+        "changshi": 25,
+        "yanyu": 35,
+        "shuliang": 15,
+        "panduan": 30,
+        "ziliao": 20
+      }
+    }
+  ]
+}

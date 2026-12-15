@@ -1,0 +1,79 @@
+appId: com.gongkaobrain.desktop
+productName: 考公智脑
+copyright: Copyright © 2026 GongKao Brain
+
+directories:
+  output: dist
+
+asar: true
+
+files:
+  - main.js
+  - preload.js
+  - package.json
+
+extraResources:
+  - from: ../.next/standalone
+    to: standalone
+    filter:
+      - "**/*"
+      - "!data/**"
+      - "!.git/**"
+  - from: ../.next/static
+    to: standalone/.next/static
+  - from: ../public
+    to: standalone/public
+  - from: ../data
+    to: data
+    filter:
+      - "gongkao-brain.db"
+      - "open-bank/*.json"
+
+mac:
+  category: public.app-category.education
+  icon: ../public/icons/icon-512.png
+  hardenedRuntime: true
+  gatekeeperAssess: false
+  artifactName: "GongKaoBrain-${version}-mac-${arch}.${ext}"
+  target:
+    - target: dmg
+      arch:
+        - arm64
+        - x64
+    - target: zip
+      arch:
+        - arm64
+        - x64
+
+dmg:
+  title: "考公智脑 安装映像"
+  contents:
+    - x: 140
+      y: 180
+    - x: 410
+      y: 180
+      type: link
+      path: /Applications
+
+win:
+  icon: ../public/icons/icon-512.png
+  artifactName: "GongKaoBrain-${version}-win-${arch}.${ext}"
+  target:
+    - target: nsis
+      arch:
+        - x64
+    - target: portable
+      arch:
+        - x64
+
+nsis:
+  oneClick: false
+  perMachine: false
+  allowToChangeInstallationDirectory: true
+  createDesktopShortcut: true
+  createStartMenuShortcut: true
+  shortcutName: 考公智脑
+  artifactName: "GongKaoBrain-${version}-win-${arch}-setup.${ext}"
+
+portable:
+  artifactName: "GongKaoBrain-${version}-win-${arch}-portable.${ext}"

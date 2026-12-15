@@ -1,0 +1,240 @@
+{
+  "schemaVersion": "4.0.0-honest-multiyear",
+  "generatedAt": "2026-12-15T14:42:06Z",
+  "totalPosts": 152706,
+  "deduplicatedRemoved": 0,
+  "fakeIdenticalMultiYear": 0,
+  "exactCutoffPosts": 56512,
+  "multiYearExactCutoffPosts": 5150,
+  "threeYearExactCutoffPosts": 1549,
+  "twoYearExactCutoffPosts": 3601,
+  "oneYearExactCutoffPosts": 51362,
+  "estimatedBenchmarkPosts": 96194,
+  "realMultiYearDiffPosts": 5136,
+  "exactApplicantPosts": 59068,
+  "uniqueCities": 367,
+  "provincesCovered": 31,
+  "zeroFabricationPolicy": "严禁复制单年进面分填平缺失年份！每岗均提供真实历年结构 realCutoffs(y2024/y2025/y2026/recordedYears/latestYear/isEstimated/provenanceLabel)：缺失年份严格置 null（旧字段 interviewCutoff2024/2023 无真实数据时置 0）；跨年匹配强制执行同部门+同职位+同城市校验，杜绝顺序职位代码跨年串岗；新增岗或官方未公开逐岗分省份透明标记 isEstimated=true 与“同系统同层级参考线”。",
+  "scoreNormalizationPolicy": "全部进面最低分统一归口至双科200分制(行测100+申论100)以支持选岗罗盘冲/稳/保跨省横向比对：百分制折算省(皖/豫/鄂/湘/鲁/辽/滇/黔/晋/青/黑/粤)及含专业科目百分制岗位按原始分×2或行测+申论直加归口；300分制省(陕/宁/藏及江西三科公安/财经岗)按×2/3归口；所有原始分值、分项与折算规则均完整保留在单岗 notes 中。",
+  "sources": [
+    {
+      "name": "xiangccookie/kaogong-xuangang",
+      "url": "https://github.com/xiangccookie/kaogong-xuangang",
+      "files": [
+        "选岗总表/国考选岗总表_2027年度.xlsx"
+      ],
+      "yearsCovered": [
+        2026,
+        2027
+      ],
+      "content": "2027年度国家公务员考试全量19,426个官方职位，含逐岗过审人数、报录比与2026官方进面最低分"
+    },
+    {
+      "name": "@ha7ch/kaogong-pro (v0.9.3 / GitHub: HA7CH/kaogong-pro)",
+      "version": "0.9.3",
+      "url": "https://github.com/HA7CH/kaogong-pro",
+      "npmTarball": "https://registry.npmjs.org/@ha7ch/kaogong-pro/-/kaogong-pro-0.9.3.tgz",
+      "yearsCovered": [
+        2024,
+        2025,
+        2026
+      ],
+      "content": "国考2024-2026唯一职位三年精确进面分 + 全国22省2026最新及6省2025完整官方省考职位表 + 25+省逐岗进面分/行测申论分项/报名人数/官方控制线"
+    },
+    {
+      "name": "XxPuan/XxPuan.github.io",
+      "url": "https://github.com/XxPuan/XxPuan.github.io",
+      "files": [
+        "job-data-gk.js",
+        "job-data-sk.js",
+        "job-data-sh.js",
+        "job-data-tj.js"
+      ],
+      "yearsCovered": [
+        2026,
+        2027
+      ],
+      "content": "2027国考12位官方职位代码与省市工作地映射、2027江苏省考5,725岗全量(含2026进面分并与2025跨年对齐)、2027上海市考1,091岗全量(含2026进面区间)、2027天津市考976岗全量"
+    }
+  ],
+  "coverageSummary": {
+    "byExamYear": {
+      "2025": 32607,
+      "2026": 92881,
+      "2027": 27218
+    },
+    "byRecordedYears": {
+      "0": 96194,
+      "1": 51362,
+      "2": 3601,
+      "3": 1549
+    },
+    "byProvenance": {
+      "同系统同层级参考线": 96194,
+      "2026 官方实录": 30361,
+      "2025 官方实录": 20883,
+      "25-26 两年官方实录": 2213,
+      "24-26 三年官方实录": 1549,
+      "24/26 两年官方实录": 1289,
+      "2024 官方实录": 118,
+      "24-25 两年官方实录": 99
+    },
+    "byExam": {
+      "2027国家公务员考试": 19426,
+      "2026广东省考": 9344,
+      "2026河南省考": 7509,
+      "2026湖南省考": 7110,
+      "2026云南省考": 6940,
+      "2025辽宁省考": 6586,
+      "2026河北省考": 6487,
+      "2025黑龙江省考": 6427,
+      "2026山东省考": 6195,
+      "2027江苏省考": 5725,
+      "2026湖北省考": 5224,
+      "2025山西省考": 5198,
+      "2025陕西省考": 5081,
+      "2025甘肃省考": 4866,
+      "2026四川省考": 4781,
+      "2025贵州省考": 4449,
+      "2026江西省考": 4409,
+      "2026内蒙古省考": 4168,
+      "2026吉林省考": 4105,
+      "2026福建省考": 4083,
+      "2026浙江省考": 4004,
+      "2026安徽省考": 3784,
+      "2026广西省考": 3358,
+      "2026重庆市考": 3223,
+      "2026新疆省考": 3010,
+      "2026北京市考": 1690,
+      "2026海南省考": 1211,
+      "2027上海市考": 1091,
+      "2026青海省考": 1061,
+      "2027天津市考": 976,
+      "2026宁夏省考": 757,
+      "2026西藏省考": 428
+    },
+    "byRegionLevel": {
+      "基层/县乡": 91496,
+      "市直": 57146,
+      "省直": 3584,
+      "中央/部委": 480
+    },
+    "byEducation": {
+      "本科及以上": 130274,
+      "硕士及以上": 13654,
+      "大专及以上": 8778
+    },
+    "bySource": {
+      "kaogong-pro": 125488,
+      "xuangang+xxpuan+kaogong-pro": 19426,
+      "xxpuan": 7650,
+      "xxpuan+kaogong-pro": 142
+    },
+    "uniqueCities": 367,
+    "topCities": {
+      "郑州市": 5344,
+      "哈尔滨市": 4516,
+      "武汉市": 3694,
+      "重庆市": 3507,
+      "南昌市": 3063,
+      "福州市": 2988,
+      "杭州市": 2873,
+      "长春市": 2857,
+      "北京市": 2365,
+      "广州市": 1658,
+      "上海市": 1519,
+      "昆明市": 1444,
+      "沈阳市": 1207,
+      "天津市": 1159,
+      "石家庄市": 1149,
+      "保定市": 922,
+      "乌鲁木齐市": 911,
+      "西安市": 905,
+      "宝鸡市": 885,
+      "成都市": 857,
+      "济南市": 850,
+      "长沙市": 801,
+      "南京市": 793,
+      "深圳市": 789,
+      "邯郸市": 784,
+      "兰州市": 783,
+      "湛江市": 781,
+      "大连市": 761,
+      "烟台市": 752,
+      "南宁市": 750
+    },
+    "freshGradOnlyCount": 21167,
+    "partyMemberOnlyCount": 13468,
+    "minExpRequiredCount": 11049,
+    "cutoffRangeLatest": {
+      "min": 76.7,
+      "median": 126.7,
+      "avg": 126.2,
+      "max": 178.7
+    },
+    "competitionRatioRange": {
+      "min": 0.5,
+      "median": 48,
+      "max": 5612
+    }
+  },
+  "lastImportedAt": "2026-12-15T14:42:17.129Z",
+  "sqliteTarget": "data/gongkao-brain.db#custom_posts",
+  "sqliteTotalPostCount": 152706,
+  "sqliteVerifiedRealPostCount": 152706,
+  "sqliteFakeIdenticalMultiYear": 0,
+  "sqliteRealDiffPosts": 5136,
+  "sqliteExamYearDistribution": {
+    "2025": 32607,
+    "2026": 92881,
+    "2027": 27218
+  },
+  "sqliteRecordedYearsDistribution": {
+    "0": 96194,
+    "1": 51362,
+    "2": 3601,
+    "3": 1549
+  },
+  "provinceDistribution": {
+    "国家公务员": 19426,
+    "广东": 9344,
+    "河南": 7509,
+    "湖南": 7110,
+    "云南": 6940,
+    "辽宁": 6586,
+    "河北": 6487,
+    "黑龙江": 6427,
+    "山东": 6195,
+    "江苏": 5725,
+    "湖北": 5224,
+    "山西": 5198,
+    "陕西": 5081,
+    "甘肃": 4866,
+    "四川": 4781,
+    "贵州": 4449,
+    "江西": 4409,
+    "内蒙古": 4168,
+    "吉林": 4105,
+    "福建": 4083,
+    "浙江": 4004,
+    "安徽": 3784,
+    "广西": 3358,
+    "重庆": 3223,
+    "新疆": 3010,
+    "北京": 1690,
+    "海南": 1211,
+    "上海": 1091,
+    "青海": 1061,
+    "天津": 976,
+    "宁夏": 757,
+    "西藏": 428
+  },
+  "queryBenchmarksMs": {
+    "GROUP BY province (idx_cp_province)": 5.39,
+    "2026/2027 最新 + 多年真实实录 Top24": 8.98,
+    "国考+本科+稳妥岗 Top24 (indexed)": 0.14,
+    "浙江+非应届+群众 Top24 (indexed)": 0.01,
+    "全库分档统计 tierCounts (idx_cp_score_cov)": 23.26,
+    "全库稳妥岗按竞争比 Top24 (idx_cp_ratio)": 8.19
+  }
+}

@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+desktop/node_modules/
+
+# Next.js & build outputs
+.next/
+out/
+dist/
+desktop/dist/
+dist-mobile/
+tsconfig.tsbuildinfo
+
+# Local SQLite databases & generated HD exam image cache (rebuild via npm run db:rebuild)
+data/gongkao-brain.db
+data/gongkao-brain.db-*
+data/*.db
+data/*.db-wal
+data/*.db-shm
+public/exam-assets/
+
+# Native mobile generated projects (generated via Capacitor 7)
+android/
+ios/
+
+# Environment & secrets
+.env
+.env.*
+.env*.local
+
+# Logs & OS clutter
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Temporary data & script caches
+_tmp_*
+**/_tmp_*
+scripts/__pycache__/
+**/__pycache__/
+*.pyc

@@ -1,0 +1,39 @@
+{
+  "name": "gongkao-brain",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev --port 3000",
+    "build": "next build",
+    "build:standalone": "node -e \"process.env.NEXT_BUILD_STANDALONE='1'; require('child_process').execSync('npx next build', { stdio: 'inherit' })\"",
+    "start": "next start --port 3000",
+    "typecheck": "tsc --noEmit",
+    "db:clean": "node -e \"const fs=require('fs'); for (const f of ['data/gongkao-brain.db','data/gongkao-brain.db-wal','data/gongkao-brain.db-shm']) { if (fs.existsSync(f)) { fs.rmSync(f,{force:true}); console.log('[db:clean] removed', f); } }\"",
+    "db:rebuild": "node scripts/import-mega-bank.mjs && node scripts/build-complete-papers.mjs && node scripts/import-github-shenlun.mjs --from-json && node -e \"const fs=require('fs'), {execFileSync}=require('child_process'); const script=fs.existsSync('data/open-bank/_tmp_mega_posts.ndjson') ? 'scripts/import-mega-posts.mjs' : 'scripts/import-real-posts.mjs'; execFileSync(process.execPath, [script], {stdio:'inherit'});\"",
+    "desktop:install": "npm --prefix desktop install",
+    "desktop:dev": "npm --prefix desktop run dev",
+    "desktop:build:mac": "npm run build:standalone && npm --prefix desktop install && npm --prefix desktop run build:mac",
+    "desktop:build:win": "npm run build:standalone && npm --prefix desktop install && npm --prefix desktop run build:win",
+    "mobile:prepare": "npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7 @capacitor/ios@^7 && npx cap sync"
+  },
+  "dependencies": {
+    "@types/three": "^0.187.0",
+    "clsx": "^2.1.1",
+    "lucide-react": "^0.511.0",
+    "next": "^16.1.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "recharts": "^3.1.0",
+    "tailwind-merge": "^3.3.0",
+    "three": "^0.187.0",
+    "ts-fsrs": "^5.2.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/postcss": "^4.1.0",
+    "@types/node": "^22.15.0",
+    "@types/react": "^19.1.0",
+    "@types/react-dom": "^19.1.0",
+    "tailwindcss": "^4.1.0",
+    "typescript": "^5.8.0"
+  }
+}
