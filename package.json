@@ -15,7 +15,8 @@
     "desktop:dev": "npm --prefix desktop run dev",
     "desktop:build:mac": "npm run build:standalone && npm --prefix desktop install && npm --prefix desktop run build:mac",
     "desktop:build:win": "npm run build:standalone && npm --prefix desktop install && npm --prefix desktop run build:win",
-    "mobile:prepare": "npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7 @capacitor/ios@^7 && npx cap sync"
+    "mobile:prepare": "npm install --no-save @capacitor/core@^7 @capacitor/cli@^7 @capacitor/android@^7 @capacitor/ios@^7 && npx cap sync",
+    "capacitor:sync:after": "node scripts/configure-mobile-native.mjs"
   },
   "dependencies": {
     "@types/three": "^0.187.0",

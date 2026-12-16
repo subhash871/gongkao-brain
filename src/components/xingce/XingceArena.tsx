@@ -3109,7 +3109,7 @@ export function XingceArena() {
           />
 
           {/* Drawer Sheet */}
-          <aside className="relative z-10 flex h-full max-md:pt-[env(safe-area-inset-top)] max-md:pb-[env(safe-area-inset-bottom)] w-full max-w-lg flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-float)]">
+          <aside className="relative z-10 flex h-full max-md:pt-[var(--safe-top)] max-md:pb-[var(--safe-bottom)] w-full max-w-lg flex-col border-l border-[var(--border-subtle)] bg-[var(--bg-surface)] shadow-[var(--shadow-float)]">
             {/* Drawer Header */}
             <div className="flex items-start justify-between gap-3 border-b border-[var(--border-subtle)] px-5 py-4">
               <div>

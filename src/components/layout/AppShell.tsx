@@ -49,7 +49,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   }, [pathname, mobile]);
 
   useEffect(() => {
-    const color = theme === "dark" ? "#0E1116" : "#F7F5F0";
+    const resolvedTheme = document.documentElement.dataset.theme === "dark" ? "dark" : "paper";
+    const color = resolvedTheme === "dark" ? "#0E1116" : "#F7F5F0";
+    document.documentElement.style.backgroundColor = color;
+    document.body.style.backgroundColor = color;
     const tags = document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
     if (!tags.length) {
       const tag = document.createElement("meta");
@@ -58,6 +61,17 @@ export function AppShell({ children }: { children: ReactNode }) {
       document.head.appendChild(tag);
     } else {
       tags.forEach(tag => { tag.content = color; });
+    }
+    try {
+      const w = window as unknown as {
+        __GONGKAO_NATIVE_UI__?: { setSystemTheme?: (nextTheme: string, bgHex: string) => void; requestInsets?: () => void };
+        webkit?: { messageHandlers?: { gongkaoNativeTheme?: { postMessage: (payload: { theme: string; color: string }) => void } } };
+      };
+      w.__GONGKAO_NATIVE_UI__?.setSystemTheme?.(resolvedTheme, color);
+      w.__GONGKAO_NATIVE_UI__?.requestInsets?.();
+      w.webkit?.messageHandlers?.gongkaoNativeTheme?.postMessage?.({ theme: resolvedTheme, color });
+    } catch {
+      /* Native bridge is optional outside Capacitor WebView. */
     }
   }, [theme, pathname]);
 

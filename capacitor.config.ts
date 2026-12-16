@@ -24,6 +24,7 @@ interface CapacitorConfig {
     backgroundColor?: string;
     captureInput?: boolean;
     webContentsDebuggingEnabled?: boolean;
+    adjustMarginsForEdgeToEdge?: "auto" | "force" | "disable";
   };
   ios?: {
     contentInset?: "automatic" | "scrollableAxes" | "never" | "always";
@@ -71,9 +72,10 @@ const config: CapacitorConfig = {
     backgroundColor: "#F7F5F0",
     captureInput: true,
     webContentsDebuggingEnabled: false,
+    adjustMarginsForEdgeToEdge: "disable",
   },
   ios: {
-    contentInset: "automatic",
+    contentInset: "never",
     scrollEnabled: true,
     preferredContentMode: "mobile",
     backgroundColor: "#F7F5F0",
@@ -84,14 +86,14 @@ const config: CapacitorConfig = {
       enabled: true,
     },
     StatusBar: {
-      overlaysWebView: false,
-      style: "DARK",
-      backgroundColor: "#1B3B6F",
+      overlaysWebView: true,
+      style: "LIGHT",
+      backgroundColor: "#F7F5F0",
     },
     SplashScreen: {
-      launchShowDuration: 800,
+      launchShowDuration: 600,
       launchAutoHide: true,
-      backgroundColor: "#1B3B6F",
+      backgroundColor: "#F7F5F0",
       androidScaleType: "CENTER_CROP",
       showSpinner: false,
       splashFullScreen: false,
