@@ -13,6 +13,7 @@
  * 用法：
  *   node scripts/import-mega-bank.mjs              # 自动克隆(如不存在)、清洗去重、入库 SQLite、生成清单并清理临时目录
  *   node scripts/import-mega-bank.mjs --keep-tmp   # 保留临时克隆目录以便调试
+ *   node scripts/import-mega-bank.mjs --reuse-for-papers  # 保留原卷仓库，供 build-complete-papers.mjs 复用和清理
  *   node scripts/import-mega-bank.mjs --min-year 2008  # 指定最早年份（默认 2008 全量）
  */
 
@@ -21,7 +22,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
-import { ensureRepoReady } from "./_repo-fetch.mjs";
+import { ensureGongkaoNaoku, ensureGwyZhenti } from "./_repo-fetch.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,7 +40,11 @@ const TMP_BASE_DIR = process.env.GONGKAO_TMP_DIR?.trim()
 const MANIFEST_PATH = path.join(path.dirname(DB_PATH), "mega-bank-manifest.json");
 
 const TMP_NAOKU_DIR = path.join(TMP_BASE_DIR, "_tmp_naoku");
-const TMP_PZ_DIR = path.join(TMP_BASE_DIR, "_tmp_pz");
+// 连续构建原卷时，第二个脚本会复用并清理同一份源码。
+const reuseForPapers = process.argv.includes("--reuse-for-papers");
+const TMP_PZ_DIR = reuseForPapers
+  ? path.join(TMP_BASE_DIR, "_tmp_complete_papers", "gwy-zhenti")
+  : path.join(TMP_BASE_DIR, "_tmp_pz");
 
 const OPTION_KEYS = ["A", "B", "C", "D"];
 const VALID_MODULES = ["zhengzhi", "changshi", "yanyu", "shuliang", "panduan", "ziliao"];
@@ -666,10 +671,6 @@ function cleanFastSolve(explanation) {
 }
 
 // ==================== 克隆与分片合并工具 ====================
-
-async function ensureCloned(repoUrl, targetDir) {
-  await ensureRepoReady(repoUrl, targetDir);
-}
 
 function assembleNaokuDb(naokuDir) {
   const outPath = path.join(naokuDir, "kaogong.db");
@@ -1449,8 +1450,8 @@ async function main() {
 
   // Step 1: 准备仓库
   console.log("\n[1/5] 准备开源真题仓库...");
-  await ensureCloned("https://github.com/jangviktor-web/GongkaoNaoku.git", TMP_NAOKU_DIR);
-  await ensureCloned("https://github.com/ProfessorZhi/gwy-zhenti.git", TMP_PZ_DIR);
+  await ensureGongkaoNaoku(TMP_NAOKU_DIR);
+  await ensureGwyZhenti(TMP_PZ_DIR);
 
   // Step 2: 解析 Source 1 (GongkaoNaoku)
   console.log("\n[2/5] 合并分片 SQLite 并清洗 jangviktor-web/GongkaoNaoku (Apache-2.0)...");
@@ -1463,6 +1464,9 @@ async function main() {
   // Step 3: 解析 Source 2 (ProfessorZhi/gwy-zhenti)
   console.log("\n[3/5] 全量扫描解析 ProfessorZhi/gwy-zhenti 历年国省考行测 Markdown...");
   const pzRes = loadProfessorZhi(TMP_PZ_DIR, minYear);
+  if (!naokuRes.questions.length || !pzRes.questions.length) {
+    throw new Error("有题库未解析出符合年份的真题，已停止导入并保留现有题库。请检查仓库内容和年份设置。");
+  }
   console.log(
     `  ✓ ProfessorZhi 解析完成：扫描 ${pzRes.stats.totalFiles} 份试卷（有效 ${pzRes.stats.parsedFiles} 份）-> 候选 ${pzRes.stats.rawParsedQuestions} 题`
   );
@@ -1527,6 +1531,7 @@ async function main() {
     merged.push(cleanQ);
   }
 
+  if (!merged.length) throw new Error("没有通过完整性校验的真题，已保留现有题库。");
   console.log(`  ✓ 全局去重合并完成：共 ${merged.length} 道 100% 纯文本完整真题`);
   console.log(
     `    · GongkaoNaoku 贡献: ${sourceContribution["jangviktor-web/GongkaoNaoku"].total} 题（蒸馏库 ${sourceContribution["jangviktor-web/GongkaoNaoku"].distilled} 题）`
@@ -1576,8 +1581,8 @@ async function main() {
   if (!keepTmp) {
     console.log("\n[清理] 正在删除临时克隆目录以保持工作区洁净...");
     if (fs.existsSync(TMP_NAOKU_DIR)) fs.rmSync(TMP_NAOKU_DIR, { recursive: true, force: true });
-    if (fs.existsSync(TMP_PZ_DIR)) fs.rmSync(TMP_PZ_DIR, { recursive: true, force: true });
-    console.log("  ✓ 临时克隆目录已彻底清理");
+    if (!reuseForPapers && fs.existsSync(TMP_PZ_DIR)) fs.rmSync(TMP_PZ_DIR, { recursive: true, force: true });
+    console.log(reuseForPapers ? "  ✓ 已保留 gwy-zhenti 供原卷构建复用" : "  ✓ 临时克隆目录已彻底清理");
   }
 
   const elapsedSec = ((performance.now() - startTime) / 1000).toFixed(1);

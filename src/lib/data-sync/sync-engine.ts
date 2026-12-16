@@ -314,20 +314,26 @@ function runNodeScriptStreaming(
 
     let stdoutBuf = "";
     let stderrBuf = "";
+    let scriptError = "";
+    const emitLine = (line: string, isErr: boolean) => {
+      if (!line.trim()) return;
+      if (isErr && /^\[(?:import-mega-bank|build-complete-papers)\]/.test(line)) {
+        scriptError = line.replace(/^\[[^\]]+\]\s*/, "").trim();
+      }
+      onLine(isErr ? `[提示] ${line}` : line);
+    };
     const flushLines = (buf: string, isErr = false) => {
       const parts = buf.split(/\r?\n/);
       const rest = parts.pop() ?? "";
-      for (const line of parts) {
-        if (line.trim()) onLine(isErr ? `[提示] ${line}` : line);
-      }
+      for (const line of parts) emitLine(line, isErr);
       return rest;
     };
 
-    child.stdout?.on("data", (chunk: Buffer) => {
-      stdoutBuf = flushLines(stdoutBuf + chunk.toString("utf8"), false);
+    child.stdout?.setEncoding("utf8").on("data", (chunk: string) => {
+      stdoutBuf = flushLines(stdoutBuf + chunk, false);
     });
-    child.stderr?.on("data", (chunk: Buffer) => {
-      stderrBuf = flushLines(stderrBuf + chunk.toString("utf8"), true);
+    child.stderr?.setEncoding("utf8").on("data", (chunk: string) => {
+      stderrBuf = flushLines(stderrBuf + chunk, true);
     });
 
     child.on("error", (err) => {
@@ -339,14 +345,14 @@ function runNodeScriptStreaming(
     child.on("close", (code) => {
       signal.removeEventListener("abort", onAbort);
       if (holder.childProc === child) holder.childProc = null;
-      if (stdoutBuf.trim()) onLine(stdoutBuf);
-      if (stderrBuf.trim()) onLine(`[提示] ${stderrBuf}`);
+      emitLine(stdoutBuf, false);
+      emitLine(stderrBuf, true);
       if (signal.aborted) {
         reject(new Error("同步任务已被用户中止"));
       } else if (code === 0) {
         resolve();
       } else {
-        reject(new Error(`同步脚本退出码 ${code ?? -1}，请查看上方日志或切换镜像后重试`));
+        reject(new Error(scriptError || `同步脚本退出码 ${code ?? -1}，请查看上方日志`));
       }
     });
   });
@@ -421,23 +427,30 @@ export function startSyncTask(
         if (mirror) envExtra.GONGKAO_GITHUB_MIRROR = mirror;
 
         const base1 = mode === "all" ? 55 : 10;
+        const base2 = mode === "all" ? 80 : 58;
+        const logSyncStep = (start: number, end: number) => (line: string) => {
+          appendLog(line);
+          const message = line.trim();
+          const step = message.match(/^\[(\d+)\/(\d+)\]\s*(.+)/);
+          if (step) {
+            const fraction = (Number(step[1]) - 1) / Number(step[2]);
+            h.task.progress = start + Math.floor((end - start) * fraction);
+            h.task.stage = step[3];
+          } else if (/^· (下载 |下载完成 |正在解压题库)/.test(message)) {
+            h.task.stage = message.slice(2);
+          }
+        };
         h.task.progress = base1;
-        h.task.stage = "正在同步 3.7 万+ 历年国省考行测真题库（零 Git 纯内置下载）...";
+        h.task.stage = "正在准备行测真题库...";
         appendLog("开始拉取并清洗 GongkaoNaoku + gwy-zhenti 全量历年行测真题...");
         await runNodeScriptStreaming(
           path.join(scriptsDir, "import-mega-bank.mjs"),
-          [],
+          ["--reuse-for-papers"],
           envExtra,
           controller.signal,
-          (line) => {
-            appendLog(line);
-            if (line.includes("[2/5]")) h.task.progress = Math.max(h.task.progress, base1 + 12);
-            if (line.includes("[3/5]")) h.task.progress = Math.max(h.task.progress, base1 + 20);
-            if (line.includes("[4/5]")) h.task.progress = Math.max(h.task.progress, base1 + 26);
-          }
+          logSyncStep(base1, base2)
         );
 
-        const base2 = mode === "all" ? 80 : 58;
         h.task.progress = base2;
         h.task.stage = "正在构建 236 套完整原卷与 4,154 张本地高清图推/图表...";
         appendLog("开始构建 2020–2026 完整历年原卷并本地化高清图片资源...");
@@ -446,19 +459,15 @@ export function startSyncTask(
           [],
           envExtra,
           controller.signal,
-          (line) => {
-            appendLog(line);
-            if (line.includes("[2/6]")) h.task.progress = Math.max(h.task.progress, base2 + 6);
-            if (line.includes("[4/6]")) h.task.progress = Math.max(h.task.progress, base2 + 14);
-          }
+          logSyncStep(base2, 100)
         );
       }
 
       h.task.state = "done";
       h.task.progress = 100;
-      h.task.stage = "🎉 全部配置完成！题库与岗位库已满血武装就绪";
+      h.task.stage = mode === "mega_xingce" ? "行测真题与原卷同步完成" : "配置完成";
       h.task.finishedAt = new Date().toISOString();
-      appendLog("🎉 配置任务圆满完成，现在即可前往刷题、全真模考与选岗！");
+      appendLog(`✓ ${h.task.stage}`);
     } catch (err) {
       const msg = err instanceof Error ? err.message : String(err);
       h.task.state = "error";

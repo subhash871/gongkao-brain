@@ -25,7 +25,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { fileURLToPath } from "node:url";
 import { DatabaseSync } from "node:sqlite";
-import { ensureRepoReady } from "./_repo-fetch.mjs";
+import { ensureGwyZhenti } from "./_repo-fetch.mjs";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -34,10 +34,10 @@ const DATA_DIR = path.join(ROOT_DIR, "data");
 const OPEN_BANK_DIR = process.env.GONGKAO_OPEN_BANK_DIR?.trim()
   ? path.resolve(process.env.GONGKAO_OPEN_BANK_DIR.trim())
   : path.join(DATA_DIR, "open-bank");
-const PUBLIC_DIR = path.join(ROOT_DIR, "public");
 const EXAM_ASSETS_DIR = process.env.GONGKAO_ASSETS_DIR?.trim()
   ? path.resolve(process.env.GONGKAO_ASSETS_DIR.trim())
-  : path.join(PUBLIC_DIR, "exam-assets");
+  : path.join(ROOT_DIR, "public", "exam-assets");
+const ASSET_URL_PREFIX = "/exam-assets/";
 const DB_PATH = process.env.GONGKAO_DB_PATH?.trim()
   ? path.resolve(process.env.GONGKAO_DB_PATH.trim())
   : path.join(DATA_DIR, "gongkao-brain.db");
@@ -167,10 +167,6 @@ function runTxWithRetry(db, fn, maxRetries = 10) {
   }
 }
 
-async function ensureCloned(repoUrl, targetDir) {
-  await ensureRepoReady(repoUrl, targetDir, { checkPath: "国考" });
-}
-
 function walkXingceMdFiles(dir, out = []) {
   if (!fs.existsSync(dir)) return out;
   for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -277,6 +273,7 @@ function extractAndLocalizeImages(rawText, mdDir, paperSlug, copiedAssetsSet) {
     let decoded = ref;
     try { decoded = decodeURIComponent(ref); } catch {}
     const absSrc = path.resolve(mdDir, decoded);
+    if (!absSrc.startsWith(TMP_PZ_DIR + path.sep)) throw new Error("原卷图片引用超出题库目录");
     if (!fs.existsSync(absSrc) || !fs.statSync(absSrc).isFile()) {
       throw new Error(`缺失本地图片文件: ${absSrc} (ref=${ref})`);
     }
@@ -291,7 +288,7 @@ function extractAndLocalizeImages(rawText, mdDir, paperSlug, copiedAssetsSet) {
     const filename = `${safeBase}${ext}`;
     const destDir = path.join(EXAM_ASSETS_DIR, paperSlug);
     const destAbs = path.join(destDir, filename);
-    const webPath = `/exam-assets/${paperSlug}/${filename}`;
+    const webPath = `${ASSET_URL_PREFIX}${paperSlug}/${filename}`;
 
     if (!SAFE_ASSET_RE.test(webPath)) {
       throw new Error(`非法资源路径（必须纯 ASCII）: ${webPath}`);
@@ -299,9 +296,7 @@ function extractAndLocalizeImages(rawText, mdDir, paperSlug, copiedAssetsSet) {
 
     if (!copiedAssetsSet.has(webPath)) {
       fs.mkdirSync(destDir, { recursive: true });
-      if (!fs.existsSync(destAbs)) {
-        fs.copyFileSync(absSrc, destAbs);
-      }
+      fs.copyFileSync(absSrc, destAbs);
       copiedAssetsSet.add(webPath);
     }
 
@@ -1304,10 +1299,8 @@ function parseCompletePaper(filePath, pzRoot, usedSlugs, copiedAssetsSet) {
   // 与 src/lib/question-bank.ts 严格保持一致：只有 1..N 100% 完整无缺失且覆盖核心模块才标 isComplete: true
   const isComplete = continuousFrom1ToN && actualQuestions === expectedQuestions && coreModuleCount >= 4;
 
-  // 如果原定作为完整卷却掉题，或者非关键增补卷，直接剔除并清理已复制的孤儿图片目录
+  // 所有试卷校验通过后再统一清理未引用的图片。
   if (!isComplete && !KEY_SUPPLEMENT_PATHS.has(rel)) {
-    const destDir = path.join(EXAM_ASSETS_DIR, identity.slug);
-    if (fs.existsSync(destDir)) fs.rmSync(destDir, { recursive: true, force: true });
     return null;
   }
 
@@ -1797,6 +1790,7 @@ function runHardVerificationAudit(db) {
     },
   };
 
+  // /exam-assets/ 是 URL 前缀。桌面端使用用户数据目录，与安装目录中的 public 无关。
   const referencedAssets = new Set();
   const rawImgRe = /!\[[^\]]*\]\(|<img\b/i;
 
@@ -1815,12 +1809,12 @@ function runHardVerificationAudit(db) {
     }
 
     for (const p of imgPaths) {
-      referencedAssets.add(p);
-      if (!SAFE_ASSET_RE.test(p)) {
+      if (typeof p !== "string" || !SAFE_ASSET_RE.test(p) || p.split("/").includes("..")) {
         bucket.brokenImagePaths++;
         if (bucket.sampleDefects.length < 15) bucket.sampleDefects.push({ ctx: ctxLabel, id: q.id, err: `unsafe_path:${p}` });
       } else {
-        const diskPath = path.join(PUBLIC_DIR, p.slice(1));
+        const diskPath = path.join(EXAM_ASSETS_DIR, p.slice(ASSET_URL_PREFIX.length));
+        referencedAssets.add(diskPath);
         if (!fs.existsSync(diskPath)) {
           bucket.brokenImagePaths++;
           if (bucket.sampleDefects.length < 15) bucket.sampleDefects.push({ ctx: ctxLabel, id: q.id, err: `missing_disk:${p}` });
@@ -1898,7 +1892,7 @@ function runHardVerificationAudit(db) {
     verifyQuestion(q, report.customQuestions, "custom_questions");
   }
 
-  // 3. 清理 public/exam-assets 中未被任何入库题目引用的多余图片，保证 100% 精确一一对应
+  // 3. 使用与写入时相同的本地绝对路径，避免自定义目录下的图片被全部误删。
   const pruneUnused = (dir) => {
     if (!fs.existsSync(dir)) return;
     for (const ent of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -1907,19 +1901,19 @@ function runHardVerificationAudit(db) {
         pruneUnused(p);
         if (fs.readdirSync(p).length === 0) fs.rmdirSync(p);
       } else if (ent.isFile()) {
-        const webPath = "/" + path.relative(PUBLIC_DIR, p).replace(/\\/g, "/");
-        if (!referencedAssets.has(webPath)) {
+        if (!referencedAssets.has(p) && /\.(png|jpe?g|webp|gif)$/i.test(ent.name)) {
           fs.unlinkSync(p);
         }
       }
     }
   };
-  pruneUnused(EXAM_ASSETS_DIR);
+  if (referencedAssets.size && !report.completePapers.brokenImagePaths && !report.customQuestions.brokenImagePaths) {
+    pruneUnused(EXAM_ASSETS_DIR);
+  }
 
   // 4. 核验磁盘资产目录
   report.diskAssets.uniqueReferencedPaths = referencedAssets.size;
-  for (const p of referencedAssets) {
-    const abs = path.join(PUBLIC_DIR, p.slice(1));
+  for (const abs of referencedAssets) {
     if (fs.existsSync(abs)) report.diskAssets.verifiedOnDisk++;
     else report.diskAssets.missingOnDisk++;
   }
@@ -1962,7 +1956,7 @@ async function main() {
 
   // Step 1: 准备仓库
   console.log("\n[1/6] 准备 ProfessorZhi/gwy-zhenti 完整原卷与高清图片库...");
-  await ensureCloned("https://github.com/ProfessorZhi/gwy-zhenti.git", TMP_PZ_DIR);
+  await ensureGwyZhenti(TMP_PZ_DIR);
 
   // Step 2: 扫描并解析所有 2020–2026 完整原卷（独立保留每套卷 1..N 全部真题，绝不跨卷去重！）
   console.log("\n[2/6] 扫描并全量解析 2020–2026 国考 & 各省省考完整原卷 + 本地化图片...");
@@ -1992,11 +1986,7 @@ async function main() {
     return relA.localeCompare(relB);
   });
 
-  // 先清理旧的 public/exam-assets 以保证无残留孤儿图片文件
-  if (fs.existsSync(EXAM_ASSETS_DIR)) {
-    fs.rmSync(EXAM_ASSETS_DIR, { recursive: true, force: true });
-  }
-  fs.mkdirSync(EXAM_ASSETS_DIR, { recursive: true });
+  if (!allMdFiles.length) throw new Error("未找到符合年份的行测原卷，已保留现有试卷和图片。");
 
   const usedSlugs = new Set();
   const copiedAssetsSet = new Set();
@@ -2006,6 +1996,7 @@ async function main() {
     const paper = parseCompletePaper(f, TMP_PZ_DIR, usedSlugs, copiedAssetsSet);
     if (paper) papers.push(paper);
   }
+  if (!papers.length) throw new Error("没有通过完整性校验的行测原卷，已保留现有试卷。");
 
   // 排序：100% 完整原卷置顶 -> 年份降序 -> 省份优先级 -> 题量降序
   papers.sort((a, b) => {
@@ -2025,7 +2016,7 @@ async function main() {
   console.log(
     `  ✓ 解析完成：共收录 ${papers.length} 套真题原卷（其中 100% 完整无缺题原卷 ${complete100.length} 套，重点考区透明标注增补卷 ${supplements.length} 套）`
   );
-  console.log(`  ✓ 已本地化高清图片资产：${copiedAssetsSet.size} 个文件 -> public/exam-assets/<paper-slug>/`);
+  console.log(`  ✓ 已本地化高清图片资产：${copiedAssetsSet.size} 个文件 -> ${EXAM_ASSETS_DIR}`);
 
   // Step 3: 写入 SQLite complete_papers 表（带 busy_timeout=30000 与事务重试）
   console.log("\n[3/6] 写入 SQLite complete_papers 表...");
@@ -2055,7 +2046,7 @@ async function main() {
 
   console.log("  · complete_papers 验收:", JSON.stringify(audit.completePapers));
   console.log("  · custom_questions 验收:", JSON.stringify(audit.customQuestions));
-  console.log("  · public/exam-assets 实盘校验:", JSON.stringify(audit.diskAssets));
+  console.log("  · 原卷图片实盘校验:", JSON.stringify(audit.diskAssets));
 
   // 生成 manifest
   const byProvince = {};
@@ -2153,8 +2144,7 @@ async function main() {
     audit.diskAssets.missingOnDisk;
 
   if (fatalErrors > 0) {
-    console.error(`\n❌ 验收门禁发现 ${fatalErrors} 处缺陷，请检查 sampleDefects！`);
-    process.exit(1);
+    throw new Error(`原卷校验发现 ${fatalErrors} 处异常，缺少 ${audit.diskAssets.missingOnDisk} 张图片。详见 ${MANIFEST_PATH}`);
   }
 }
 
